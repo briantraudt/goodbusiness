@@ -157,7 +157,8 @@ textarea { resize: vertical; }
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+    /* Spare height is split above and below, so the block sits lower on tall phones. */
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
     padding: 0 0 clamp(28px, 6svh, 64px);
   }
   .hero-art {
@@ -167,20 +168,23 @@ textarea { resize: vertical; }
     --chip-type-size: 3.25cqw;
     position: static;
     z-index: auto;
+    grid-row: 2;
   }
   .hero-art img, .chip-print {
     height: min(72vw, clamp(180px, 36svh, 360px));
-    mask-image: linear-gradient(to bottom, black 72%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 12%, black 72%, transparent);
   }
   .hero-copy {
     grid-column: 1;
+    grid-row: 3;
     width: min(100%, 39rem);
     margin-inline: auto;
     padding: clamp(18px, 3.2svh, 36px) clamp(24px, 7vw, 48px) 0;
   }
   .type-only .hero-copy .wordmark { margin-bottom: 1.55rem; }
   .hero-copy h1 { font-size: clamp(2.9rem, 8.5vw, 4rem); }
-  .type-only .hero { align-content: center; padding-block: 32px; }
+  .type-only .hero { grid-template-rows: none; align-content: center; padding-block: 32px; }
+  .type-only .hero-copy { grid-row: auto; }
 }
 @media (max-width: 480px) {
   form { grid-template-columns: 1fr; }
