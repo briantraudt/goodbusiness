@@ -11,9 +11,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Contact | Good Business</title>
-    <meta name="description" content="Tell me where work gets stuck in your business. I reply within one business day." />
+    <meta name="description" content="Send Brian Traudt a note about your business. He replies within one business day." />
     <meta property="og:title" content="Contact | Good Business" />
-    <meta property="og:description" content="Tell me where work gets stuck in your business. I reply within one business day." />
+    <meta property="og:description" content="Send Brian Traudt a note about your business. He replies within one business day." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-social.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -26,51 +26,27 @@
     <link rel="apple-touch-icon" href="/brand/gb-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-
-    <header class="site-header scrolled" id="site-header">
+    <main class="contact" id="main">
       <a class="wordmark" href="/" aria-label="Good Business home">Good Business</a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/#outcomes">Outcomes</a>
-        <a href="/#work">Work</a>
-        <a href="/#how">How it works</a>
-      </nav>
-      <a class="header-contact header-home" href="/">Home</a>
-    </header>
-
-    <main id="main">
-      <!-- CONTACT -->
-      <section class="contact contact-page" id="contact" aria-labelledby="contact-title">
-        <div class="contact-copy">
-          <h1 id="contact-title">Where does work get stuck<i class="dot">?</i></h1>
-          <p>Tell me about the report you build by hand, the follow-ups that get missed, or the numbers you have to chase. I'll reply within one business day to set up a call.</p>
-          <p class="contact-direct">Or email <a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></p>
+      <h1>What’s taking up your time?</h1>
+      <p class="personal-note">Your note comes straight to me. I’ll reply within one business day.</p>
+      <form id="contact-form" method="post" action="/api/contact">
+        <label class="hp" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        <label>Your name<input name="name" autocomplete="name" required /></label>
+        <label>Business name<input name="company" autocomplete="organization" required /></label>
+        <label class="full">Email<input name="email" type="email" autocomplete="email" required /></label>
+        <label class="full">Your note<textarea name="message" rows="4" required></textarea></label>
+        <div class="form-actions full">
+          <button class="button" type="submit"><span>Send to Brian</span></button>
+          <p class="form-note" role="status" aria-live="polite"></p>
         </div>
-
-        <form class="contact-form" id="contact-form" novalidate>
-          <label class="hp" aria-hidden="true"><span>Website</span><input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-          <label><span>Name</span><input name="name" type="text" autocomplete="name" required /></label>
-          <label><span>Company</span><input name="company" type="text" autocomplete="organization" required /></label>
-          <label><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
-          <label><span>What takes too much time?</span><textarea name="message" rows="4" required></textarea></label>
-          <div class="form-actions">
-            <button class="btn" type="submit"><span>Request a call</span></button>
-            <p class="form-note" role="status" aria-live="polite"></p>
-          </div>
-        </form>
-      </section>
+      </form>
+      <p class="contact-direct">Prefer email? <a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></p>
     </main>
-
-    <footer class="site-footer">
-      <a class="wordmark" href="/">Good Business</a>
-      <nav aria-label="Footer"><a href="/#demo">Examples</a><a href="/#how">How it works</a><a href="/contact/">Contact</a><a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></nav>
-      <span>© 2026 Good Business</span>
-    </footer>
-
     <script type="module" src="/app.js"></script>
   </body>
 </html>

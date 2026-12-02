@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="hg-on">
+<html lang="en">
   <head>
     <!-- Google tag -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=G-JLEKHH2W9H"></script>
@@ -11,9 +11,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Good Business | Reimagine your business for the AI age</title>
-    <meta name="description" content="I help small and mid-size businesses reimagine how they run in the AI age. Hours back, cash in sooner, fewer mistakes." />
+    <meta name="description" content="I’m Brian Traudt. I help business owners use AI to spend less of their week doing things by hand." />
     <meta property="og:title" content="Good Business | Reimagine your business for the AI age" />
-    <meta property="og:description" content="Hours back. Cash in sooner. Fewer mistakes. Outcomes for small and mid-size businesses." />
+    <meta property="og:description" content="A personal invitation from Brian Traudt to put AI to work in your business." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-social.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -26,205 +26,31 @@
     <link rel="apple-touch-icon" href="/brand/gb-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
-    <script>if (/[?&]hero=type/.test(location.search)) document.documentElement.classList.remove('hg-on');</script>
+    <script>
+      function openContactFromHash() {
+        if (location.hash === '#contact') location.replace('/contact/' + location.search);
+      }
+      openContactFromHash();
+      window.addEventListener('hashchange', openContactFromHash);
+      if (new URLSearchParams(location.search).get('hero') === 'type') {
+        document.documentElement.classList.add('type-only');
+      }
+    </script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-
-    <header class="site-header" id="site-header">
-      <a class="wordmark" href="#top" aria-label="Good Business home">Good Business</a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="#outcomes">Outcomes</a>
-        <a href="#work">Work</a>
-        <a href="#how">How it works</a>
-      </nav>
-      <a class="header-contact" href="#contact">Get in touch</a>
-    </header>
-
-    <main id="main">
-      <span id="top"></span>
-
-      <!-- HERO -->
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-first">
-          <picture class="hero-art">
-            <source media="(max-width: 760px)" srcset="/brand/processor-mobile.webp" width="900" height="476" />
-            <img src="/brand/processor-wide.webp" width="1920" height="640" alt="" fetchpriority="high" />
-          </picture>
-          <div class="hero-inner">
-            <div class="hero-copy">
-              <h1 id="hero-title">Reimagine your business for the <em>AI age.</em></h1>
-              <a class="btn" href="#contact">Book a Strategy Call</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- DEMO -->
-      <section class="demo" id="demo" aria-labelledby="demo-title">
-        <div class="section-head">
-          <h2 id="demo-title">Start with the data you already have.</h2>
-          <p>Pick an example to see what AI can do with your existing records.</p>
-        </div>
-
-        <div class="demo-tabs" role="tablist" aria-label="Examples">
-          <button role="tab" aria-selected="true" data-form="locations" id="tab-locations" aria-controls="demo-stage">Three systems, one dashboard</button>
-          <button role="tab" aria-selected="false" data-form="invoices" id="tab-invoices" aria-controls="demo-stage" tabindex="-1">Who owes you money</button>
-          <button role="tab" aria-selected="false" data-form="quotes" id="tab-quotes" aria-controls="demo-stage" tabindex="-1">Quotes to follow up</button>
-          <button role="tab" aria-selected="false" data-form="hours" id="tab-hours" aria-controls="demo-stage" tabindex="-1">Team hours</button>
-        </div>
-
-        <div class="demo-stage" id="demo-stage" role="tabpanel" aria-labelledby="tab-locations">
-          <figure class="sheet">
-            <figcaption class="cap">Today <span id="sheet-cap"></span></figcaption>
-            <div class="sources" id="sources" aria-label="Where the data lives today"></div>
-          </figure>
-
-          <div class="demo-arrow" aria-hidden="true"><span></span></div>
-
-          <figure class="tool">
-            <figcaption class="cap">Reimagined <span id="tool-outcome"></span></figcaption>
-            <div class="tool-window" id="tool-window" aria-label="The same data as a working app"></div>
-          </figure>
-        </div>
-
-        <div class="demo-meta">
-          <button type="button" class="text-link" id="demo-replay">Replay <span aria-hidden="true">↺</span></button>
-          <p>Sample data. The apps are live: click a location or a status and the numbers update.</p>
-        </div>
-
-        <div class="cta-band">
-          <p>Want to see this with your own data?</p>
-          <a class="btn" href="#contact">Book a Strategy Call</a>
-        </div>
-      </section>
-
-      <!-- BEFORE / AFTER -->
-      <section class="ledger" id="outcomes" aria-labelledby="ledger-title">
-        <div class="section-head">
-          <h2 id="ledger-title">The same business, run differently.</h2>
-          <p>I don't sell technology. I change what a normal week looks like.</p>
-        </div>
-        <div class="ledger-table" role="table" aria-label="Today compared with reimagined">
-          <div class="ledger-row ledger-head" role="row">
-            <span role="columnheader">Today</span>
-            <span role="columnheader">Reimagined</span>
-          </div>
-          <div class="ledger-row" role="row"><span role="cell">Monday reports built by hand</span><span role="cell">The numbers are waiting when you sit down</span></div>
-          <div class="ledger-row" role="row"><span role="cell">Invoices go out when someone gets to them</span><span role="cell">Invoices go out when the job closes</span></div>
-          <div class="ledger-row" role="row"><span role="cell">Follow-ups live in someone's head</span><span role="cell">Every customer hears back, every time</span></div>
-          <div class="ledger-row" role="row"><span role="cell">The same job typed into three systems</span><span role="cell">Entered once, everywhere it needs to be</span></div>
-          <div class="ledger-row" role="row"><span role="cell">You find out about problems at month end</span><span role="cell">You find out the morning they start</span></div>
-          <div class="ledger-row" role="row"><span role="cell">Growth means hiring more office staff</span><span role="cell">The same team handles twice the volume</span></div>
-        </div>
-      </section>
-
-      <!-- WORK -->
-      <section class="work" id="work" aria-labelledby="work-title">
-        <div class="section-head">
-          <h2 id="work-title">Client work.</h2>
-          <p>A recent build for a business with several locations.</p>
-        </div>
-
-        <article class="story">
-          <div class="story-visual">
-            <figure class="dash">
-              <div class="dash-bar"><b>Location profitability</b><span>This month · cash basis</span></div>
-              <div class="dash-table" role="table" aria-label="Sample layout of a location profitability dashboard">
-                <div class="dash-row dash-head" role="row"><span role="columnheader">Location</span><span role="columnheader">Collected</span><span role="columnheader">Payroll</span><span role="columnheader">Overhead</span><span role="columnheader">Profit</span></div>
-                <div class="dash-row" role="row"><span role="cell">Location 1</span><span role="cell">$84,200</span><span role="cell">$41,900</span><span role="cell">$17,300</span><span role="cell"><b>$25,000</b><i style="--w:100%"></i></span></div>
-                <div class="dash-row" role="row"><span role="cell">Location 2</span><span role="cell">$71,500</span><span role="cell">$38,400</span><span role="cell">$15,900</span><span role="cell"><b>$17,200</b><i style="--w:69%"></i></span></div>
-                <div class="dash-row" role="row"><span role="cell">Location 3</span><span role="cell">$63,800</span><span role="cell">$36,100</span><span role="cell">$16,200</span><span role="cell"><b>$11,500</b><i style="--w:46%"></i></span></div>
-                <div class="dash-row" role="row"><span role="cell">Location 4</span><span role="cell">$52,300</span><span role="cell">$33,700</span><span role="cell">$14,800</span><span role="cell"><b>$3,800</b><i style="--w:15%"></i></span></div>
-                <div class="dash-row dash-neg" role="row"><span role="cell">Location 5</span><span role="cell">$39,600</span><span role="cell">$29,500</span><span role="cell">$13,900</span><span role="cell"><b>-$3,800</b><i style="--w:15%"></i></span></div>
-              </div>
-              <figcaption>Layout of the dashboard. Figures are illustrative. Client financials stay private.</figcaption>
-            </figure>
-          </div>
-          <div class="story-copy">
-            <p class="story-tag">Cheshire · Multi-location therapy practice</p>
-            <h3>Which locations make money, answered without a spreadsheet.</h3>
-            <p>Revenue, payroll and overhead lived in three separate systems. Now the owner opens one screen and sees how every location is doing, on a cash basis, with revenue counted in the month it was collected.</p>
-            <dl class="figures">
-              <div><dt>3</dt><dd>Systems combined: revenue, payroll, overhead</dd></div>
-              <div><dt>1</dt><dd>Screen for every location</dd></div>
-            </dl>
-          </div>
-        </article>
-      </section>
-
-      <!-- HOW -->
-      <section class="how" id="how" aria-labelledby="how-title">
-        <div class="section-head">
-          <h2 id="how-title">How it works.</h2>
-          <p>Four steps. You see results in weeks, not quarters.</p>
-        </div>
-        <ol class="steps">
-          <li><b>Find where the hours and dollars go.</b><span>One call and a walk through your week. I look for the work that costs you the most.</span></li>
-          <li><b>Agree on the number.</b><span>Hours saved, days to cash, errors cut. We pick one and write it down.</span></li>
-          <li><b>Change the work.</b><span>Your team gets a better way to do the job, fitted to how you already run.</span></li>
-          <li><b>Measure, then do the next one.</b><span>We check the number together. If it moved, we pick the next.</span></li>
-        </ol>
-        <div class="cta-band">
-          <p class="pledge">If it doesn't improve the business, I don't build it.</p>
-          <a class="btn" href="#contact">Book a Strategy Call</a>
-        </div>
-      </section>
-
-      <!-- FOUNDER -->
-      <section class="founder" aria-labelledby="founder-title">
-        <h2 id="founder-title">You work with me<i class="dot">.</i></h2>
-        <div class="founder-letter">
-          <p>I'm Brian. I learn how your business runs, find where the time and money leak, and replace that work with something faster that makes fewer mistakes.</p>
-          <p>I build software for a living. I design, build and run my own products, from web apps and iPhone apps to large data platforms, so what I build for you is made to be used every day. Good Business is that same work, done for your business.</p>
-          <p class="signature">Brian</p>
-          <p class="founder-meta">Founder, Good Business</p>
-        </div>
-      </section>
-
-      <!-- INDUSTRIES -->
-      <section class="industries" aria-labelledby="industries-title">
-        <h2 id="industries-title">Built for operators in</h2>
-        <ul>
-          <li>Trades and field services</li>
-          <li>Freight and logistics</li>
-          <li>Multi-location clinics</li>
-          <li>Energy and mineral owners</li>
-          <li>Distribution</li>
-          <li>Professional services</li>
-        </ul>
-      </section>
-
-      <!-- CONTACT -->
-      <section class="contact" id="contact" aria-labelledby="contact-title">
-        <div class="contact-copy">
-          <h2 id="contact-title">Where does work get stuck<i class="dot">?</i></h2>
-          <p>Tell me about the report you build by hand, the follow-ups that get missed, or the numbers you have to chase. I'll reply within one business day to set up a call.</p>
-          <p class="contact-direct">Or email <a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></p>
-        </div>
-
-        <form class="contact-form" id="contact-form" novalidate>
-          <label class="hp" aria-hidden="true"><span>Website</span><input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-          <label><span>Name</span><input name="name" type="text" autocomplete="name" required /></label>
-          <label><span>Company</span><input name="company" type="text" autocomplete="organization" required /></label>
-          <label><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
-          <label><span>What takes too much time?</span><textarea name="message" rows="4" required></textarea></label>
-          <div class="form-actions">
-            <button class="btn" type="submit"><span>Request a call</span></button>
-            <p class="form-note" role="status" aria-live="polite"></p>
-          </div>
-        </form>
-      </section>
+    <main class="hero" id="main">
+      <picture class="hero-art">
+        <source media="(max-width: 760px)" srcset="/brand/processor-mobile.webp" width="900" height="476" />
+        <img src="/brand/processor-wide.webp" width="1920" height="640" alt="" fetchpriority="high" />
+      </picture>
+      <div class="hero-copy">
+        <p class="wordmark">Good Business</p>
+        <h1>Reimagine your business for the <em>AI age.</em></h1>
+        <p class="personal-note">I’m Brian Traudt. Tell me what you’re still doing by hand. Let’s start there.</p>
+        <a class="button" href="/contact/">Send me a note</a>
+      </div>
     </main>
-
-    <footer class="site-footer">
-      <a class="wordmark" href="#top">Good Business</a>
-      <nav aria-label="Footer"><a href="#demo">Examples</a><a href="#how">How it works</a><a href="/contact/">Contact</a><a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></nav>
-      <span>© 2026 Good Business</span>
-    </footer>
-
-    <script type="module" src="/app.js"></script>
   </body>
 </html>
