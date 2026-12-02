@@ -18,6 +18,8 @@ const mimeTypes = {
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml; charset=utf-8",
+  ".png": "image/png",
+  ".webp": "image/webp",
 };
 
 loadEnvFile();
@@ -58,7 +60,8 @@ server.listen(port, () => {
 });
 
 async function serveStaticFile(pathname, res) {
-  const requestedPath = pathname === "/" ? "/index.html" : pathname;
+  const pagePath = pathname.endsWith("/") ? pathname + "index.html" : pathname;
+  const requestedPath = pagePath.startsWith("/brand/") ? "/static" + pagePath : pagePath;
   const safePath = normalize(requestedPath).replace(/^(\.\.(\/|\\|$))+/, "").replace(/^[/\\]+/, "");
   const filePath = join(publicDir, safePath);
 

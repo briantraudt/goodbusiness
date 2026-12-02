@@ -1,7 +1,5 @@
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-requestAnimationFrame(() => document.documentElement.classList.add('loaded'));
-
 /* Header rule on scroll */
 const header = document.querySelector('#site-header');
 const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 12);
@@ -38,7 +36,7 @@ const ICONS = {
   hpSent: '<path d="M4 11.5L20 5l-5.5 15.5-2.8-6.2z"/><path d="M11.7 14.3L20 5"/>',
   hpWon: '<path d="M4.5 13l4.8 4.8L19.5 6.5"/><circle cx="19.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>',
   // Ember & Oak: one flame, cut from a circle
-  eoMark: '<rect width="24" height="24" rx="6" fill="#3ddc84"/><path d="M12 4.5c3.6 3 5.2 5.4 5.2 8.3a5.2 5.2 0 0 1-10.4 0c0-1.6.7-2.9 1.9-4 .2 1.6.9 2.5 1.9 2.9-.4-2.8.1-5.1 1.4-7.2z" fill="#0c1014"/>',
+  eoMark: '<rect width="24" height="24" rx="6" fill="#d9aa87"/><path d="M12 4.5c3.6 3 5.2 5.4 5.2 8.3a5.2 5.2 0 0 1-10.4 0c0-1.6.7-2.9 1.9-4 .2 1.6.9 2.5 1.9 2.9-.4-2.8.1-5.1 1.4-7.2z" fill="#0c1014"/>',
   // Bayline: heavy, square-cut
   blHome: '<path d="M4 11l8-7 8 7"/><path d="M7 10.5V20h10v-9.5"/>',
   blTime: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12h4"/>',
