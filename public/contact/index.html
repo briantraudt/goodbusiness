@@ -9,44 +9,58 @@
       gtag('js', new Date());
     </script>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Contact | Good Business</title>
-    <meta name="description" content="Tell us what’s taking up your time. We’ll reply within one business day." />
-    <meta property="og:title" content="Contact | Good Business" />
-    <meta property="og:description" content="Tell us what’s taking up your time. We’ll reply within one business day." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>What do you want to build? | Good Business</title>
+    <meta name="description" content="Tell us about your project. We’ll reply within one business day." />
+    <link rel="canonical" href="https://www.goodbusinesshq.com/contact/" />
+    <meta property="og:title" content="What do you want to build? | Good Business" />
+    <meta property="og:description" content="Tell us about your project. We’ll reply within one business day." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-social.jpg" />
+    <meta property="og:url" content="https://www.goodbusinesshq.com/contact/" />
+    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-paper-plane.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Good Business in champagne gold beside a processor turning tangled wires into one copper line." />
+    <meta property="og:image:alt" content="A red paper plane beside the words Building what’s next." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0c1721" />
+    <meta name="theme-color" content="#151517" />
     <link rel="icon" href="/brand/gb-icon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/brand/gb-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet" />
+    <link rel="preload" href="/home/fonts/geist-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <main class="contact" id="main">
-      <a class="wordmark" href="/" aria-label="Good Business home">Good Business</a>
-      <h1>What’s taking up your time?</h1>
-      <p class="personal-note">Your note comes straight to us. We’ll reply within one business day.</p>
-      <form id="contact-form" method="post" action="/api/contact">
-        <label class="hp" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-        <label>Your name<input name="name" autocomplete="name" required /></label>
-        <label>Business name<input name="company" autocomplete="organization" required /></label>
-        <label class="full">Email<input name="email" type="email" autocomplete="email" required /></label>
-        <label class="full">Your note<textarea name="message" rows="4" required></textarea></label>
-        <div class="form-actions full">
-          <button class="button" type="submit"><span>Send message</span></button>
-          <p class="form-note" role="status" aria-live="polite"></p>
+    <div class="contact-page">
+      <nav aria-label="Site">
+        <a class="home-link" href="/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          Home
+        </a>
+      </nav>
+      <main class="contact-layout" id="main">
+        <div class="intro">
+          <h1>What do you <span class="second-line">want to build<span class="punctuation">?</span></span></h1>
+          <p>We’ll reply within one business day.</p>
         </div>
-      </form>
-      <p class="contact-direct">Prefer email? <a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></p>
-    </main>
+        <form id="contact-form" method="post" action="/api/contact">
+          <label class="hp" aria-hidden="true">
+            Website<input name="website" type="text" tabindex="-1" autocomplete="off" />
+          </label>
+          <label>Your name<input name="name" autocomplete="name" maxlength="100" required /></label>
+          <label>Business name<input name="company" autocomplete="organization" maxlength="140" required /></label>
+          <label class="full">Email<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+          <label class="full">Project idea<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+          <div class="form-actions full">
+            <button class="send-button" type="submit">
+              <span>Send message</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+            </button>
+            <p class="form-note" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+        <p class="email-alternative">Prefer email? <a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></p>
+      </main>
+    </div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

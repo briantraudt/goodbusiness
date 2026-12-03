@@ -106,7 +106,7 @@ Name: ${name}
 Company: ${company}
 Email: ${email}
 
-What's not working:
+Project idea:
 ${message}
 
 Reply directly to this email to respond to ${name}.`;

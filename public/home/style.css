@@ -1,18 +1,4 @@
-@font-face {
-  font-family: Geist;
-  src: url('fonts/geist-normal.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-:root {
-  color-scheme: dark;
-  --page: #151517;
-  --milk: #f5f3ef;
-  --warm-white: #ebe6dd;
-  --poppy: #f26972;
-}
+@import "./theme.css";
 
 * { box-sizing: border-box; }
 
@@ -26,7 +12,7 @@ html, body {
 
 html { background: var(--page); }
 body {
-  background: radial-gradient(ellipse at 78% 40%, #272529 0%, #1b1a1d 34%, var(--page) 70%);
+  background: var(--backdrop);
   color: var(--milk);
   font-family: Geist, system-ui, sans-serif;
 }
