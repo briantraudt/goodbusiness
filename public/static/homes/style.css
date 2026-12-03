@@ -14,7 +14,6 @@ header nav {
   margin-inline: auto clamp(4px, 1.5vw, 24px);
   font-size: .94rem; font-weight: 600; white-space: nowrap;
 }
-.menu-toggle { display: none; }
 header a { text-decoration: none; color: inherit; }
 .brand {
   display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap;
@@ -23,34 +22,12 @@ header a { text-decoration: none; color: inherit; }
   letter-spacing: -.055em; color: #21392d;
 }
 .visit { font-size: .92rem; font-weight: 600; padding: .8em 1.2em; color: #fff; background: #233b2b; border-radius: 4px; }
-header :is(a, button):focus-visible { outline: 2px solid #466b4e; outline-offset: 3px; }
+header a:focus-visible { outline: 2px solid #466b4e; outline-offset: 3px; }
 footer { justify-content: center; gap: clamp(20px, 6vw, 94px); padding: 10px 16px max(10px, env(safe-area-inset-bottom)); }
 footer img { width: clamp(56px, 8.6vw, 124px); height: clamp(33px, 5vh, 48px); object-fit: contain; mix-blend-mode: multiply; }
-@media (max-width: 720px) {
-  header { position: relative; z-index: 2; gap: 6px; }
-  header .visit { margin-left: auto; white-space: nowrap; }
-  .menu-toggle {
-    order: 1; display: grid; place-items: center; width: 44px; height: 44px;
-    padding: 0; border: 0; background: transparent; color: #21392d; cursor: pointer;
-  }
-  .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after {
-    display: block; width: 21px; height: 2px; background: currentColor;
-  }
-  .menu-toggle span { position: relative; }
-  .menu-toggle span::before, .menu-toggle span::after { content: ""; position: absolute; }
-  .menu-toggle span::before { transform: translateY(-6px); }
-  .menu-toggle span::after { transform: translateY(6px); }
-  .menu-toggle[aria-expanded="true"] span { background: transparent; }
-  .menu-toggle[aria-expanded="true"] span::before { transform: rotate(45deg); }
-  .menu-toggle[aria-expanded="true"] span::after { transform: rotate(-45deg); }
-  header nav {
-    display: none; position: absolute; right: 12px; top: 100%; width: 190px;
-    gap: 0; margin: 0; padding: 6px 16px; background: #f8f8f2;
-    border-radius: 0 0 8px 8px; box-shadow: 0 6px 15px #14281d26;
-  }
-  .menu-toggle[aria-expanded="true"] + nav { display: grid; }
-  header nav a { padding: 11px 0; }
-  header nav a + a { border-top: 1px solid #21392d1a; }
+@media (max-width: 720px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  header nav { display: none; }
+  header .visit { white-space: nowrap; }
 }
 @media (max-width: 380px) {
   header { padding-inline: 6px; gap: 2px; }
