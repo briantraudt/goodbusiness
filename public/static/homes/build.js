@@ -11,7 +11,6 @@ const scene = frames.closest('main');
 const progress = document.querySelector('#progress');
 const scrubber = progress.parentElement;
 const caption = document.querySelector('#slider-caption');
-const greeting = scene.querySelector('.road-greeting');
 const pictures = [frames.firstElementChild];
 for (const [name] of stages.slice(1)) {
   const frame = pictures[0].cloneNode(true);
@@ -47,14 +46,12 @@ function render(next) {
   }
   progress.value = String(Math.round(value * 1000));
   const complete = progress.value === progress.max;
-  greeting.hidden = !complete;
-  const milestone = stages[stage][1];
+  const milestone = complete ? 'Welcome Home!' : stages[stage][1];
   if (scene.classList.contains('has-scrubbed')) {
     const label = stage === 0 ? '' : milestone;
     if (caption.textContent !== label) caption.textContent = label;
   }
-  const stageDescription = complete ? 'Welcome Home! ' + milestone : milestone;
-  progress.setAttribute('aria-valuetext', stageDescription + ', ' + Math.round(value * 100) + ' percent');
+  progress.setAttribute('aria-valuetext', milestone + ', ' + Math.round(value * 100) + ' percent');
   scrubber.style.setProperty('--pos', (value * 100) + '%');
 }
 progress.addEventListener('input', () => render(Number(progress.value) / 1000));

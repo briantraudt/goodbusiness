@@ -49,20 +49,9 @@ main {
 }
 .frame { overflow: hidden; pointer-events: none; }
 .frame img { object-fit: cover; object-position: 82% 55%; }
-.road-greeting {
-  position: absolute; z-index: 1; pointer-events: none; user-select: none;
-  left: 0; right: 0; margin: 0; text-align: center;
-  font: italic 600 clamp(20px, 2.8vw, 44px)/1 Georgia, serif;
-  letter-spacing: -.035em; color: #fff9e8;
-  text-shadow: 0 1px 3px #332f26bf;
-}
 @media (orientation: landscape) {
   /* Anchor the bottom edge of the photo so the foreground road stays in view. */
   .frame img { object-position: 82% 100%; }
-  .road-greeting {
-    bottom: .22vw;
-    transform: scaleY(.85);
-  }
   main .scrubber { bottom: clamp(28px, 3.2vw, 54px); }
 }
 main::after {
@@ -131,11 +120,6 @@ main.has-scrubbed h1 { opacity: 0; }
     /* The road lies 14.5% below the center of the 873-by-1801 photograph. */
     --road-offset: max(29.9vw, 14.5%);
     --photo-center: min(50%, calc(100% - 116px - var(--road-offset)));
-  }
-  .road-greeting {
-    top: calc(var(--photo-center) + var(--road-offset));
-    transform: translateY(-50%) scaleY(.91);
-    font-size: clamp(24px, 7.2vw, 48px);
   }
   /* Keep the entire site from left to right. Surplus sky and meadow can fall outside the hero. */
   .frame img {
