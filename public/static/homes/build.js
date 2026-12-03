@@ -7,6 +7,7 @@ const stages = [
   ['finished', 'Move-in day']
 ];
 const frames = document.querySelector('#frames');
+const scene = frames.closest('main');
 const progress = document.querySelector('#progress');
 const scrubber = progress.parentElement;
 const pictures = [frames.firstElementChild];
@@ -24,6 +25,9 @@ for (const [name] of stages.slice(1)) {
 let dragPointer = null;
 function render(next) {
   const value = Math.max(0, Math.min(1, next));
+  if (value > 0 && !scene.classList.contains('has-scrubbed')) {
+    scene.classList.add('has-scrubbed');
+  }
   const position = value * (pictures.length - 1);
   const lower = Math.floor(position);
   const transition = position - lower;
