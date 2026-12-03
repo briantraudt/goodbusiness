@@ -24,7 +24,11 @@ contactForm?.addEventListener('submit', async (event) => {
       return;
     }
     contactForm.reset();
-    formNote.textContent = 'Thanks for the note.';
+    const confirmation = document.querySelector('#confirmation-template').content.cloneNode(true);
+    const heading = confirmation.querySelector('h1');
+    document.querySelector('.contact-page').replaceChildren(confirmation);
+    document.title = 'Thank you! | Good Business';
+    heading.focus();
   } catch {
     formNote.textContent = fallback;
   } finally {
