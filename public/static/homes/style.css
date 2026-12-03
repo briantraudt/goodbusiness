@@ -109,7 +109,7 @@ main.has-scrubbed h1 {
   .scrubber { left: 20px; right: 20px; width: auto; height: 60px; bottom: calc(var(--caption-height) + 12px); }
   main { --caption-height: 66px; }
   h1 { font-size: clamp(2.3rem, 10.6vw, 5.5rem); }
-  main.has-scrubbed h1 { font-size: 1.45rem; }
+  main.has-scrubbed h1 { padding-inline: 12px; font-size: 1.45rem; text-wrap: balance; }
   h1 span { display: block; }
 }
 
