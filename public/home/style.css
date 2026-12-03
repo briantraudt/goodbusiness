@@ -70,10 +70,12 @@ h1 .dot { color: #f16972; }
 .stage.flying { transform: perspective(800px) rotateY(var(--bank, 0deg)) rotateX(var(--pitch, 0deg)); }
 .stage[role="switch"] { cursor: pointer; }
 .poster { display: block; width: 100%; height: auto; }
-.flying .poster { animation: glide 7.2s ease-in-out infinite; }
+.flying .poster { animation: glide 6s ease-in-out infinite; }
 @keyframes glide {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50% { transform: translateY(-1.1%) rotate(.8deg); }
+  0%, 100% { transform: perspective(900px) translate(0, 0) rotate(-1deg) rotateY(-5deg); }
+  32% { transform: perspective(900px) translate(5%, -6%) rotate(-5deg) rotateY(12deg); }
+  62% { transform: perspective(900px) translate(2%, -2%) rotate(1deg) rotateY(3deg); }
+  82% { transform: perspective(900px) translate(-2%, 2%) rotate(3deg) rotateY(-9deg); }
 }
 a:focus-visible, .stage:focus-visible { outline: 3px solid var(--poppy); outline-offset: 4px; }
 footer { left: 6%; right: 5.6%; bottom: 7.6%; }
