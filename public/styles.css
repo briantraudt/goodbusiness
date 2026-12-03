@@ -88,6 +88,31 @@ h1 {
 }
 .second-line { display: block; color: var(--warm-white); }
 
+.question-mark {
+  display: inline-block;
+  position: relative;
+  color: #fff;
+}
+.question-hook {
+  display: block;
+  clip-path: inset(0 -.16em .31em 0);
+}
+.question-dot {
+  position: absolute;
+  left: .284em;
+  bottom: .234em;
+  width: .205em;
+  aspect-ratio: 1284 / 1042;
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+}
+.question-dot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: rotate(128deg);
+}
+
 form {
   grid-area: form;
   display: grid;
