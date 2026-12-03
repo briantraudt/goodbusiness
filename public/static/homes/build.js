@@ -68,3 +68,24 @@ frames.addEventListener('pointermove', event => {
 });
 frames.addEventListener('lostpointercapture', () => { dragPointer = null; });
 render(0);
+
+const menuToggle = document.querySelector('.menu-toggle');
+const navigation = document.querySelector('#home-navigation');
+function closeMenu() {
+  menuToggle.setAttribute('aria-expanded', 'false');
+}
+menuToggle.addEventListener('click', () => {
+  const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+  menuToggle.setAttribute('aria-expanded', String(!expanded));
+});
+document.addEventListener('pointerdown', event => {
+  if (!menuToggle.contains(event.target) && !navigation.contains(event.target)) closeMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+    closeMenu();
+    menuToggle.focus();
+  }
+});
+menuToggle.addEventListener('blur', closeMenu);
+window.matchMedia('(max-width: 720px)').addEventListener('change', closeMenu);
