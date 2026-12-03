@@ -1,5 +1,5 @@
-const button = document.querySelector('.flight');
-const plane = button.querySelector('img');
+const slot = document.querySelector('.plane-slot');
+const plane = slot.querySelector('img');
 const page = document.querySelector('.page');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let flight;
@@ -7,27 +7,28 @@ let flight;
 function land() {
   flight?.cancel();
   flight = undefined;
-  button.setAttribute('aria-label', 'Replay the paper plane flight');
 }
 
 function launch() {
   land();
   const area = page.getBoundingClientRect();
-  const dock = button.getBoundingClientRect();
+  const dock = slot.getBoundingClientRect();
   const x = dock.left + dock.width / 2 - area.left;
   const y = dock.top + dock.height / 2 - area.top;
   const w = area.width, h = area.height;
   const cruiseWidth = Math.min(116, Math.max(44, w * .085));
   const turnX = Math.max(x, w - cruiseWidth * .65);
-  const approachY = y + Math.min(.13 * h, 110);
+  const approachDepth = Math.min(.12 * h, 88);
+  const approachY = y + approachDepth;
 
-  // Curve around the words, then pull up to the baseline from below.
+  // Sweep beneath the button and approach the icon slot at the angle of the nose.
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   path.setAttribute('d', [
     `M ${.17*w} ${.25*h}`,
     `C ${.34*w} ${.12*h}, ${.73*w} ${.10*h}, ${.83*w} ${.23*h}`,
     `S ${turnX} ${y - .09*h}, ${turnX} ${y}`,
-    `C ${turnX} ${approachY}, ${x} ${approachY}, ${x} ${y}`
+    `C ${turnX} ${approachY}, ${x + approachDepth} ${approachY}, ${x} ${approachY}`,
+    `C ${x - approachDepth * .8} ${approachY}, ${x - approachDepth * .35} ${y + approachDepth * .27}, ${x} ${y}`
   ].join(' '));
 
   const length = path.getTotalLength();
@@ -48,12 +49,9 @@ function launch() {
   }
   flight = plane.animate(frames, {duration: 4200, easing: 'cubic-bezier(.3,0,.35,1)'});
   flight.onfinish = land;
-  button.setAttribute('aria-label', 'Finish the paper plane flight');
 }
 
 if (!document.documentElement.classList.contains('type-only') && typeof plane.animate === 'function') {
-  button.disabled = false;
-  button.addEventListener('click', () => flight ? land() : launch());
   reducedMotion.addEventListener('change', land);
   window.addEventListener('resize', land);
   Promise.all([document.fonts.ready, plane.decode()]).then(() => {
