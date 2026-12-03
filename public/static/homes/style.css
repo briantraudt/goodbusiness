@@ -9,6 +9,11 @@ header {
   min-height: clamp(60px, 8vh, 84px); padding: 6px clamp(16px, 4.2vw, 80px);
   justify-content: space-between; gap: 12px;
 }
+header nav {
+  display: flex; align-items: center; gap: clamp(18px, 2.25vw, 40px);
+  margin-inline: auto clamp(4px, 1.5vw, 24px);
+  font-size: .94rem; font-weight: 600; white-space: nowrap;
+}
 header a { text-decoration: none; color: inherit; }
 .brand {
   display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap;
@@ -20,6 +25,13 @@ header a { text-decoration: none; color: inherit; }
 header a:focus-visible { outline: 2px solid #466b4e; outline-offset: 3px; }
 footer { justify-content: center; gap: clamp(20px, 6vw, 94px); padding: 10px 16px max(10px, env(safe-area-inset-bottom)); }
 footer img { width: clamp(56px, 8.6vw, 124px); height: clamp(33px, 5vh, 48px); object-fit: contain; mix-blend-mode: multiply; }
+@media (max-width: 720px) {
+  header { flex-wrap: wrap; row-gap: 0; }
+  header nav {
+    order: 1; flex-basis: 100%; justify-content: center; gap: 1.75rem;
+    margin: 0; padding: 4px 0 6px; font-size: .82rem;
+  }
+}
 @media (max-width: 560px) {
   header { min-height: 54px; }
   .visit { font-size: .8rem; padding: .8em .9em; }
