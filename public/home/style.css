@@ -170,6 +170,7 @@ footer {
 }
 
 @media (max-width: 730px), (max-width: 1024px) and (max-height: 540px) {
+  .copy { padding-bottom: clamp(32px, 11svh, 100px); }
   footer { padding: 4px 1% clamp(6px, 1.9vh, 16px); }
   .projects { gap: 0; }
   .project-link { min-height: 44px; }
