@@ -28,18 +28,18 @@ footer img { width: clamp(56px, 8.6vw, 124px); height: clamp(33px, 5vh, 48px); o
   nav a { font-size: .8rem; } nav .visit { padding: .8em .9em; }
   footer { justify-content: space-evenly; gap: 10px; }
 }
-main { --image-inset: 0px; position: relative; min-height: 0; overflow: hidden; }
+main { position: relative; min-height: 0; overflow: hidden; }
 #frames, .frame, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
 #frames { user-select: none; touch-action: pan-y; cursor: ew-resize; }
 .frame { overflow: hidden; pointer-events: none; }
 .frame img { object-fit: cover; object-position: 82% 55%; }
 main::after {
-  content: ""; position: absolute; inset: var(--image-inset) 0; pointer-events: none;
+  content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 0% 100%, rgba(12, 25, 22, .68), transparent 62%);
 }
 h1 {
   position: absolute; z-index: 1; pointer-events: none; user-select: none; margin: 0;
-  left: clamp(20px, 4.2vw, 80px); bottom: calc(var(--image-inset) + clamp(14px, 3.5vh, 40px));
+  left: clamp(20px, 4.2vw, 80px); bottom: clamp(14px, 3.5vh, 40px);
   font: 400 clamp(2.3rem, min(5.3vw, 8vh), 5.5rem)/1.01 Georgia, serif;
   letter-spacing: -.052em; color: #fffdf3; text-shadow: 0 1px 8px #0f281f50;
 }
@@ -74,13 +74,8 @@ h1 {
 .scrubber input::-webkit-slider-thumb { appearance: none; width: 35px; height: 48px; }
 .scrubber input::-moz-range-thumb { width: 35px; height: 48px; border: 0; }
 .scrubber:has(input:focus-visible) .grip { outline: 2px solid #fff; outline-offset: 3px; }
-@media (max-aspect-ratio: 1/1) {
-  .frame::before { content: ""; position: absolute; inset: -24px; background: var(--photo) center / cover; filter: blur(22px) brightness(.65); }
-  .frame img { object-fit: contain; object-position: center; }
-  main { --image-inset: max(0px, calc(50% - 28.125vw)); }
-}
-
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .scrubber { left: 20px; right: 20px; width: auto; height: 48px; bottom: 12px; }
-  h1 { bottom: max(70px, calc(var(--image-inset) + 12px)); }
+  .frame img { object-position: 47% 55%; }
+  h1 { bottom: 76px; }
 }
