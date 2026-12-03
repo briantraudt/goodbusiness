@@ -53,7 +53,7 @@ h1 .dot { color: #f16972; }
   line-height: 1.15;
   text-decoration: none;
 }
-.contact img { display: block; width: 1.67em; height: auto; }
+.contact img { display: block; width: 1.2em; height: auto; }
 .contact:hover { background: white; }
 .art {
   right: 6.5%;
