@@ -114,6 +114,7 @@ main.has-scrubbed h1 {
   text-align: center; pointer-events: none; user-select: none;
   font: 500 .75rem/1.2 Arial, Helvetica, sans-serif; letter-spacing: .025em; color: #f4f4e8;
 }
+main.has-scrubbed .slider-caption { visibility: hidden; }
 .track { position: absolute; inset: calc(50% - 10px) 26px auto; height: 3px; border-radius: 3px; background: #ffffff64; }
 .fill { width: var(--pos); height: 100%; border-radius: inherit; background: #edeedb; }
 .grip {

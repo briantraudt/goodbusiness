@@ -27,6 +27,7 @@ function render(next) {
   const value = Math.max(0, Math.min(1, next));
   if (value > 0 && !scene.classList.contains('has-scrubbed')) {
     scene.classList.add('has-scrubbed');
+    progress.removeAttribute('aria-describedby');
     const heading = scene.querySelector('h1');
     const motion = heading.getAnimations().map(animation => animation.finished);
     Promise.allSettled(motion).then(() => {
