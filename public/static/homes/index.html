@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="/homes/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#19221c">
+  <title>Land to home · Liechty Homes</title>
+  <link rel="preload" href="media/lot.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="build.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://www.liechtyhomes.com/">Liechty Homes</a>
+    <nav aria-label="Main navigation">
+      <a class="visit" href="https://www.liechtyhomes.com/contact">Visit a showroom</a>
+    </nav>
+  </header>
+  <main aria-label="Modular home construction">
+    <div id="frames" aria-hidden="true">
+      <div class="frame" style="--photo: url('media/lot.webp')"><img src="media/lot.webp" alt="" fetchpriority="high" draggable="false"></div>
+    </div>
+    <h1>Less time building.<br>More time living.</h1>
+    <div class="scrubber">
+      <div class="track" aria-hidden="true"><div class="fill"></div><div class="grip"><i></i><i></i></div></div>
+      <input id="progress" type="range" min="0" max="1000" value="0" aria-label="Scrub from open land to finished home" aria-valuetext="Open land">
+    </div>
+  </main>
+  <footer aria-label="Homebuilding partners">
+    <img src="media/builders/bonnavilla.png" alt="BonnaVilla">
+    <img src="media/builders/dakota-cabins.png" alt="Dakota Cabins">
+    <img src="media/builders/schult.png" alt="Schult Redwood Falls">
+    <img src="media/builders/cavco.png" alt="Cavco">
+  </footer>
+</body>
+</html>
