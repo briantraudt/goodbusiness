@@ -29,11 +29,6 @@ function render(next) {
   if (value > 0 && !scene.classList.contains('has-scrubbed')) {
     scene.classList.add('has-scrubbed');
     progress.removeAttribute('aria-describedby');
-    const heading = scene.querySelector('h1');
-    const motion = heading.getAnimations().map(animation => animation.finished);
-    Promise.allSettled(motion).then(() => {
-      heading.textContent = 'Contact us today for our special financing rates.';
-    });
   }
   const position = value * (pictures.length - 1);
   const lower = Math.floor(position);

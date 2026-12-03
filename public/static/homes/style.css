@@ -63,16 +63,13 @@ footer img { width: clamp(56px, 8.6vw, 124px); height: clamp(33px, 5vh, 48px); o
   footer { justify-content: space-evenly; gap: 10px; }
 }
 main {
-  --caption-height: clamp(52px, 7vh, 72px);
   --settle: 560ms cubic-bezier(.22, 1, .36, 1);
   position: relative; min-height: 0; overflow: hidden; background: #21392d;
 }
 #frames, .frame, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
 #frames {
   user-select: none; touch-action: pan-y; cursor: ew-resize;
-  clip-path: inset(0); transition: clip-path var(--settle);
 }
-main.has-scrubbed #frames { clip-path: inset(0 0 var(--caption-height)); }
 .frame { overflow: hidden; pointer-events: none; }
 .frame img { object-fit: cover; object-position: 82% 55%; }
 .road-greeting {
@@ -84,13 +81,12 @@ main.has-scrubbed #frames { clip-path: inset(0 0 var(--caption-height)); }
 }
 @media (orientation: landscape) {
   /* Anchor the bottom edge of the photo so the foreground road stays in view. */
-  .frame img { object-position: 82% 100%; transition: height var(--settle); }
-  main.has-scrubbed .frame img { height: calc(100% - var(--caption-height)); }
+  .frame img { object-position: 82% 100%; }
   .road-greeting {
-    bottom: calc(var(--caption-height) + .22vw);
+    bottom: .22vw;
     transform: scaleY(.85);
   }
-  main .scrubber { bottom: calc(var(--caption-height) + clamp(28px, 3.2vw, 54px)); }
+  main .scrubber { bottom: clamp(28px, 3.2vw, 54px); }
 }
 main::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -103,17 +99,13 @@ h1 {
   left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center;
   font: 400 clamp(2rem, 6.1vw, 7.5rem)/1.02 Georgia, serif;
   letter-spacing: -.052em; color: #fffdf3; text-shadow: 0 2px 18px #0b1a15a8;
-  transition: top var(--settle), font-size var(--settle), text-shadow var(--settle);
+  transition: opacity var(--settle);
 }
-main.has-scrubbed h1 {
-  top: calc(100% - var(--caption-height) / 2);
-  font-size: clamp(1.5rem, 2.3vw, 2.45rem);
-  text-shadow: none;
-}
+main.has-scrubbed h1 { opacity: 0; }
 .scrubber {
   --pos: 0%;
   position: absolute;
-  bottom: calc(var(--caption-height) + clamp(12px, 2vh, 24px));
+  bottom: clamp(12px, 2vh, 24px);
   inset-inline: 0;
   margin-inline: auto;
   z-index: 1;
@@ -149,10 +141,8 @@ main.has-scrubbed .slider-caption { visibility: hidden; }
 .scrubber input::-moz-range-thumb { width: 35px; height: 48px; border: 0; }
 .scrubber:has(input:focus-visible) .grip { outline: 2px solid #fff; outline-offset: 3px; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  .scrubber { left: 20px; right: 20px; width: auto; height: 60px; bottom: calc(var(--caption-height) + 12px); }
-  main { --caption-height: 66px; }
+  .scrubber { left: 20px; right: 20px; width: auto; height: 60px; bottom: 12px; }
   h1 { font-size: clamp(2.3rem, 10.6vw, 5.5rem); }
-  main.has-scrubbed h1 { padding-inline: 12px; font-size: 1.45rem; text-wrap: balance; }
   h1 span { display: block; }
 }
 
@@ -164,7 +154,7 @@ main.has-scrubbed .slider-caption { visibility: hidden; }
   main {
     /* The road lies 14.5% below the center of the 873-by-1801 photograph. */
     --road-offset: max(29.9vw, 14.5%);
-    --photo-center: min(50%, calc(100% - var(--caption-height) - 102px - var(--road-offset)));
+    --photo-center: min(50%, calc(100% - 102px - var(--road-offset)));
   }
   .road-greeting {
     top: calc(var(--photo-center) + var(--road-offset));
@@ -183,10 +173,8 @@ main.has-scrubbed .slider-caption { visibility: hidden; }
 }
 
 @media (max-height: 460px) and (orientation: landscape) {
-  main { --caption-height: 32px; }
   h1 { font-size: min(5.5vw, 11vh); }
   h1 span { display: inline; }
-  main.has-scrubbed h1 { font-size: 1.15rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   main { --settle: 0s; }
