@@ -76,7 +76,7 @@ main.has-scrubbed h1 { opacity: 0; }
   margin-inline: auto;
   z-index: 1;
   width: min(38vw, 540px);
-  height: 78px;
+  height: 86px;
   border-radius: 40px;
   background: rgba(18, 27, 22, .72);
   border: 1px solid rgba(255, 255, 255, .27);
@@ -88,6 +88,9 @@ main.has-scrubbed h1 { opacity: 0; }
   position: absolute; inset: auto 12px 10px;
   text-align: center; pointer-events: none; user-select: none;
   font: 500 .875rem/1.2 Arial, Helvetica, sans-serif; letter-spacing: .025em; color: #f4f4e8;
+}
+.slider-caption small:not([hidden]) {
+  display: block; margin-bottom: 2px; font-size: .7rem; line-height: 1.1; font-weight: 400;
 }
 .track { position: absolute; inset: 23px 26px auto; height: 3px; border-radius: 3px; background: #ffffff64; }
 .fill { width: var(--pos); height: 100%; border-radius: inherit; background: #edeedb; }
@@ -106,7 +109,7 @@ main.has-scrubbed h1 { opacity: 0; }
 .scrubber input::-moz-range-thumb { width: 35px; height: 48px; border: 0; }
 .scrubber:has(input:focus-visible) .grip { outline: 2px solid #fff; outline-offset: 3px; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  .scrubber { left: 20px; right: 20px; width: auto; height: 74px; bottom: 12px; }
+  .scrubber { left: 20px; right: 20px; width: auto; height: 82px; bottom: 12px; }
   h1 { font-size: clamp(2.3rem, 10.6vw, 5.5rem); }
   h1 span { display: block; }
 }
@@ -119,7 +122,7 @@ main.has-scrubbed h1 { opacity: 0; }
   main {
     /* The road lies 14.5% below the center of the 873-by-1801 photograph. */
     --road-offset: max(29.9vw, 14.5%);
-    --photo-center: min(50%, calc(100% - 116px - var(--road-offset)));
+    --photo-center: min(50%, calc(100% - 124px - var(--road-offset)));
   }
   /* Keep the entire site from left to right. Surplus sky and meadow can fall outside the hero. */
   .frame img {

@@ -1,7 +1,7 @@
 const stages = [
   ['lot', 'Open land'],
   ['foundation', '30 days to foundation'],
-  ['set', '45 days to initial framing'],
+  ['set', 'Day 45 · Modules set in place'],
   ['roof', '60 days till frame complete'],
   ['exterior', '90 days to completion and permitting'],
   ['finished', '120 days to move in']
@@ -11,6 +11,8 @@ const scene = frames.closest('main');
 const progress = document.querySelector('#progress');
 const scrubber = progress.parentElement;
 const caption = document.querySelector('#slider-caption');
+const openingPrompt = caption.textContent;
+const timelineLabel = document.querySelector('#timeline-label');
 const pictures = [frames.firstElementChild];
 for (const [name] of stages.slice(1)) {
   const frame = pictures[0].cloneNode(true);
@@ -25,10 +27,10 @@ for (const [name] of stages.slice(1)) {
 
 let dragPointer = null;
 function render(next) {
-  const value = Math.max(0, Math.min(1, next));
+  progress.value = String(Math.round(Math.max(0, Math.min(1, next)) * Number(progress.max)));
+  const value = Number(progress.value) / Number(progress.max);
   if (value > 0 && !scene.classList.contains('has-scrubbed')) {
     scene.classList.add('has-scrubbed');
-    progress.removeAttribute('aria-describedby');
   }
   const position = value * (pictures.length - 1);
   const lower = Math.floor(position);
@@ -44,14 +46,18 @@ function render(next) {
     picture.style.maskImage = mask;
     picture.style.webkitMaskImage = mask;
   }
-  progress.value = String(Math.round(value * 1000));
   const complete = progress.value === progress.max;
   const milestone = complete ? 'Welcome Home!' : stages[stage][1];
-  if (scene.classList.contains('has-scrubbed')) {
-    const label = stage === 0 ? '' : milestone;
-    if (caption.textContent !== label) caption.textContent = label;
+  const label = value === 0 ? openingPrompt : milestone;
+  if (caption.textContent !== label) caption.textContent = label;
+  timelineLabel.hidden = value === 0 || complete;
+  if (value === 0) {
+    progress.setAttribute('aria-describedby', caption.id);
+  } else {
+    progress.removeAttribute('aria-describedby');
   }
-  progress.setAttribute('aria-valuetext', milestone + ', ' + Math.round(value * 100) + ' percent');
+  const description = timelineLabel.hidden ? milestone : timelineLabel.textContent + ': ' + milestone;
+  progress.setAttribute('aria-valuetext', description + ', ' + Math.round(value * 100) + ' percent');
   scrubber.style.setProperty('--pos', (value * 100) + '%');
 }
 progress.addEventListener('input', () => render(Number(progress.value) / 1000));
