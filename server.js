@@ -62,7 +62,8 @@ server.listen(port, () => {
 
 async function serveStaticFile(pathname, res) {
   const pagePath = pathname.endsWith("/") ? pathname + "index.html" : pathname;
-  const requestedPath = pagePath.startsWith("/brand/") ? "/static" + pagePath : pagePath;
+  const isStaticAsset = pagePath === "/favicon.ico" || pagePath.startsWith("/brand/");
+  const requestedPath = isStaticAsset ? "/static" + pagePath : pagePath;
   const safePath = normalize(requestedPath).replace(/^(\.\.(\/|\\|$))+/, "").replace(/^[/\\]+/, "");
   const filePath = join(publicDir, safePath);
 
