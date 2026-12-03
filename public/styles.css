@@ -50,7 +50,7 @@ a:focus-visible, button:focus-visible {
   font-weight: 500;
 }
 .home-link:hover { color: var(--milk); }
-.home-link svg, .send-button svg {
+.home-link svg {
   width: 1.15em;
   height: 1.15em;
   fill: none;
@@ -77,13 +77,6 @@ h1 {
   line-height: .99;
 }
 .second-line { display: block; color: var(--warm-white); }
-.punctuation { color: var(--poppy); }
-.intro p {
-  margin-top: clamp(1.1rem, 2.2vw, 2rem);
-  color: var(--muted);
-  font-size: clamp(1rem, 1.25vw, 1.25rem);
-  letter-spacing: -.02em;
-}
 
 form {
   grid-area: form;
@@ -132,7 +125,8 @@ input:focus, textarea:focus {
 
 .form-actions { display: grid; justify-items: start; gap: .75rem; }
 .send-button {
-  gap: 1.4rem;
+  justify-self: end;
+  gap: .5em;
   border: 0;
   border-radius: 999px;
   padding: .85rem 1.5rem;
@@ -141,6 +135,7 @@ input:focus, textarea:focus {
   font: 650 1rem/1.25 Geist, system-ui, sans-serif;
   cursor: pointer;
 }
+.send-button img { display: block; width: 1.2em; height: auto; }
 .send-button:hover { background: #fffaf2; }
 .send-button:disabled { opacity: .65; cursor: wait; }
 .form-note { color: var(--milk); font-size: .9375rem; }
@@ -164,7 +159,6 @@ input:focus, textarea:focus {
     margin-inline: auto;
   }
   h1 { font-size: clamp(2.625rem, 12.4vw, 4.7rem); }
-  .intro p { margin-top: .8rem; }
   .email-alternative { font-size: .875rem; }
 }
 
@@ -193,7 +187,6 @@ input:focus, textarea:focus {
     padding-block: .25rem;
   }
   h1 { font-size: clamp(2rem, 5.2vw, 3.75rem); }
-  .intro p { margin-top: .7rem; font-size: 1rem; }
   form { gap: .45rem .65rem; }
   label { font-size: .8125rem; line-height: 1.25; gap: .2rem; }
   input, textarea { min-height: 42px; padding: .5rem .65rem; }
@@ -205,7 +198,6 @@ input:focus, textarea:focus {
   .contact-page { padding-block: max(.25rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-bottom)); }
   .contact-layout { gap: .65rem; padding-block: .3rem; }
   h1 { font-size: clamp(2.2rem, 10.8vw, 2.9rem); }
-  .intro p { margin-top: .4rem; }
   form { row-gap: .55rem; }
   label { font-size: .875rem; line-height: 1.35; gap: .22rem; }
   input { min-height: 44px; padding: .55rem .7rem; }

@@ -24,7 +24,7 @@ contactForm?.addEventListener('submit', async (event) => {
       return;
     }
     contactForm.reset();
-    formNote.textContent = 'Thanks for the note. We’ll reply within one business day.';
+    formNote.textContent = 'Thanks for the note.';
   } catch {
     formNote.textContent = fallback;
   } finally {
