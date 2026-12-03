@@ -12,10 +12,11 @@ const scrubber = progress.parentElement;
 const pictures = [frames.firstElementChild];
 for (const [name] of stages.slice(1)) {
   const frame = pictures[0].cloneNode(true);
-  const url = 'media/' + name + '.webp';
   frame.style.visibility = 'hidden';
-  frame.style.setProperty('--photo', 'url(' + url + ')');
-  frame.firstElementChild.src = url;
+  frame.querySelector('source').srcset = 'media/portrait/' + name + '.webp';
+  const image = frame.querySelector('img');
+  image.removeAttribute('fetchpriority');
+  image.src = 'media/' + name + '.webp';
   frames.append(frame);
   pictures.push(frame);
 }

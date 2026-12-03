@@ -73,11 +73,22 @@ h1 {
 .scrubber:has(input:focus-visible) .grip { outline: 2px solid #fff; outline-offset: 3px; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .scrubber { left: 20px; right: 20px; width: auto; height: 48px; bottom: 12px; }
-  .frame img { object-position: 47% 55%; }
   h1 { bottom: 76px; }
   h1 span { display: block; }
 }
 
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) {
   h1 { font-size: clamp(1.5rem, 3.25vw, 4rem); white-space: nowrap; }
+}
+
+@media (orientation: portrait) {
+  /* Keep the entire site from left to right. Surplus sky and meadow can fall outside the hero. */
+  .frame img {
+    inset: 50% auto auto 0;
+    width: 100%;
+    height: auto;
+    min-height: 100%;
+    transform: translateY(-50%);
+    object-fit: fill;
+  }
 }
