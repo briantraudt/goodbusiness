@@ -1,15 +1,16 @@
 const stages = [
   ['lot', 'Open land'],
-  ['foundation', 'Foundation in place'],
-  ['set', 'Setting the modules'],
-  ['roof', 'Roof taking shape'],
-  ['exterior', 'Exterior complete'],
-  ['finished', 'Move-in day']
+  ['foundation', '30 days to foundation'],
+  ['set', '45 days to initial framing'],
+  ['roof', '60 days till frame complete'],
+  ['exterior', '90 days to completion and permitting'],
+  ['finished', '120 days to move in']
 ];
 const frames = document.querySelector('#frames');
 const scene = frames.closest('main');
 const progress = document.querySelector('#progress');
 const scrubber = progress.parentElement;
+const caption = document.querySelector('#slider-caption');
 const greeting = scene.querySelector('.road-greeting');
 const pictures = [frames.firstElementChild];
 for (const [name] of stages.slice(1)) {
@@ -33,7 +34,7 @@ function render(next) {
   const position = value * (pictures.length - 1);
   const lower = Math.floor(position);
   const transition = position - lower;
-  const stage = Math.round(position);
+  const stage = value > 0 ? Math.max(1, Math.round(position)) : 0;
   // Each pair of matched photos gets a soft, spatial reveal. Reversing a drag
   // recreates the exact same frame, including between two construction stages.
   for (const [index, picture] of pictures.entries()) {
@@ -47,7 +48,12 @@ function render(next) {
   progress.value = String(Math.round(value * 1000));
   const complete = progress.value === progress.max;
   greeting.hidden = !complete;
-  const stageDescription = complete ? 'Welcome Home! Move-in day' : stages[stage][1];
+  const milestone = stages[stage][1];
+  if (scene.classList.contains('has-scrubbed')) {
+    const label = stage === 0 ? '' : milestone;
+    if (caption.textContent !== label) caption.textContent = label;
+  }
+  const stageDescription = complete ? 'Welcome Home! ' + milestone : milestone;
   progress.setAttribute('aria-valuetext', stageDescription + ', ' + Math.round(value * 100) + ' percent');
   scrubber.style.setProperty('--pos', (value * 100) + '%');
 }
