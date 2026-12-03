@@ -1,5 +1,4 @@
 {
-  "rewrites": [{ "source": "/homes", "destination": "/homes/index.html" }],
   "crons": [
     {
       "path": "/api/social-arb-nightly",
