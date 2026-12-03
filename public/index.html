@@ -10,24 +10,25 @@
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Good Business | Reimagine your business for the AI age</title>
-    <meta name="description" content="We help business owners use AI to spend less of their week doing things by hand." />
-    <meta property="og:title" content="Good Business | Reimagine your business for the AI age" />
-    <meta property="og:description" content="Tell us what you’re still doing by hand. Let’s start there." />
+    <title>Good Business | Building what’s next.</title>
+    <meta name="description" content="Good Business builds software with business owners. See what we’ve made and start a conversation." />
+    <link rel="canonical" href="https://www.goodbusinesshq.com/" />
+    <meta property="og:title" content="Good Business | Building what’s next." />
+    <meta property="og:description" content="Good Business builds software with business owners. See what we’ve made and start a conversation." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-social.jpg" />
+    <meta property="og:url" content="https://www.goodbusinesshq.com/" />
+    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-paper-plane.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Good Business in champagne gold beside a processor turning tangled wires into one copper line." />
+    <meta property="og:image:alt" content="A red folded paper plane beside the Good Business wordmark and the words Building what’s next." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0c1721" />
+    <meta name="theme-color" content="#151517" />
     <link rel="icon" href="/brand/gb-icon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/brand/gb-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="preload" href="/home/fonts/geist-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/home/style.css" />
+    <script type="module" src="/home/motion.js"></script>
     <script>
       function openContactFromHash() {
         if (location.hash === '#contact') location.replace('/contact/' + location.search);
@@ -40,24 +41,30 @@
     </script>
   </head>
   <body>
-    <main class="hero" id="main">
-      <div class="hero-art">
-        <picture>
-          <source media="(max-width: 760px)" srcset="/brand/processor-mobile.webp" width="900" height="476" />
-          <img src="/brand/processor-wide.webp" width="1920" height="640" alt="" fetchpriority="high" />
-        </picture>
-        <div class="chip-print">
-          <div class="chip-plane">
-            <span class="wordmark chip-wordmark">Good Business</span>
+    <div class="page">
+      <header><div class="brand">Good Business</div></header>
+      <main class="hero" id="main">
+        <div class="copy">
+          <h1><span>Building</span> <span>what’s next<span class="dot">.</span></span></h1>
+          <a class="contact" href="/contact/">Get Started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></a>
+        </div>
+        <div class="art">
+          <div class="stage" role="img" aria-label="A red paper airplane banks and glides through the air.">
+            <img class="poster" src="/home/media/paper-plane.webp" alt="" width="800" height="680">
+            <canvas width="800" height="680" aria-hidden="true"></canvas>
           </div>
         </div>
-      </div>
-      <div class="hero-copy">
-        <p class="wordmark">Good Business</p>
-        <h1>Reimagine your business for the <em>AI age.</em></h1>
-        <p class="personal-note">Tell us what you’re still doing by hand. Let’s start there.</p>
-        <a class="button" href="/contact/">Get Started</a>
-      </div>
-    </main>
+      </main>
+      <footer>
+        <nav class="projects" aria-label="Our projects">
+          <a class="project-link" href="https://oildata.ai/"><img class="project-mark" alt="" src="/home/media/marks/oildata.png" width="25" height="32"><span>OilData</span></a>
+          <a class="project-link" href="https://foodpersonal.com/"><img class="project-mark" alt="" src="/home/media/marks/foodpersonal.png" width="32" height="32"><span>FoodPersonal</span></a>
+          <a class="project-link" href="https://nda.company/"><img class="project-mark" alt="" src="/home/media/marks/nda.png" width="28" height="31"><span>NDA Company</span></a>
+          <a class="project-link" href="https://pardners.app/"><img class="project-mark" alt="" src="/home/media/marks/pardners.png" width="32" height="32"><span>Pardners</span></a>
+          <a class="project-link" href="https://handstacks.com/"><img class="project-mark" alt="" src="/home/media/marks/handstacks.svg" width="32" height="32"><span>Handstacks</span></a>
+          <a class="project-link" href="https://www.gosidestage.com/"><img class="project-mark" alt="" src="/home/media/marks/sidestage.png" width="28" height="32"><span>SideStage</span></a>
+        </nav>
+      </footer>
+    </div>
   </body>
 </html>
