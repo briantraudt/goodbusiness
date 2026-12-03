@@ -60,7 +60,8 @@ main.has-scrubbed h1 {
   --pos: 0%;
   position: absolute;
   bottom: calc(var(--caption-height) + clamp(12px, 2vh, 24px));
-  right: clamp(20px, 4.2vw, 80px);
+  inset-inline: 0;
+  margin-inline: auto;
   z-index: 1;
   width: min(38vw, 540px);
   height: 64px;
