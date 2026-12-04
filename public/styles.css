@@ -106,11 +106,33 @@ h1 {
   transform: translate(-50%, 50%);
   pointer-events: none;
 }
+.question-dot::before {
+  content: "";
+  position: absolute;
+  width: .135em;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  background: var(--poppy);
+  transform: translate(-50%, -50%);
+}
 .question-dot img {
   display: block;
   width: 100%;
   height: auto;
-  transform: rotate(128deg);
+  opacity: 0;
+  transform: rotate(128deg) scale(.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .question-dot::before { transition: opacity 180ms ease-out; }
+  .question-dot img { transition: opacity 180ms ease-out, transform 180ms ease-out; }
+  .question-dot.is-flying::before { opacity: 0; transition: none; }
+  .question-dot.is-flying img {
+    opacity: 1;
+    transform: rotate(128deg);
+    transition: none;
+  }
 }
 
 form {

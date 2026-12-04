@@ -24,11 +24,18 @@ async function launch() {
     offsetPath: path, offsetPosition: '0px 0px', offsetRotate: 'auto 38deg',
     offsetDistance: distance, transform: `scale(${scale})`
   });
+  flight?.cancel();
   flight = plane.animate([
     frame('0%', cruiseScale),
     { ...frame('52%', cruiseScale * .82), offset: .52 },
     frame('100%', 1)
   ], { duration: 2300, easing: 'cubic-bezier(.25,.1,.25,1)' });
+  dock.classList.add('is-flying');
+  flight.onfinish = flight.oncancel = event => {
+    if (event.target !== flight) return;
+    dock.classList.remove('is-flying');
+    flight = undefined;
+  };
 }
 
 if (plane.animate && CSS.supports('offset-path', 'path("M 0 0 L 1 1")')) {
