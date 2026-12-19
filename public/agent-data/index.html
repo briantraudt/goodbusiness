@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Agent Data Developer Catalog | Good Business</title>
+    <meta name="description" content="Discover Agent Data datasets, source provenance, access status and a bounded public inspection-data preview." />
+    <link rel="canonical" href="https://www.goodbusinesshq.com/agent-data/" />
+    <meta property="og:title" content="Agent Data Developer Catalog | Good Business" />
+    <meta property="og:description" content="Discover dataset availability, sources and the first public Agent Data preview." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.goodbusinesshq.com/agent-data/" />
+    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-agent-data.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Good Business: We build what AI agents need." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Agent Data Developer Catalog | Good Business" />
+    <meta name="twitter:description" content="Discover dataset availability, sources and the first public Agent Data preview." />
+    <meta name="twitter:image" content="https://www.goodbusinesshq.com/brand/good-business-agent-data.jpg" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f8f6f3" />
+    <link rel="icon" href="/favicon.ico?v=agent-data" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href="/favicon.png?v=agent-data" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/brand/gb-icon.png?v=agent-data" sizes="180x180" />
+    <link rel="preload" href="/home/fonts/geist-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/home/agent-data.css" />
+    <link rel="alternate" type="application/json" title="Agent Data catalog" href="/agent-data/catalog.json" />
+    <link rel="stylesheet" href="/agent-data/developers.css" />
+    <!-- Google tag -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=G-JLEKHH2W9H"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+  </head>
+  <body>
+    <div class="site">
+      <header class="site-header">
+        <a class="wordmark" href="/" aria-label="Good Business home">Good Business<span class="accent">.</span></a>
+        <a class="nav-link" href="/contact/">Contact <span aria-hidden="true">→</span></a>
+      </header>
+      <main id="main" class="developer-page">
+        <section class="developer-hero">
+          <a class="developer-back" href="/">← Good Business</a>
+          <h1>Agent Data<span class="accent">.</span></h1>
+          <p>One place to discover industry datasets, check their sources and access the data that's available. Built for developers and agents.</p>
+          <div class="developer-actions">
+            <a class="button" href="/agent-data/catalog.json">Open JSON catalog <span aria-hidden="true">→</span></a>
+            <a class="developer-link" href="/agent-data/openapi.json">OpenAPI specification <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="developer-section">
+          <h2>Start with real data.</h2>
+          <div class="developer-detail">
+            <h3>Chicago food inspections</h3>
+            <p>A limited public preview of recent inspection records from the City of Chicago. Each response includes source attribution, retrieval time, record grain and limitations.</p>
+            <pre><code>GET /api/agent-data?dataset=chicago-food-inspections&amp;limit=5</code></pre>
+            <a class="developer-link" href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=5">View API response <span aria-hidden="true">→</span></a>
+            <a class="developer-link" href="https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5">Original city dataset <span aria-hidden="true">→</span></a>
+            <p class="developer-note">No API key for the preview. Up to 25 recent rows, without historical paging or an uptime guarantee. Source limits and outages can affect access. Inspection results describe findings at the time of inspection, not present conditions.</p>
+          </div>
+        </section>
+        <section class="developer-section">
+          <h2>Know what you can trust.</h2>
+          <div class="developer-detail">
+            <p>The catalog distinguishes public previews, research resources and areas of focus that require an availability check. It does not imply that all listed data is collected or commercially available.</p>
+            <dl class="developer-fields">
+              <div><dt>Source</dt><dd>Original publisher, dataset identifier and source URL.</dd></div>
+              <div><dt>Coverage</dt><dd>Geography and level of each record, with any known limitations.</dd></div>
+              <div><dt>Freshness</dt><dd>Retrieval time separated from the dates of the source records.</dd></div>
+            </dl>
+            <a class="developer-link" href="/contact/">Request a dataset or broader access <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+      </main>
+      <footer class="site-footer"><span>Good Business</span><span>Austin, Texas</span></footer>
+    </div>
+  </body>
+</html>

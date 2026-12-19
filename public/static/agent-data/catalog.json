@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0.0",
+  "name": "Agent Data",
+  "publisher": "Good Business",
+  "description": "Machine-readable discovery for industry datasets. Availability and interfaces are declared per dataset.",
+  "catalog_url": "https://www.goodbusinesshq.com/agent-data/catalog.json",
+  "documentation_url": "https://www.goodbusinesshq.com/agent-data/",
+  "openapi_url": "https://www.goodbusinesshq.com/agent-data/openapi.json",
+  "access_status_definitions": {
+    "public_preview": "Bounded API preview sourced from a public publisher; no SLA or bulk access.",
+    "external_research": "Research is available at the linked third-party product; no public Agent Data API is promised.",
+    "request_access": "Area of focus; collection, geography, freshness and access are not yet verified."
+  },
+  "datasets": [
+    {
+      "id": "chicago-food-inspections",
+      "industry": "public-health-safety",
+      "title": "Chicago food inspections",
+      "access_status": "public_preview",
+      "record_grain": "one published inspection",
+      "coverage": {
+        "geography": "Chicago, Illinois, USA",
+        "source_history": "2010 to present",
+        "preview": "up to 25 recent source rows"
+      },
+      "source": {
+        "publisher": "City of Chicago, Department of Public Health",
+        "dataset_id": "4ijn-s7e5",
+        "url": "https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5",
+        "usage_information": "https://data.cityofchicago.org/stories/s/Data-Portal-FAQ/iy9c-7e89"
+      },
+      "api": {
+        "method": "GET",
+        "url": "https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5",
+        "auth": "none",
+        "limit": {
+          "default": 5,
+          "maximum": 25
+        },
+        "schema": "1.0.0"
+      },
+      "limitations": [
+        "Source can contain duplicate inspection reports.",
+        "Observations refer to the inspection date, not current conditions.",
+        "The source changed its violation definitions on July 1, 2018.",
+        "This preview omits violation text, personal contact details and historical pagination."
+      ]
+    },
+    {
+      "id": "texas-oil-gas-research",
+      "industry": "energy",
+      "title": "Texas oil and gas public-record research",
+      "access_status": "external_research",
+      "coverage": {
+        "geography": "Texas, USA",
+        "details": "Wells, reported production, permits, operators and leases; varies by record type."
+      },
+      "record_grain": "varies by dataset (well, oil lease, gas well, permit, operator)",
+      "source": {
+        "publisher": "Railroad Commission of Texas",
+        "research_provider": "OilData.ai",
+        "research_url": "https://oildata.ai/research"
+      },
+      "api": null,
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=energy",
+      "limitations": [
+        "Oil and gas production reporting grains differ.",
+        "No public Agent Data API or access terms confirmed."
+      ]
+    }
+  ],
+  "industry_focus": [
+    {
+      "industry": "energy",
+      "title": "Energy",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "well and operator identities",
+        "production records",
+        "drilling permits"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/energy/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=energy"
+    },
+    {
+      "industry": "construction",
+      "title": "Construction",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "building permits",
+        "projects and public contractor listings",
+        "inspections and approvals"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/construction/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=construction"
+    },
+    {
+      "industry": "government-public-records",
+      "title": "Government & Public Records",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "business registrations",
+        "public procurement",
+        "licenses and filings"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/government-public-records/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=government-public-records"
+    },
+    {
+      "industry": "commercial-real-estate",
+      "title": "Commercial Real Estate",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "parcel assessments",
+        "property transfers",
+        "land use and development"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/commercial-real-estate/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=commercial-real-estate"
+    },
+    {
+      "industry": "public-health-safety",
+      "title": "Public Health & Safety",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "food inspections",
+        "published safety inspection records",
+        "enforcement and follow-up"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/public-health-safety/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=public-health-safety"
+    },
+    {
+      "industry": "environment",
+      "title": "Environment",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "facility permits",
+        "monitoring and reporting",
+        "environmental enforcement"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/environment/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=environment"
+    }
+  ]
+}

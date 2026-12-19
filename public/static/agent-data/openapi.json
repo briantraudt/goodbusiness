@@ -1,0 +1,215 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Agent Data public preview",
+    "version": "1.0.0",
+    "description": "A bounded, read-only data preview. Discover available datasets and access status using the catalog. No guaranteed latency or availability."
+  },
+  "servers": [
+    {
+      "url": "https://www.goodbusinesshq.com"
+    }
+  ],
+  "paths": {
+    "/agent-data/catalog.json": {
+      "get": {
+        "operationId": "discoverAgentData",
+        "responses": {
+          "200": {
+            "description": "Dataset discovery catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent-data": {
+      "get": {
+        "operationId": "getInspectionPreview",
+        "description": "Return up to 25 recent Chicago food inspection rows, in source date order. This is not a complete historical query API.",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "chicago-food-inspections"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-attributed normalized records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "schema_version",
+                    "dataset_id",
+                    "source",
+                    "record_grain",
+                    "coverage",
+                    "retrieved_at",
+                    "count",
+                    "records",
+                    "limitations"
+                  ],
+                  "properties": {
+                    "schema_version": {
+                      "type": "string"
+                    },
+                    "dataset_id": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "object",
+                      "required": [
+                        "publisher",
+                        "dataset_id",
+                        "url"
+                      ],
+                      "properties": {
+                        "publisher": {
+                          "type": "string"
+                        },
+                        "dataset_id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      }
+                    },
+                    "record_grain": {
+                      "type": "string"
+                    },
+                    "coverage": {
+                      "type": "string"
+                    },
+                    "retrieved_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "records": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "inspection_id",
+                          "business_name",
+                          "facility_type",
+                          "inspection_date",
+                          "inspection_type",
+                          "result",
+                          "city",
+                          "state",
+                          "postal_code"
+                        ],
+                        "properties": {
+                          "inspection_id": {
+                            "type": "string",
+                            "description": "Source-issued inspection ID."
+                          },
+                          "business_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "facility_type": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "inspection_date": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Source-reported local timestamp, not a UTC timestamp."
+                          },
+                          "inspection_type": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "result": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "city": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "postal_code": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "maxItems": 25
+                    },
+                    "limitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid dataset or limit"
+          },
+          "405": {
+            "description": "Method not allowed"
+          },
+          "503": {
+            "description": "Upstream temporarily unavailable; retry later"
+          }
+        }
+      }
+    }
+  }
+}
