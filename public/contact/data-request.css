@@ -18,3 +18,5 @@
   .intro h1 { font-size: clamp(46px, 10vw, 65px); }
   #contact-form { grid-template-columns: 1fr; margin-top: 32px; gap: 17px; }
 }
+
+.intro .request-industry { font-size: 16px; color: #514c47; font-weight: 550; margin-bottom: 14px; }

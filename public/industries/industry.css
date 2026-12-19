@@ -1,0 +1,27 @@
+.industry-hero { padding: clamp(48px, 8vh, 84px) 0 clamp(52px, 8vh, 84px); }
+.back-link { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; line-height: 1.35; min-height: 44px; letter-spacing: -.02em; }
+.back-link:hover { color: #b9391e; }
+.industry-hero h1 { margin: 30px 0 24px; max-width: 1250px; font-size: clamp(64px, 8.5vw, 124px); line-height: 1.02; letter-spacing: -.065em; overflow-wrap: anywhere; }
+.industry-intro { max-width: 830px; font-size: clamp(20px, 1.85vw, 28px); line-height: 1.42; margin: 0 0 30px; letter-spacing: -.025em; }
+.industry-section { border-top: 1px solid var(--line); padding: 30px 0 40px; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 2.05fr); gap: 4%; }
+.industry-section h2 { margin: 0; font-size: clamp(29px, 3vw, 46px); letter-spacing: -.055em; line-height: 1.05; font-weight: 780; }
+.dataset-list { margin: 0; }
+.dataset { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.3fr); align-items: start; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--subtle-line); }
+.dataset:first-child { padding-top: 0; }
+.dataset dt { font-size: clamp(20px, 1.85vw, 27px); font-weight: 600; line-height: 1.18; letter-spacing: -.04em; }
+.dataset dd { margin: 0; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.45; letter-spacing: -.02em; }
+.availability { color: #514c47; font-size: 15px; line-height: 1.5; margin: 19px 0 0; max-width: 740px; }
+.industry-use { font-size: clamp(20px, 1.8vw, 26px); letter-spacing: -.025em; line-height: 1.4; margin: 0; max-width: 790px; }
+.industry-return { border-top: 1px solid var(--line); padding: 18px 0 35px; }
+@media (max-width: 800px) {
+  .industry-hero { padding: 32px 0 48px; }
+  .industry-hero h1 { font-size: clamp(42px, 10.4vw, 72px); line-height: 1.05; margin: 16px 0 20px; letter-spacing: -.055em; }
+  .industry-intro { font-size: 20px; line-height: 1.48; margin-bottom: 24px; }
+  .industry-section { display: block; padding: 28px 0 34px; }
+  .industry-section h2 { font-size: 31px; margin: 0 0 24px; }
+  .dataset { display: block; padding: 17px 0; }
+  .dataset dt { margin-bottom: 6px; font-size: 22px; }
+  .dataset dd { font-size: 18px; }
+  .industry-use { font-size: 20px; }
+  .industry-return { padding-bottom: 24px; }
+}

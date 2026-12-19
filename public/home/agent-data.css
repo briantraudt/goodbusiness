@@ -40,9 +40,15 @@ h1 { font-size: clamp(62px, 7.1vw, 110px); font-weight: 800; letter-spacing: -.0
 .button:hover { background: #393532; border-color: #393532; }
 .focus { border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 2.05fr); gap: 4%; padding: 29px 0 48px; }
 .focus h2 { margin: 0; font-size: clamp(32px, 3.8vw, 58px); letter-spacing: -.055em; line-height: 1.02; font-weight: 790; }
-.industry-list { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; align-self: start; margin: 0; padding: 0; list-style: none; }
+.industry-list { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; align-self: start; margin: 0; padding: 0; list-style: none; }
 .industry-list li { font-size: clamp(19px, 1.85vw, 28px); line-height: 1.2; font-weight: 520; letter-spacing: -.045em; padding: 9px 0 11px; border-bottom: 1px solid var(--subtle-line); }
-.industry-list li:nth-child(4), .industry-list li:last-child { border-bottom: 0; }
+.industry-list li:nth-child(3), .industry-list li:last-child { border-bottom: 0; }
+.industry-list li { padding: 0; }
+.industry-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; min-height: 48px; }
+.industry-list a span { flex: none; font-size: .9em; transition: transform .2s; }
+.industry-list a:hover { color: #b9391e; }
+.industry-list a:hover span { transform: translateX(3px); }
+.focus-heading p { font-size: 17px; line-height: 1.45; margin: 13px 0 0; letter-spacing: -.02em; }
 .site-footer { border-top: 1px solid var(--line); padding: 13px 0 0; font-size: 16px; letter-spacing: -.035em; }
 @media (max-width: 800px) {
   .site { padding: 20px 22px max(20px, env(safe-area-inset-bottom)); }
@@ -56,11 +62,12 @@ h1 { font-size: clamp(62px, 7.1vw, 110px); font-weight: 800; letter-spacing: -.0
   .desktop-hero-break { display: none; }
   .mobile-hero-break { display: initial; }
   .focus { display: block; padding: 32px 0 36px; }
-  .focus h2 { font-size: clamp(30px, 7.9vw, 43px); margin-bottom: 16px; line-height: 1.1; }
+  .focus h2 { font-size: clamp(30px, 7.9vw, 43px); margin-bottom: 0; line-height: 1.1; }
+  .focus-heading p { margin: 7px 0 16px; }
   .desktop-break { display: none; }
   .industry-list { display: block; }
-  .industry-list li { font-size: 20px; padding: 13px 2px; letter-spacing: -.025em; }
-  .industry-list li:nth-child(4) { border-bottom: 1px solid var(--subtle-line); }
+  .industry-list li { font-size: 20px; padding: 0 2px; letter-spacing: -.025em; }
+  .industry-list li:nth-child(3) { border-bottom: 1px solid var(--subtle-line); }
   .site-footer { font-size: 14px; padding-top: 13px; }
 }
 @media (max-width: 420px) {
