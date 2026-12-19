@@ -49,3 +49,15 @@ test("the desktop API console loads the real catalog and queries a labeled snaps
   assert.ok(js.includes("run.addEventListener('click', () => query(mode === 'catalog' ? 'data' : 'catalog'))"));
   assert.doesNotMatch(home, /class="data-motion"/);
 });
+
+test("developer quickstart exposes a copyable real snapshot request and explicit retry instructions", () => {
+  const doc = read("public/agent-data/index.html");
+  const tools = read("public/agent-data/developer-tools.js");
+  const llms = read("public/static/llms.txt");
+  assert.ok(doc.includes("curl 'https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot'"));
+  assert.ok(doc.includes('id="copy-request"'));
+  assert.ok(doc.includes('id="copy-status" role="status"'));
+  assert.ok(tools.includes('navigator.clipboard.writeText(request.textContent.trim())'));
+  assert.match(doc, /Retry-After/);
+  assert.match(llms, /snapshot_url/);
+});

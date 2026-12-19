@@ -8,3 +8,10 @@
 - [Chicago food inspection snapshot](https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5&mode=snapshot): historical source-attributed sample; five selected passing inspections, not current or representative.
 - [Chicago food inspection live preview](https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5): bounded public source-attributed records. May be unavailable during upstream outages.
 - [Request access](https://www.goodbusinesshq.com/contact/): request additional data; industry focus is not a promise of access.
+
+## Integration guidance
+
+- Discover datasets in catalog.json. Only `public_preview` entries have a confirmed public Agent Data preview; not all industry focus areas are available.
+- Use the dataset ID, source URL, source dataset ID, record grain, coverage and limitations to evaluate whether records satisfy the task.
+- Use `data_mode` and `retrieved_at` for freshness. A `snapshot` is historical and is not an outage-transparent substitute for current data. An inspection date describes an event, not when the record was retrieved.
+- On a live-source HTTP 503, respect `Retry-After` (seconds). Use the response's `snapshot_url` only when historical data is suitable. Do not repeatedly retry an unavailable source or present a snapshot as current.

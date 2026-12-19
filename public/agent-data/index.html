@@ -56,11 +56,18 @@
           <div class="developer-detail">
             <h3>Chicago food inspections</h3>
             <p>A limited public preview of inspection records from the City of Chicago. Query a saved historical sample instantly or request recent records from the original source. Both modes include source attribution, retrieval time and limitations.</p>
-            <pre><code>GET /api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot</code></pre>
+            <pre><code id="sample-request">curl 'https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot'</code></pre>
+            <div class="developer-copy"><button type="button" id="copy-request" class="developer-link" hidden>Copy request</button><span id="copy-status" role="status"></span></div>
             <a class="developer-link" href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot">View saved sample <span aria-hidden="true">→</span></a>
             <a class="developer-link" href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=5">Query live source <span aria-hidden="true">→</span></a>
             <a class="developer-link" href="https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5">Original city dataset <span aria-hidden="true">→</span></a>
             <p class="developer-note">No API key required. Snapshot mode returns up to five passing inspections from November 17, 2026, captured December 17; it is not a representative or current dataset. Live mode returns up to 25 recent rows, subject to source availability. Inspection results describe the inspection date, not present conditions.</p>
+            <h3>Integration guide</h3>
+            <dl class="developer-fields">
+              <div><dt>Discover</dt><dd>Read <a href="/agent-data/catalog.json">catalog.json</a> and choose a dataset with <code>public_preview</code> access.</dd></div>
+              <div><dt>Interpret</dt><dd>Use <code>data_mode</code> and <code>retrieved_at</code> to distinguish a saved sample from a live-source response. <code>inspection_date</code> describes the inspection, not the retrieval time.</dd></div>
+              <div><dt>Retry</dt><dd>If live data returns HTTP 503, respect <code>Retry-After</code>. A <code>snapshot_url</code> is provided when historical data is suitable instead. Never treat a snapshot as current.</dd></div>
+            </dl>
           </div>
         </section>
         <section class="developer-section">
@@ -78,5 +85,6 @@
       </main>
       <footer class="site-footer"><span>Good Business</span><span>Austin, Texas</span></footer>
     </div>
+    <script type="module" src="/agent-data/developer-tools.js"></script>
   </body>
 </html>

@@ -11,6 +11,13 @@
 .developer-detail pre { border: 1px solid var(--line); padding: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.6; margin-bottom: 10px; }
 .developer-detail .developer-link { margin: 0 20px 12px 0; font-weight: 550; }
 .developer-detail .developer-note { font-size: 15px; color: #514c47; }
+.developer-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; min-height: 0; }
+.developer-copy button { border: 0; padding: 8px 0; background: none; color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.developer-copy button[hidden] { display: none; }
+.developer-copy button:hover, .developer-fields a:hover { color: #b9391e; }
+.developer-copy [role="status"] { color: #514c47; font-size: 14px; }
+.developer-fields a { text-decoration: underline; }
+.developer-fields code { font-size: .9em; overflow-wrap: anywhere; }
 .developer-fields { margin: 0 0 10px; }
 .developer-fields > div { border-bottom: 1px solid var(--subtle-line); padding: 13px 0; display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr); gap: 20px; font-size: 17px; line-height: 1.45; }
 .developer-fields dt { font-weight: 650; }

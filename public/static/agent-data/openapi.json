@@ -230,7 +230,51 @@
             "description": "Method not allowed"
           },
           "503": {
-            "description": "Live upstream temporarily unavailable; retry later or use mode=snapshot for historical sample."
+            "description": "Live upstream temporarily unavailable; retry later or use mode=snapshot for historical sample.",
+            "headers": {
+              "Retry-After": {
+                "description": "Minimum delay in seconds before retrying the live source.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "dataset_id",
+                    "message",
+                    "source_url",
+                    "snapshot_url"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "source_unavailable"
+                    },
+                    "dataset_id": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "source_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "snapshot_url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Optional alternative for the caller to use when historical sample records are suitable. Not a live substitute."
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

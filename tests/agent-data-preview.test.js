@@ -84,6 +84,9 @@ test('catalog and OpenAPI describe the live interface without claiming the other
   assert.ok(catalog.industry_focus.every(d => d.access_status === 'request_access' && d.coverage === null));
   assert.equal(spec.openapi, '3.1.0');
   assert.ok(spec.paths['/api/agent-data'].get.responses['503']);
+  const unavailable = spec.paths['/api/agent-data'].get.responses['503'];
+  assert.ok(unavailable.headers['Retry-After']);
+  assert.ok(unavailable.content['application/json'].schema.required.includes('snapshot_url'));
   assert.ok(catalog.datasets[0].api.snapshot_url.endsWith('mode=snapshot'));
   assert.ok(spec.paths['/api/agent-data'].get.parameters.some(p => p.name === 'mode' && p.schema.enum.includes('snapshot')));
 });
