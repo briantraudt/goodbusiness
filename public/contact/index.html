@@ -1,6 +1,31 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Request Data Access | Good Business</title>
+    <meta name="description" content="Tell Good Business what public industry data you need for your application or AI agent. We'll let you know what's available." />
+    <link rel="canonical" href="https://www.goodbusinesshq.com/contact/" />
+    <meta property="og:title" content="Request Data Access | Good Business" />
+    <meta property="og:description" content="Tell us what industry data you need for your application or AI agent." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.goodbusinesshq.com/contact/" />
+    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-agent-data.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Good Business: We build what AI agents need." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Request Data Access | Good Business" />
+    <meta name="twitter:description" content="Tell us what industry data you need for your application or AI agent." />
+    <meta name="twitter:image" content="https://www.goodbusinesshq.com/brand/good-business-agent-data.jpg" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f8f6f3" />
+    <link rel="icon" href="/favicon.ico?v=agent-data" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href="/favicon.png?v=agent-data" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/brand/gb-icon.png?v=agent-data" sizes="180x180" />
+    <link rel="preload" href="/home/fonts/geist-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/home/agent-data.css" />
+    <link rel="stylesheet" href="/contact/data-request.css" />
     <!-- Google tag -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=G-JLEKHH2W9H"></script>
     <script>
@@ -8,66 +33,42 @@
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>What do you want to build? | Good Business</title>
-    <meta name="description" content="Tell us about your project." />
-    <link rel="canonical" href="https://www.goodbusinesshq.com/contact/" />
-    <meta property="og:title" content="What do you want to build? | Good Business" />
-    <meta property="og:description" content="Tell us about your project." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.goodbusinesshq.com/contact/" />
-    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-paper-plane.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A red paper plane beside the words Building what’s next." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#151517" />
-    <link rel="icon" href="/favicon.ico?v=plane" sizes="16x16 32x32 48x48 64x64" />
-    <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
-    <link rel="apple-touch-icon" href="/brand/gb-icon.png?v=plane" sizes="180x180" />
-    <link rel="preload" href="/home/fonts/geist-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="contact-page">
-      <nav aria-label="Site">
-        <a class="home-link" href="/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
-          Home
-        </a>
-      </nav>
-      <main class="contact-layout" id="main">
-        <div class="intro">
-          <h1 aria-label="What do you want to build?">What do you <span class="second-line">want to build<span class="question-mark"><span class="question-hook">?</span><span class="question-dot" aria-hidden="true"><img src="/home/media/coral-plane.webp" width="1284" height="1042" alt="" /></span></span></span></h1>
-        </div>
-        <form id="contact-form" method="post" action="/api/contact">
-          <label class="hp" aria-hidden="true">
-            Website<input name="website" type="text" tabindex="-1" autocomplete="off" />
-          </label>
-          <label>Your name<input name="name" autocomplete="name" maxlength="100" required /></label>
-          <label>Business name<input name="company" autocomplete="organization" maxlength="140" required /></label>
-          <label class="full">Email<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
-          <label class="full">Project idea<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
-          <div class="form-actions full">
-            <button class="send-button" type="submit">
-              <span>Send message</span>
-              <img src="/home/media/plane-icon.webp" width="120" height="95" alt="" />
-            </button>
-            <p class="form-note" role="status" aria-live="polite"></p>
+    <div class="site">
+      <header class="site-header">
+        <a class="wordmark" href="/" aria-label="Good Business home">Good Business<span class="accent">.</span></a>
+        <a class="nav-link" href="/">Home <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="contact-page">
+        <main class="request-layout" id="main">
+          <div class="intro">
+            <h1>What data do you need<span class="accent">?</span></h1>
+            <p>Tell us what you're building and the data you're looking for. We'll let you know what's available.</p>
           </div>
-        </form>
-        <p class="email-alternative">Prefer email? <a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></p>
-      </main>
+          <form id="contact-form" method="post" action="/api/contact">
+            <label class="hp" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+            <label>Your name<input name="name" autocomplete="name" maxlength="100" required /></label>
+            <label>Company or project<input name="company" autocomplete="organization" maxlength="140" required /></label>
+            <label class="full">Email<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+            <label class="full">Data you're looking for<textarea name="message" rows="5" maxlength="3000" placeholder="What dataset, geography, or use case do you have in mind?" required></textarea></label>
+            <div class="form-actions full">
+              <button class="button send-button" type="submit"><span>Send request</span> <span aria-hidden="true">→</span></button>
+              <p class="form-note" role="status" aria-live="polite"></p>
+            </div>
+            <p class="email-alternative full">Prefer email? <a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></p>
+          </form>
+        </main>
+      </div>
+      <footer class="site-footer"><span>Good Business</span><span>Austin, Texas</span></footer>
     </div>
     <template id="confirmation-template">
       <main class="confirmation" id="main">
-        <h1 tabindex="-1" aria-describedby="confirmation-detail">Thank you!</h1>
-        <p id="confirmation-detail">We will get back to you within 24 hours.</p>
+        <h1 tabindex="-1" aria-describedby="confirmation-detail">Thank you<span class="accent">.</span></h1>
+        <p id="confirmation-detail">We've received your data request and will be in touch.</p>
+        <a class="button" href="/">Back to home <span aria-hidden="true">→</span></a>
       </main>
     </template>
     <script type="module" src="/app.js"></script>
-    <script type="module" src="/contact/flight.js"></script>
   </body>
 </html>

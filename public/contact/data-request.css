@@ -1,0 +1,20 @@
+.contact-page { flex: 1; display: flex; }
+.request-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(35px, 7vw, 105px); padding: clamp(62px, 11vh, 120px) 0; align-items: start; }
+.intro h1 { font-size: clamp(53px, 6.8vw, 102px); max-width: 680px; }
+.intro p, .confirmation p { font-size: clamp(19px, 1.8vw, 25px); line-height: 1.38; letter-spacing: -.025em; margin: 0 0 25px; max-width: 555px; }
+#contact-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 16px; padding-top: 5px; }
+#contact-form label { display: grid; gap: 8px; font-size: 16px; font-weight: 550; }
+#contact-form input, #contact-form textarea { display: block; border: 1px solid #aaa6a1; background: #fffdf9; border-radius: 5px; padding: 13px 12px; color: var(--ink); font: inherit; font-weight: 400; width: 100%; min-width: 0; }
+#contact-form textarea { resize: vertical; min-height: 120px; }
+#contact-form .hp { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.full { grid-column: 1 / -1; }
+.send-button:disabled { opacity: .65; cursor: wait; }
+.form-note { min-height: 1.2em; font-size: 15px; margin: 10px 0 0; }
+.email-alternative { margin: 0; color: #4b4947; font-size: 15px; overflow-wrap: anywhere; }
+.email-alternative a { text-decoration: underline; text-underline-offset: 2px; }
+.confirmation { padding: clamp(60px, 14vh, 160px) 0; align-items: start; }
+@media (max-width: 800px) {
+  .request-layout { display: block; padding: 40px 0 48px; }
+  .intro h1 { font-size: clamp(46px, 10vw, 65px); }
+  #contact-form { grid-template-columns: 1fr; margin-top: 32px; gap: 17px; }
+}

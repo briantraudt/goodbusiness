@@ -106,7 +106,7 @@ Name: ${name}
 Company: ${company}
 Email: ${email}
 
-Project idea:
+Data request:
 ${message}
 
 Reply directly to this email to respond to ${name}.`;

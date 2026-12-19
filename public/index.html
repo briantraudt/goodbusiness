@@ -1,65 +1,74 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Good Business | Data for Developers and AI Agents</title>
+    <meta name="description" content="Good Business turns fragmented public data into reliable, structured datasets for developers and AI agents, accessible through APIs." />
+    <link rel="canonical" href="https://www.goodbusinesshq.com/" />
+    <meta property="og:title" content="Good Business | We Build What AI Agents Need" />
+    <meta property="og:description" content="Reliable, structured public data for developers and AI agents, accessible through APIs." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.goodbusinesshq.com/" />
+    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-agent-data.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Good Business: We build what AI agents need." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Good Business | We Build What AI Agents Need" />
+    <meta name="twitter:description" content="Reliable, structured public data for developers and AI agents, accessible through APIs." />
+    <meta name="twitter:image" content="https://www.goodbusinesshq.com/brand/good-business-agent-data.jpg" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f8f6f3" />
+    <link rel="icon" href="/favicon.ico?v=agent-data" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href="/favicon.png?v=agent-data" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/brand/gb-icon.png?v=agent-data" sizes="180x180" />
+    <link rel="preload" href="/home/fonts/geist-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/home/agent-data.css" />
     <!-- Google tag -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=G-JLEKHH2W9H"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-    </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Good Business | We Build Things.</title>
-    <meta name="description" content="Good Business builds software with business owners. See what we’ve made and start a conversation." />
-    <link rel="canonical" href="https://www.goodbusinesshq.com/" />
-    <meta property="og:title" content="Good Business | We Build Things." />
-    <meta property="og:description" content="Good Business builds software with business owners. See what we’ve made and start a conversation." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.goodbusinesshq.com/" />
-    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-paper-plane.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A red folded paper plane beside the Good Business wordmark and the words Building what’s next." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#151517" />
-    <link rel="icon" href="/favicon.ico?v=plane" sizes="16x16 32x32 48x48 64x64" />
-    <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
-    <link rel="apple-touch-icon" href="/brand/gb-icon.png?v=plane" sizes="180x180" />
-    <link rel="preload" href="/home/fonts/geist-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/home/style.css" />
-    <script type="module" src="/home/motion.js"></script>
-    <script>
-      function openContactFromHash() {
+      if (location.hash === '#contact') location.replace('/contact/' + location.search);
+      window.addEventListener('hashchange', () => {
         if (location.hash === '#contact') location.replace('/contact/' + location.search);
-      }
-      openContactFromHash();
-      window.addEventListener('hashchange', openContactFromHash);
-      if (new URLSearchParams(location.search).get('hero') === 'type') {
-        document.documentElement.classList.add('type-only');
-      }
+      });
     </script>
   </head>
   <body>
-    <div class="page">
-      <header><div class="brand">Good Business</div></header>
-      <main class="hero" id="main">
-        <div class="copy">
-          <h1>We Build Things<span class="dot">.</span></h1>
-          <a class="contact" href="/contact/">Let’s Build<span class="plane-slot"><img src="/home/media/coral-plane.webp" width="1284" height="1042" alt="" fetchpriority="high"></span></a>
-        </div>
+    <div class="site">
+      <header class="site-header">
+        <a class="wordmark" href="/" aria-label="Good Business home">Good Business<span class="accent">.</span></a>
+        <a class="nav-link" href="/contact/">Contact <span aria-hidden="true">→</span></a>
+      </header>
+      <main id="main">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <h1 id="hero-title"><span>We build</span> <span>what AI</span> <span>agents <span class="last-word">need<span class="accent">.</span></span></span></h1>
+            <p>We turn fragmented public data into reliable, structured datasets for developers and AI agents, accessible through APIs.</p>
+            <a class="button" href="/contact/">Request data access <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="hero-art">
+            <img src="/brand/good-business-agent-hub.webp" alt="Good Business at the center of a network of AI model platforms, illustrating the intended data ecosystem." width="900" height="900" fetchpriority="high" />
+          </div>
+        </section>
+        <section class="focus" aria-labelledby="focus-title">
+          <h2 id="focus-title">Our areas<br class="desktop-break" /> of focus</h2>
+          <ul class="industry-list">
+            <li>Energy</li>
+            <li>Freight &amp; Logistics</li>
+            <li>Construction</li>
+            <li>Government &amp; Public Records</li>
+            <li>Commercial Real Estate</li>
+            <li>Public Health &amp; Safety</li>
+            <li>Environment</li>
+          </ul>
+        </section>
       </main>
-      <footer>
-        <nav class="projects" aria-label="Our projects">
-          <a class="project-link" href="https://oildata.ai/"><img class="project-mark" alt="" src="/home/media/marks/oildata.png" width="25" height="32"><span>OilData</span></a>
-          <a class="project-link" href="https://foodpersonal.com/"><img class="project-mark" alt="" src="/home/media/marks/foodpersonal.png" width="32" height="32"><span>FoodPersonal</span></a>
-          <a class="project-link" href="https://nda.company/"><img class="project-mark" alt="" src="/home/media/marks/nda.png" width="28" height="31"><span>NDA Company</span></a>
-          <a class="project-link" href="https://pardners.app/"><img class="project-mark" alt="" src="/home/media/marks/pardners.png" width="32" height="32"><span>Pardners</span></a>
-          <a class="project-link" href="https://handstacks.com/"><img class="project-mark" alt="" src="/home/media/marks/handstacks.svg" width="32" height="32"><span>Handstacks</span></a>
-          <a class="project-link" href="https://www.gosidestage.com/"><img class="project-mark" alt="" src="/home/media/marks/sidestage.png" width="28" height="32"><span>SideStage</span></a>
-        <a class="project-link" href="https://www.thrivoli.com/"><img class="project-mark" alt="" src="/home/media/marks/thrivoli.svg" width="32" height="32"><span>Thrivoli</span></a>
-        </nav>
+      <footer class="site-footer">
+        <span>Good Business</span><span>Austin, Texas</span>
       </footer>
     </div>
   </body>
