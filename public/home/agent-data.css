@@ -147,53 +147,46 @@ h1 { font-size: clamp(62px, 7.1vw, 110px); font-weight: 800; letter-spacing: -.0
   .home-page .site-footer { font-size: 12px; padding-top: 4px; }
 }
 
-/* A quiet visual metaphor: individual fragments resolve into structured data.
-   The artwork is decorative, never alters document flow, and is intentionally
-   absent wherever it might compete with the content. */
+/* A real, deliberately compact agent/API preview in the desktop whitespace.
+   The public catalog is loaded only when displayed. The live data query is opt-in. */
 .home-page .hero { position: relative; }
-.data-motion { display: none; }
-@media (min-width: 1200px) and (min-height: 640px) {
-  .data-motion {
-    display: grid;
-    place-items: center;
+.agent-console, .agent-console[hidden] { display: none; }
+@media (min-width: 1280px) and (min-height: 700px) {
+  .agent-console:not([hidden]) {
+    display: block;
     position: absolute;
     right: 0;
     top: 50%;
     transform: translateY(-50%);
-    width: clamp(230px, 21vw, 340px);
-    aspect-ratio: 1;
-    overflow: hidden;
-    pointer-events: none;
+    width: clamp(300px, 24vw, 365px);
+    border: 1px solid #d2cec9;
+    background: #f4f1ed;
+    border-radius: 7px;
+    color: var(--ink);
+    padding: 19px 18px 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
   }
-  .data-matrix {
-    display: grid;
-    width: 78%;
-    aspect-ratio: 1;
-    grid-template: repeat(6, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
-    place-items: center;
-  }
-  .data-point {
-    display: block;
-    width: clamp(7px, .75vw, 11px);
-    aspect-ratio: 1;
-    border-radius: 2px;
-    background: var(--ink);
-    opacity: var(--tone);
-    animation: data-assemble 3.2s cubic-bezier(.22,.68,.24,1) var(--delay) backwards;
-  }
-  .data-point--accent {
-    background: var(--accent);
-    opacity: 1;
-    width: clamp(9px, .9vw, 14px);
-    border-radius: 1px;
-    animation-duration: 3.5s;
-  }
+  .console-header { display: flex; align-items: center; gap: 9px; justify-content: space-between; margin-bottom: 18px; }
+  .console-header h2 { font-size: 16px; font-weight: 650; letter-spacing: -.035em; margin: 0; }
+  .console-status { color: #66615c; font: 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: nowrap; }
+  .console-status[data-state="success"] { color: #286740; }
+  .console-status[data-state="success"]::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; margin-right: 5px; }
+  .console-status[data-state="error"] { color: #ae3823; }
+  .console-request { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; padding-bottom: 13px; border-bottom: 1px solid #d2cec9; }
+  .console-method { color: #b9391e; font-weight: 700; }
+  .console-path, .console-params { font: inherit; overflow-wrap: anywhere; }
+  .console-params { color: #6a635d; flex-basis: 100%; white-space: pre-wrap; }
+  .console-label { font-size: 11px; color: #615c57; margin-top: 12px; }
+  .console-response pre { margin: 7px 0 15px; font: 12px/1.51 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .console-output { display: block; font: inherit; }
+  .console-response[data-state="success"] .console-output { animation: console-reveal .42s ease-out both; }
+  .console-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #d2cec9; padding-top: 11px; }
+  .console-run { padding: 8px 0; min-height: 36px; background: none; border: 0; color: var(--ink); font: 600 14px/1.3 Geist, Arial, sans-serif; letter-spacing: -.025em; cursor: pointer; text-align: left; }
+  .console-run:disabled { opacity: .5; cursor: wait; }
+  .console-raw { font-size: 13px; color: #514c47; white-space: nowrap; min-height: 36px; display: flex; gap: 4px; align-items: center; }
+  .console-run:not(:disabled):hover, .console-raw:hover { color: #b9391e; }
+  @keyframes console-reveal { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 }
-@keyframes data-assemble {
-  0% { transform: translate(var(--dx), var(--dy)) rotate(var(--tilt)) scale(var(--scale)); opacity: var(--raw-tone); }
-  24% { transform: translate(calc(var(--dx) * .84), calc(var(--dy) * .77)) rotate(calc(var(--tilt) * .86)) scale(.92); opacity: var(--raw-tone); }
-  86%, 100% { transform: translate(0, 0) rotate(0) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .data-point { animation: none; }
-}
+@media (prefers-reduced-motion: reduce) { .console-response[data-state="success"] .console-output { animation: none; } }

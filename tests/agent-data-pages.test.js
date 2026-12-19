@@ -31,12 +31,18 @@ test("every industry page has its own canonical, request link, and build and sit
   }
 });
 
-test("the decorative desktop data motion is noninteractive, finite, and respects reduced motion", () => {
+test("the desktop API console loads the real catalog and only queries source data on demand", () => {
   const css = read("public/home/agent-data.css");
-  assert.match(home, /class="data-motion" aria-hidden="true"/);
-  assert.equal((home.match(/class="data-point(?: data-point--accent)?"/g) || []).length, 36);
-  assert.match(css, /\.data-motion \{ display: none; \}/);
-  assert.match(css, /@media \(min-width: 1200px\) and \(min-height: 640px\)/);
-  assert.match(css, /pointer-events: none/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.data-point \{ animation: none; \}/);
+  const js = read("public/home/agent-console.js");
+  assert.match(home, /class="agent-console" aria-labelledby="agent-console-title" hidden/);
+  assert.match(home, /href="\/agent-data\/catalog.json"/);
+  assert.match(home, /<button class="console-run" type="button" disabled>/);
+  assert.match(css, /@media \(min-width: 1280px\) and \(min-height: 700px\)/);
+  assert.ok(css.includes(".agent-console, .agent-console[hidden] { display: none; }"));
+  assert.match(css, /prefers-reduced-motion: reduce.*animation: none/);
+  assert.ok(js.includes("const catalogURL = '/agent-data/catalog.json'"));
+  assert.ok(js.includes("const dataURL = '/api/agent-data?dataset=chicago-food-inspections&limit=1'"));
+  assert.ok(js.includes("query('catalog');"));
+  assert.ok(js.includes("run.addEventListener('click', () => query(mode === 'catalog' ? 'data' : 'catalog'))"));
+  assert.doesNotMatch(home, /class="data-motion"/);
 });
