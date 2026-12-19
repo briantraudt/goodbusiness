@@ -50,24 +50,22 @@ h1 { font-size: clamp(62px, 7.1vw, 110px); font-weight: 800; letter-spacing: -.0
   .site { padding: 20px 22px max(20px, env(safe-area-inset-bottom)); }
   .wordmark { font-size: 25px; }
   .nav-link { font-size: 16px; gap: 7px; }
-  .hero { display: block; min-height: 0; padding: 30px 0 88px; overflow: hidden; }
+  .hero { display: block; min-height: 0; padding: clamp(50px, 7.5vh, 80px) 0 clamp(58px, 8vh, 86px); }
   h1 { font-size: clamp(47px, 12.5vw, 78px); letter-spacing: -.068em; margin: 0 0 18px; }
-  .hero-copy p { font-size: 19px; line-height: 1.31; max-width: 540px; margin: 0 0 22px; }
+  .hero h1 { font-size: clamp(43px, 13.15vw, 78px); letter-spacing: -.058em; line-height: 1.06; margin: 0 0 25px; }
+  .hero-copy p { font-size: clamp(19px, 5vw, 22px); line-height: 1.48; letter-spacing: -.02em; max-width: 600px; margin: 0 0 28px; }
   .button { padding: 12px 17px; font-size: 17px; }
-  .hero-art { position: absolute; z-index: 0; bottom: -13px; right: -59px; width: 228px; aspect-ratio: 1; opacity: .31; pointer-events: none; mask-image: radial-gradient(ellipse at 70% 70%, #000 12%, #000 30%, transparent 76%); }
-  .hero-art img { mix-blend-mode: multiply; }
-  .focus { display: block; padding: 24px 0 28px; }
-  .focus h2 { font-size: clamp(30px, 7.9vw, 43px); margin-bottom: 12px; line-height: 1.04; }
+  .hero-art { display: none; }
+  .focus { display: block; padding: 32px 0 36px; }
+  .focus h2 { font-size: clamp(30px, 7.9vw, 43px); margin-bottom: 16px; line-height: 1.1; }
   .desktop-break { display: none; }
   .industry-list { display: block; }
-  .industry-list li { font-size: 20px; padding: 10px 2px; letter-spacing: -.035em; }
+  .industry-list li { font-size: 20px; padding: 13px 2px; letter-spacing: -.025em; }
   .industry-list li:nth-child(4) { border-bottom: 1px solid var(--subtle-line); }
   .site-footer { font-size: 14px; padding-top: 13px; }
 }
 @media (max-width: 420px) {
   .site { padding-left: 19px; padding-right: 19px; }
   .wordmark { font-size: 23px; }
-  .hero h1 .last-word { display: block; }
-  .hero-art { right: -77px; bottom: -20px; width: 218px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
