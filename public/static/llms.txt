@@ -5,5 +5,6 @@
 - [Agent Data catalog](https://www.goodbusinesshq.com/agent-data/catalog.json): machine-readable datasets, availability, sources, limitations and access links.
 - [Developer documentation](https://www.goodbusinesshq.com/agent-data/): getting started.
 - [OpenAPI specification](https://www.goodbusinesshq.com/agent-data/openapi.json): public preview interface.
-- [Chicago food inspection preview](https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5): bounded public source-attributed records. May be unavailable during upstream outages.
+- [Chicago food inspection snapshot](https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5&mode=snapshot): historical source-attributed sample; five selected passing inspections, not current or representative.
+- [Chicago food inspection live preview](https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5): bounded public source-attributed records. May be unavailable during upstream outages.
 - [Request access](https://www.goodbusinesshq.com/contact/): request additional data; industry focus is not a promise of access.

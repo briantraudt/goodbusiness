@@ -55,11 +55,12 @@
           <h2>Start with real data.</h2>
           <div class="developer-detail">
             <h3>Chicago food inspections</h3>
-            <p>A limited public preview of recent inspection records from the City of Chicago. Each response includes source attribution, retrieval time, record grain and limitations.</p>
-            <pre><code>GET /api/agent-data?dataset=chicago-food-inspections&amp;limit=5</code></pre>
-            <a class="developer-link" href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=5">View API response <span aria-hidden="true">→</span></a>
+            <p>A limited public preview of inspection records from the City of Chicago. Query a saved historical sample instantly or request recent records from the original source. Both modes include source attribution, retrieval time and limitations.</p>
+            <pre><code>GET /api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot</code></pre>
+            <a class="developer-link" href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot">View saved sample <span aria-hidden="true">→</span></a>
+            <a class="developer-link" href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=5">Query live source <span aria-hidden="true">→</span></a>
             <a class="developer-link" href="https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5">Original city dataset <span aria-hidden="true">→</span></a>
-            <p class="developer-note">No API key for the preview. Up to 25 recent rows, without historical paging or an uptime guarantee. Source limits and outages can affect access. Inspection results describe findings at the time of inspection, not present conditions.</p>
+            <p class="developer-note">No API key required. Snapshot mode returns up to five passing inspections from November 17, 2026, captured December 17; it is not a representative or current dataset. Live mode returns up to 25 recent rows, subject to source availability. Inspection results describe the inspection date, not present conditions.</p>
           </div>
         </section>
         <section class="developer-section">

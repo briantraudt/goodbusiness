@@ -31,7 +31,7 @@
     "/api/agent-data": {
       "get": {
         "operationId": "getInspectionPreview",
-        "description": "Return up to 25 recent Chicago food inspection rows, in source date order. This is not a complete historical query API.",
+        "description": "Return up to 25 recent Chicago inspection rows in live mode, or up to five previously captured historical records in snapshot mode. The snapshot is selected for demonstration and is not representative or current. This is not a complete historical query API.",
         "parameters": [
           {
             "name": "dataset",
@@ -54,6 +54,20 @@
               "maximum": 25,
               "default": 5
             }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "description": "Use snapshot to query saved historical records without depending on the upstream source. Live mode is the default.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "live",
+                "snapshot"
+              ],
+              "default": "live"
+            }
           }
         ],
         "responses": {
@@ -72,7 +86,8 @@
                     "retrieved_at",
                     "count",
                     "records",
-                    "limitations"
+                    "limitations",
+                    "data_mode"
                   ],
                   "properties": {
                     "schema_version": {
@@ -109,7 +124,8 @@
                     },
                     "retrieved_at": {
                       "type": "string",
-                      "format": "date-time"
+                      "format": "date-time",
+                      "description": "Original source retrieval or stored sample first-seen timestamp. Not updated when a snapshot is served."
                     },
                     "count": {
                       "type": "integer"
@@ -151,7 +167,7 @@
                               "string",
                               "null"
                             ],
-                            "description": "Source-reported local timestamp, not a UTC timestamp."
+                            "description": "Source-reported local date or timestamp, not a UTC timestamp."
                           },
                           "inspection_type": {
                             "type": [
@@ -193,6 +209,14 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "data_mode": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "snapshot"
+                      ],
+                      "description": "Whether actual source rows were fetched for this response or a saved historical sample was served."
                     }
                   }
                 }
@@ -200,13 +224,13 @@
             }
           },
           "400": {
-            "description": "Invalid dataset or limit"
+            "description": "Invalid dataset, limit or mode"
           },
           "405": {
             "description": "Method not allowed"
           },
           "503": {
-            "description": "Upstream temporarily unavailable; retry later"
+            "description": "Live upstream temporarily unavailable; retry later or use mode=snapshot for historical sample."
           }
         }
       }

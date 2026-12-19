@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { parsePreviewQuery, normalizeInspectionRows, fetchInspectionPreview } from '../lib/agent-data-preview.js';
+import { parsePreviewQuery, normalizeInspectionRows, fetchInspectionPreview, getInspectionSnapshot } from '../lib/agent-data-preview.js';
+import handler from '../api/agent-data.js';
 
 const dataset = 'chicago-food-inspections';
 test('preview accepts only a bounded known dataset and integer limit', () => {
-  assert.deepEqual(parsePreviewQuery({ dataset }), { limit: 5 });
-  assert.deepEqual(parsePreviewQuery({ dataset, limit: '25' }), { limit: 25 });
+  assert.deepEqual(parsePreviewQuery({ dataset }), { limit: 5, mode: 'live' });
+  assert.deepEqual(parsePreviewQuery({ dataset, limit: '25' }), { limit: 25, mode: 'live' });
+  assert.deepEqual(parsePreviewQuery({ dataset, limit: '1', mode: 'snapshot' }), { limit: 1, mode: 'snapshot' });
   for (const query of [
     {}, { dataset: 'other' }, { dataset, limit: '0' }, { dataset, limit: '26' },
-    { dataset, limit: ['5', '6'] }, { dataset, limit: '2.5' }, { dataset, url: 'https://example.com' },
+    { dataset, limit: ['5', '6'] }, { dataset, limit: '2.5' }, { dataset, url: 'https://example.com' }, { dataset, mode: 'unknown' }, { dataset, mode: ['live', 'snapshot'] },
   ]) assert.throws(() => parsePreviewQuery(query));
 });
 test('preview retains source and retrieval metadata and never fabricates unavailable fields', () => {
@@ -24,8 +26,36 @@ test('preview retains source and retrieval metadata and never fabricates unavail
   assert.equal(result.records[1].business_name, null);
   assert.equal(result.source.dataset_id, '4ijn-s7e5');
   assert.equal(result.retrieved_at, '2026-01-01T00:00:00.000Z');
+  assert.equal(result.data_mode, 'live');
   assert.equal('violations' in result.records[0], false);
   assert.throws(() => normalizeInspectionRows({}, 5, '2026-01-01'));
+});
+test('saved snapshot is historical, source-attributed, bounded, and independent of upstream availability', async () => {
+  const data = getInspectionSnapshot({ limit: 25 });
+  assert.equal(data.count, 5);
+  assert.equal(data.data_mode, 'snapshot');
+  assert.equal(data.retrieved_at, '2026-12-17T16:09:27.649Z');
+  assert.equal(data.source.dataset_id, '4ijn-s7e5');
+  assert.equal(data.records[0].inspection_id, '2646831');
+  assert.equal(data.records[0].facility_type, null);
+  assert.ok(data.limitations.some(s => s.includes('Not live')));
+  assert.equal(getInspectionSnapshot({ limit: 1 }).count, 1);
+  const headers = {};
+  const res = { setHeader(key,value) { headers[key]=value; }, status(code) { this.code=code; return this; }, json(body) { this.body=body; return this; } };
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => { throw new Error('Simulated upstream outage'); };
+    await handler({ method: 'GET', query: { dataset, limit: '1', mode: 'snapshot' } }, res);
+    assert.equal(res.code, 200);
+    assert.equal(res.body.data_mode, 'snapshot');
+    assert.equal(res.body.count, 1);
+    assert.match(headers['Cache-Control'], /s-maxage/);
+    await handler({ method: 'GET', query: { dataset, limit: '1' } }, res);
+    assert.equal(res.code, 503);
+    assert.equal(res.body.error, 'source_unavailable');
+    assert.ok(res.body.snapshot_url.endsWith('limit=1&mode=snapshot'));
+    assert.equal(headers['Cache-Control'], 'no-store');
+  } finally { globalThis.fetch = originalFetch; }
 });
 test('upstream is fixed, ordered, limited, and source outage or malformed data fails cleanly', async () => {
   const result = await fetchInspectionPreview({
@@ -54,4 +84,6 @@ test('catalog and OpenAPI describe the live interface without claiming the other
   assert.ok(catalog.industry_focus.every(d => d.access_status === 'request_access' && d.coverage === null));
   assert.equal(spec.openapi, '3.1.0');
   assert.ok(spec.paths['/api/agent-data'].get.responses['503']);
+  assert.ok(catalog.datasets[0].api.snapshot_url.endsWith('mode=snapshot'));
+  assert.ok(spec.paths['/api/agent-data'].get.parameters.some(p => p.name === 'mode' && p.schema.enum.includes('snapshot')));
 });

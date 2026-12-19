@@ -1,10 +1,10 @@
 // This is an actual client of Agent Data, not a simulated terminal.
 // It automatically reads the static catalog only on wide desktops;
-// the upstream inspection API is called solely on a deliberate button press.
+// a source-attributed historical sample is requested on a deliberate button press.
 const panel = document.querySelector('.agent-console');
 const desktop = matchMedia('(min-width: 1280px) and (min-height: 700px)');
 const catalogURL = '/agent-data/catalog.json';
-const dataURL = '/api/agent-data?dataset=chicago-food-inspections&limit=1';
+const dataURL = '/api/agent-data?dataset=chicago-food-inspections&limit=1&mode=snapshot';
 const status = panel.querySelector('.console-status');
 const path = panel.querySelector('.console-path');
 const params = panel.querySelector('.console-params');
@@ -24,10 +24,11 @@ function excerpt(payload, type) {
     // This excerpt is taken from a real dataset entry, not an invented response.
     return { id: dataset.id, access_status: dataset.access_status, source: { publisher: dataset.source.publisher, dataset_id: dataset.source.dataset_id } };
   }
-  if (payload.dataset_id !== 'chicago-food-inspections' || !Number.isInteger(payload.count) || !payload.source?.publisher || !payload.source?.dataset_id || typeof payload.retrieved_at !== 'string') {
+  if (payload.dataset_id !== 'chicago-food-inspections' || payload.data_mode !== 'snapshot' || !Number.isInteger(payload.count) || !payload.source?.dataset_id || typeof payload.retrieved_at !== 'string' || !Array.isArray(payload.records) || !payload.records[0]?.inspection_id) {
     throw new Error('Unexpected data response');
   }
-  return { dataset_id: payload.dataset_id, count: payload.count, source: { publisher: payload.source.publisher, dataset_id: payload.source.dataset_id }, retrieved_at: payload.retrieved_at };
+  const record = payload.records[0];
+  return { inspection_id: record.inspection_id, business_name: record.business_name, inspection_date: record.inspection_date, result: record.result, data_mode: payload.data_mode, retrieved_at: payload.retrieved_at };
 }
 
 function state(label, value) {
@@ -49,10 +50,10 @@ async function query(type) {
   const endpoint = type === 'catalog' ? catalogURL : dataURL;
   path.textContent = type === 'catalog' ? catalogURL : '/api/agent-data';
   params.hidden = type === 'catalog';
-  params.textContent = type === 'catalog' ? '' : 'dataset=chicago-food-inspections\nlimit=1';
+  params.textContent = type === 'catalog' ? '' : 'dataset=chicago-food-inspections\nlimit=1&mode=snapshot';
   raw.href = endpoint;
   state('Requesting…', 'loading');
-  output.textContent = type === 'catalog' ? 'Fetching catalog…' : 'Fetching source data…';
+  output.textContent = type === 'catalog' ? 'Fetching catalog…' : 'Fetching saved sample…';
   run.disabled = true;
   const timeout = setTimeout(() => request.abort(), 12500);
   try {
@@ -60,13 +61,13 @@ async function query(type) {
     if (active !== request) return;
     if (!result.ok) {
       state(String(result.status) + ' · Error', 'error');
-      output.textContent = type === 'data' && result.status === 503 ? 'Source temporarily unavailable.' : 'Request failed. Please try again.';
+      output.textContent = type === 'data' && result.status === 503 ? 'Sample temporarily unavailable.' : 'Request failed. Please try again.';
       return;
     }
     const payload = await result.json();
     if (active !== request) return;
     output.textContent = JSON.stringify(excerpt(payload, type), null, 2);
-    state(String(result.status) + ' OK', 'success');
+    state(String(result.status) + (type === 'catalog' ? ' OK' : ' · Snapshot'), 'success');
   } catch (err) {
     if (active !== request) return;
     state('Unavailable', 'error');

@@ -21,7 +21,8 @@
       "coverage": {
         "geography": "Chicago, Illinois, USA",
         "source_history": "2010 to present",
-        "preview": "up to 25 recent source rows"
+        "preview": "up to 25 recent source rows",
+        "snapshot": "five selected passing inspections dated 2026-11-17, captured 2026-12-17; historical sample only"
       },
       "source": {
         "publisher": "City of Chicago, Department of Public Health",
@@ -37,13 +38,19 @@
           "default": 5,
           "maximum": 25
         },
-        "schema": "1.0.0"
+        "schema": "1.0.0",
+        "snapshot_url": "https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5&mode=snapshot",
+        "modes": {
+          "live": "Recent source records; default. Upstream availability may vary.",
+          "snapshot": "Historical sample, no live-source dependency. Up to five rows; not representative of inspection outcomes."
+        }
       },
       "limitations": [
         "Source can contain duplicate inspection reports.",
         "Observations refer to the inspection date, not current conditions.",
         "The source changed its violation definitions on July 1, 2018.",
-        "This preview omits violation text, personal contact details and historical pagination."
+        "This preview omits violation text, personal contact details and historical pagination.",
+        "Snapshot mode contains five historical passing inspections, not current or representative results."
       ]
     },
     {

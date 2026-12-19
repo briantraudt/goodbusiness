@@ -31,7 +31,7 @@ test("every industry page has its own canonical, request link, and build and sit
   }
 });
 
-test("the desktop API console loads the real catalog and only queries source data on demand", () => {
+test("the desktop API console loads the real catalog and queries a labeled snapshot on demand", () => {
   const css = read("public/home/agent-data.css");
   const js = read("public/home/agent-console.js");
   assert.match(home, /class="agent-console" aria-labelledby="agent-console-title" hidden/);
@@ -41,7 +41,10 @@ test("the desktop API console loads the real catalog and only queries source dat
   assert.ok(css.includes(".agent-console, .agent-console[hidden] { display: none; }"));
   assert.match(css, /prefers-reduced-motion: reduce.*animation: none/);
   assert.ok(js.includes("const catalogURL = '/agent-data/catalog.json'"));
-  assert.ok(js.includes("const dataURL = '/api/agent-data?dataset=chicago-food-inspections&limit=1'"));
+  assert.ok(js.includes("const dataURL = '/api/agent-data?dataset=chicago-food-inspections&limit=1&mode=snapshot'"));
+  assert.ok(js.includes("' · Snapshot'"));
+  assert.ok(js.includes("inspection_id: record.inspection_id"));
+  assert.ok(js.includes("retrieved_at: payload.retrieved_at"));
   assert.ok(js.includes("query('catalog');"));
   assert.ok(js.includes("run.addEventListener('click', () => query(mode === 'catalog' ? 'data' : 'catalog'))"));
   assert.doesNotMatch(home, /class="data-motion"/);
