@@ -146,3 +146,54 @@ h1 { font-size: clamp(62px, 7.1vw, 110px); font-weight: 800; letter-spacing: -.0
   .home-page .industry-list a { min-height: 30px; padding: 4px 0; }
   .home-page .site-footer { font-size: 12px; padding-top: 4px; }
 }
+
+/* A quiet visual metaphor: individual fragments resolve into structured data.
+   The artwork is decorative, never alters document flow, and is intentionally
+   absent wherever it might compete with the content. */
+.home-page .hero { position: relative; }
+.data-motion { display: none; }
+@media (min-width: 1200px) and (min-height: 640px) {
+  .data-motion {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(230px, 21vw, 340px);
+    aspect-ratio: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .data-matrix {
+    display: grid;
+    width: 78%;
+    aspect-ratio: 1;
+    grid-template: repeat(6, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+    place-items: center;
+  }
+  .data-point {
+    display: block;
+    width: clamp(7px, .75vw, 11px);
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--ink);
+    opacity: var(--tone);
+    animation: data-assemble 3.2s cubic-bezier(.22,.68,.24,1) var(--delay) backwards;
+  }
+  .data-point--accent {
+    background: var(--accent);
+    opacity: 1;
+    width: clamp(9px, .9vw, 14px);
+    border-radius: 1px;
+    animation-duration: 3.5s;
+  }
+}
+@keyframes data-assemble {
+  0% { transform: translate(var(--dx), var(--dy)) rotate(var(--tilt)) scale(var(--scale)); opacity: var(--raw-tone); }
+  24% { transform: translate(calc(var(--dx) * .84), calc(var(--dy) * .77)) rotate(calc(var(--tilt) * .86)) scale(.92); opacity: var(--raw-tone); }
+  86%, 100% { transform: translate(0, 0) rotate(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .data-point { animation: none; }
+}

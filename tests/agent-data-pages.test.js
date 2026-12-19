@@ -30,3 +30,13 @@ test("every industry page has its own canonical, request link, and build and sit
     assert.doesNotMatch(page, /<img\b/i, path);
   }
 });
+
+test("the decorative desktop data motion is noninteractive, finite, and respects reduced motion", () => {
+  const css = read("public/home/agent-data.css");
+  assert.match(home, /class="data-motion" aria-hidden="true"/);
+  assert.equal((home.match(/class="data-point(?: data-point--accent)?"/g) || []).length, 36);
+  assert.match(css, /\.data-motion \{ display: none; \}/);
+  assert.match(css, /@media \(min-width: 1200px\) and \(min-height: 640px\)/);
+  assert.match(css, /pointer-events: none/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.data-point \{ animation: none; \}/);
+});
