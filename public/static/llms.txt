@@ -27,9 +27,24 @@
 - To query, use GET /api/agent-data with dataset=chicago-food-inspections, limit=1 to 25, and mode=live or snapshot. No API key is required for this bounded preview. Snapshot returns at most five historical records; it is not current or representative. Live mode returns recent source rows, not a complete historical query API.
 - Source publisher: City of Chicago, Department of Public Health; dataset 4ijn-s7e5. Cite the source, retrieval timestamp, and mode when using records.
 
+<!-- BEGIN GENERATED PREVIEW -->
+
+<!-- END GENERATED PREVIEW -->
+<!-- BEGIN GENERATED RESEARCH -->
+## Texas oil and gas data — external research, dated downloadable samples
+
+Each linked research dataset has a selected historical JSON sample, field definitions, source provenance and access limits. No public query API is confirmed for these resources.
+
+- [Texas oil and gas production records](https://www.goodbusinesshq.com/agent-data/texas-oil-gas-production/): one displayed monthly production row for an oil lease or gas-well reporting entity; 2026-09. [Historical JSON](https://www.goodbusinesshq.com/agent-data/texas-oil-gas-production/sample.json). [Research](https://oildata.ai/texas/production). Dataset ID: `texas-oil-gas-production`.
+- [Texas oil and gas well inventory](https://www.goodbusinesshq.com/agent-data/texas-oil-gas-wells/): one displayed well inventory record identified by API number; Source status observed on 2026-12-21; underlying event date not provided. [Historical JSON](https://www.goodbusinesshq.com/agent-data/texas-oil-gas-wells/sample.json). [Research](https://oildata.ai/texas/wells). Dataset ID: `texas-oil-gas-wells`.
+- [Texas oil and gas operator production](https://www.goodbusinesshq.com/agent-data/texas-oil-gas-operators/): one displayed operator aggregate for a reporting month; 2026-09. [Historical JSON](https://www.goodbusinesshq.com/agent-data/texas-oil-gas-operators/sample.json). [Research](https://oildata.ai/operators). Dataset ID: `texas-oil-gas-operators`.
+- [Texas oil lease and gas-well production](https://www.goodbusinesshq.com/agent-data/texas-oil-gas-leases/): one displayed reporting-identity directory row for a month; not necessarily a unique lease/district pair; 2026-09. [Historical JSON](https://www.goodbusinesshq.com/agent-data/texas-oil-gas-leases/sample.json). [Research](https://oildata.ai/leases). Dataset ID: `texas-oil-gas-leases`.
+- [Texas drilling permit records](https://www.goodbusinesshq.com/agent-data/texas-drilling-permits/): one displayed permit entry, with latest amendment where applicable; 2026-12-16. [Historical JSON](https://www.goodbusinesshq.com/agent-data/texas-drilling-permits/sample.json). [Research](https://oildata.ai/texas/permits). Dataset ID: `texas-drilling-permits`.
+<!-- END GENERATED RESEARCH -->
+
 ## Other data focus areas
 
-- [Texas energy and oil & gas](https://www.goodbusinesshq.com/industries/energy/): linked OilData.ai research; Agent Data API availability is unconfirmed.
+- [Texas energy and oil & gas](https://www.goodbusinesshq.com/industries/energy/): linked OilData.ai research, with dataset-specific historical JSON examples above; Agent Data API availability is unconfirmed.
 - [Construction](https://www.goodbusinesshq.com/industries/construction/): request availability for building permits, projects and inspections.
 - [Commercial real estate](https://www.goodbusinesshq.com/industries/commercial-real-estate/): request availability for parcels, ownership and property records.
 - [Public health and safety](https://www.goodbusinesshq.com/industries/public-health-safety/): Chicago preview above; other datasets require confirmation.

@@ -1,0 +1,697 @@
+{
+  "schema_version": "1.0.0",
+  "name": "Agent Data",
+  "publisher": "Good Business",
+  "description": "Machine-readable discovery for industry datasets. Availability and interfaces are declared per dataset.",
+  "catalog_url": "https://www.goodbusinesshq.com/agent-data/catalog.json",
+  "documentation_url": "https://www.goodbusinesshq.com/agent-data/",
+  "openapi_url": "https://www.goodbusinesshq.com/agent-data/openapi.json",
+  "access_status_definitions": {
+    "public_preview": "Bounded API preview sourced from a public publisher; no SLA or bulk access.",
+    "external_research": "Research is available at a linked product. A dated JSON example may be provided; no public Agent Data query API is promised.",
+    "request_access": "Area of focus; collection, geography, freshness and access are not yet verified."
+  },
+  "datasets": [
+    {
+      "id": "chicago-food-inspections",
+      "industry": "public-health-safety",
+      "title": "Chicago food inspections",
+      "access_status": "public_preview",
+      "record_grain": "one published inspection",
+      "coverage": {
+        "geography": "Chicago, Illinois, USA",
+        "source_history": "2010 to present",
+        "preview": "up to 25 recent source rows",
+        "snapshot": "five selected passing inspections dated 2026-11-17, captured 2026-12-17; historical sample only"
+      },
+      "source": {
+        "publisher": "City of Chicago, Department of Public Health",
+        "dataset_id": "4ijn-s7e5",
+        "url": "https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5",
+        "usage_information": "https://data.cityofchicago.org/stories/s/Data-Portal-FAQ/iy9c-7e89"
+      },
+      "api": {
+        "method": "GET",
+        "url": "https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5",
+        "auth": "none",
+        "limit": {
+          "default": 5,
+          "maximum": 25
+        },
+        "schema": "1.0.0",
+        "snapshot_url": "https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5&mode=snapshot",
+        "modes": {
+          "live": "Recent source records; default. Upstream availability may vary.",
+          "snapshot": "Historical sample, no live-source dependency. Up to five rows; not representative of inspection outcomes."
+        },
+        "example_snapshot_url": "https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5&mode=snapshot"
+      },
+      "limitations": [
+        "Source can contain duplicate inspection reports.",
+        "Observations refer to the inspection date, not current conditions.",
+        "The source changed its violation definitions on July 1, 2018.",
+        "This preview omits violation text, personal contact details and historical pagination.",
+        "Snapshot mode contains five historical passing inspections, not current or representative results."
+      ],
+      "documentation_url": "https://www.goodbusinesshq.com/agent-data/chicago-food-inspections/",
+      "sample_download_url": "https://www.goodbusinesshq.com/agent-data/chicago-food-inspections/sample.json",
+      "format": "application/json",
+      "fields": [
+        {
+          "name": "inspection_id",
+          "type": "string",
+          "description": "Unique source inspection identifier; deduplicated within the preview."
+        },
+        {
+          "name": "business_name",
+          "type": "string or null",
+          "description": "Business name as published by the city."
+        },
+        {
+          "name": "facility_type",
+          "type": "string or null",
+          "description": "Facility category when supplied; unavailable in the historical sample."
+        },
+        {
+          "name": "inspection_date",
+          "type": "string or null",
+          "description": "Published inspection event date; not the retrieval date."
+        },
+        {
+          "name": "inspection_type",
+          "type": "string or null",
+          "description": "Reported inspection purpose or category."
+        },
+        {
+          "name": "result",
+          "type": "string or null",
+          "description": "Published result observed at the time of inspection."
+        },
+        {
+          "name": "city",
+          "type": "string or null",
+          "description": "Published source location field."
+        },
+        {
+          "name": "state",
+          "type": "string or null",
+          "description": "Published source location field."
+        },
+        {
+          "name": "postal_code",
+          "type": "string or null",
+          "description": "Published source location field."
+        }
+      ],
+      "use_cases": [
+        "Inspect historical sample schema",
+        "Monitor published inspection outcomes using recent source records",
+        "Link a result to the original source inspection identifier"
+      ],
+      "resource_type": "dataset",
+      "custom_page": true
+    },
+    {
+      "id": "texas-oil-gas-research",
+      "industry": "energy",
+      "title": "Texas oil and gas public-record research",
+      "access_status": "external_research",
+      "coverage": {
+        "geography": "Texas, USA",
+        "details": "Wells, reported production, permits, operators and leases; varies by record type."
+      },
+      "record_grain": "varies by dataset (well, oil lease, gas well, permit, operator)",
+      "source": {
+        "publisher": "Railroad Commission of Texas",
+        "research_provider": "OilData.ai",
+        "research_url": "https://oildata.ai/research"
+      },
+      "api": null,
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=energy",
+      "limitations": [
+        "Oil and gas production reporting grains differ.",
+        "No public Agent Data API or access terms confirmed."
+      ],
+      "resource_type": "collection",
+      "documentation_url": "https://www.goodbusinesshq.com/industries/energy/",
+      "related_datasets": [
+        "texas-oil-gas-production",
+        "texas-oil-gas-wells",
+        "texas-oil-gas-operators",
+        "texas-oil-gas-leases",
+        "texas-drilling-permits"
+      ]
+    },
+    {
+      "id": "texas-oil-gas-production",
+      "industry": "energy",
+      "title": "Texas oil and gas production records",
+      "heading": "Texas oil & gas production",
+      "description": "Monthly reported Texas crude oil, condensate and natural gas volumes by reporting entity, operator, field, county and district. Use OilData.ai to explore the reported records; inspect a small historical JSON sample here.",
+      "access_status": "external_research",
+      "record_grain": "one displayed monthly production row for an oil lease or gas-well reporting entity",
+      "coverage": {
+        "geography": "Texas, USA",
+        "details": "Texas public-record research; exact coverage varies by record type.",
+        "snapshot": "2026-09"
+      },
+      "source": {
+        "publisher": "Railroad Commission of Texas",
+        "url": "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/production-data/",
+        "research_provider": "OilData.ai",
+        "research_url": "https://oildata.ai/texas/production"
+      },
+      "api": null,
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=energy",
+      "documentation_url": "https://www.goodbusinesshq.com/agent-data/texas-oil-gas-production/",
+      "sample_download_url": "https://www.goodbusinesshq.com/agent-data/texas-oil-gas-production/sample.json",
+      "format": "application/json",
+      "sample": {
+        "mode": "snapshot",
+        "retrieved_on": "2026-12-21",
+        "record_count": 2,
+        "temporal_coverage": "2026-09"
+      },
+      "fields": [
+        {
+          "name": "reporting_month",
+          "type": "string",
+          "description": "Calendar month of reported production (YYYY-MM)."
+        },
+        {
+          "name": "operator_name",
+          "type": "string",
+          "description": "Operator name as displayed in the research record."
+        },
+        {
+          "name": "lease_name",
+          "type": "string",
+          "description": "Reporting entity name as displayed."
+        },
+        {
+          "name": "reporting_identifier",
+          "type": "string",
+          "description": "Displayed lease number or combined gas-well and well number; not a physical-well key."
+        },
+        {
+          "name": "field",
+          "type": "string",
+          "description": "Reported field name."
+        },
+        {
+          "name": "county",
+          "type": "string",
+          "description": "Texas county displayed in the research record."
+        },
+        {
+          "name": "district",
+          "type": "string",
+          "description": "RRC district code as displayed; retain leading zeros."
+        },
+        {
+          "name": "oil_bbl",
+          "type": "integer",
+          "description": "Reported crude oil volume in barrels."
+        },
+        {
+          "name": "condensate_bbl",
+          "type": "integer",
+          "description": "Reported condensate volume in barrels, separate from crude oil."
+        },
+        {
+          "name": "total_gas_mcf",
+          "type": "integer",
+          "description": "Reported gas-well plus casinghead gas in thousands of cubic feet (Mcf)."
+        },
+        {
+          "name": "reporting_level",
+          "type": "string",
+          "description": "Oil lease or gas well, as displayed."
+        }
+      ],
+      "use_cases": [
+        "Compare monthly reported volumes by reporting entity.",
+        "Identify production associated with a county, field or operator.",
+        "Distinguish condensate, crude oil and combined gas volumes."
+      ],
+      "limitations": [
+        "Oil volumes are generally lease-level, not per physical well. Gas entities have a different reporting grain.",
+        "Zero reported volumes are not equivalent to missing data or a permanently inactive well.",
+        "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+        "No public Good Business API or bulk access is confirmed for this resource.",
+        "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+      ],
+      "keywords": [
+        "Texas oil production",
+        "Texas natural gas production",
+        "monthly RRC production",
+        "lease-level oil production"
+      ],
+      "resource_type": "dataset"
+    },
+    {
+      "id": "texas-oil-gas-wells",
+      "industry": "energy",
+      "title": "Texas oil and gas well inventory",
+      "heading": "Texas oil & gas wells",
+      "description": "Search Texas wells and wellbore identities using canonical API numbers, counties, reported status and well type. The sample preserves the public research view’s reported attributes and missing values.",
+      "access_status": "external_research",
+      "record_grain": "one displayed well inventory record identified by API number",
+      "coverage": {
+        "geography": "Texas, USA",
+        "details": "Texas public-record research; exact coverage varies by record type.",
+        "snapshot": "Source status observed on 2026-12-21; underlying event date not provided"
+      },
+      "source": {
+        "publisher": "Railroad Commission of Texas",
+        "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download",
+        "research_provider": "OilData.ai",
+        "research_url": "https://oildata.ai/texas/wells"
+      },
+      "api": null,
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=energy",
+      "documentation_url": "https://www.goodbusinesshq.com/agent-data/texas-oil-gas-wells/",
+      "sample_download_url": "https://www.goodbusinesshq.com/agent-data/texas-oil-gas-wells/sample.json",
+      "format": "application/json",
+      "sample": {
+        "mode": "snapshot",
+        "retrieved_on": "2026-12-21",
+        "record_count": 2,
+        "temporal_coverage": "Source status observed on 2026-12-21; underlying event date not provided"
+      },
+      "fields": [
+        {
+          "name": "api_number",
+          "type": "string",
+          "description": "Canonical API well identifier, preserved as a string."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Reported status label; not a verified current operating condition."
+        },
+        {
+          "name": "county",
+          "type": "string",
+          "description": "Texas county displayed in the research record."
+        },
+        {
+          "name": "operator_name",
+          "type": "string or null",
+          "description": "Operator shown if a matching permit or completion is available."
+        },
+        {
+          "name": "lease_well_label",
+          "type": "string",
+          "description": "Combined lease and well label as displayed."
+        },
+        {
+          "name": "field",
+          "type": "string or null",
+          "description": "Field name when reported."
+        },
+        {
+          "name": "well_type",
+          "type": "string",
+          "description": "Public well type label."
+        },
+        {
+          "name": "latitude",
+          "type": "number",
+          "description": "Displayed well location latitude, decimal degrees."
+        },
+        {
+          "name": "longitude",
+          "type": "number",
+          "description": "Displayed well location longitude, decimal degrees."
+        }
+      ],
+      "use_cases": [
+        "Resolve a canonical API number.",
+        "Compare reported well status and type.",
+        "Locate a published well inventory record by county."
+      ],
+      "limitations": [
+        "An API wellbore identity may have multiple completions.",
+        "Status, operator and well position are source-reported; missing associations are not inferred. Coordinates are not survey-grade.",
+        "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+        "No public Good Business API or bulk access is confirmed for this resource.",
+        "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+      ],
+      "keywords": [
+        "Texas well API lookup",
+        "Texas oil and gas wells",
+        "RRC wellbore data",
+        "well inventory"
+      ],
+      "resource_type": "dataset"
+    },
+    {
+      "id": "texas-oil-gas-operators",
+      "industry": "energy",
+      "title": "Texas oil and gas operator production",
+      "heading": "Texas oil & gas operators",
+      "description": "Find exact Texas operator identities and compare their reported monthly oil, condensate and gas production. OilData.ai provides the research directory; this is a dated sample of displayed operator aggregates.",
+      "access_status": "external_research",
+      "record_grain": "one displayed operator aggregate for a reporting month",
+      "coverage": {
+        "geography": "Texas, USA",
+        "details": "Texas public-record research; exact coverage varies by record type.",
+        "snapshot": "2026-09"
+      },
+      "source": {
+        "publisher": "Railroad Commission of Texas",
+        "url": "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/production-data/",
+        "research_provider": "OilData.ai",
+        "research_url": "https://oildata.ai/operators"
+      },
+      "api": null,
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=energy",
+      "documentation_url": "https://www.goodbusinesshq.com/agent-data/texas-oil-gas-operators/",
+      "sample_download_url": "https://www.goodbusinesshq.com/agent-data/texas-oil-gas-operators/sample.json",
+      "format": "application/json",
+      "sample": {
+        "mode": "snapshot",
+        "retrieved_on": "2026-12-21",
+        "record_count": 2,
+        "temporal_coverage": "2026-09"
+      },
+      "fields": [
+        {
+          "name": "reporting_month",
+          "type": "string",
+          "description": "Calendar month of reported production (YYYY-MM)."
+        },
+        {
+          "name": "operator_name",
+          "type": "string",
+          "description": "Operator name as displayed in the research record."
+        },
+        {
+          "name": "operator_number",
+          "type": "string",
+          "description": "Exact operator identifier as a string; leading zeros are significant."
+        },
+        {
+          "name": "oil_bbl",
+          "type": "integer",
+          "description": "Reported crude oil volume in barrels."
+        },
+        {
+          "name": "condensate_bbl",
+          "type": "integer",
+          "description": "Reported condensate volume in barrels, separate from crude oil."
+        },
+        {
+          "name": "total_gas_mcf",
+          "type": "integer",
+          "description": "Reported gas-well plus casinghead gas in thousands of cubic feet (Mcf)."
+        },
+        {
+          "name": "reporting_entities",
+          "type": "integer",
+          "description": "Number of reporting entities represented in the displayed aggregate."
+        }
+      ],
+      "use_cases": [
+        "Resolve an exact operator number.",
+        "Compare reported production across operators for the same month.",
+        "Evaluate represented reporting entities without equating them to physical wells."
+      ],
+      "limitations": [
+        "This is a production directory, not a complete corporate registration or ownership database.",
+        "Similar operator names are not automatically merged; reported aggregates may change.",
+        "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+        "No public Good Business API or bulk access is confirmed for this resource.",
+        "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+      ],
+      "keywords": [
+        "Texas oil gas operators",
+        "RRC operator number",
+        "operator production data",
+        "Texas operator directory"
+      ],
+      "resource_type": "dataset"
+    },
+    {
+      "id": "texas-oil-gas-leases",
+      "industry": "energy",
+      "title": "Texas oil lease and gas-well production",
+      "heading": "Texas oil & gas leases",
+      "description": "Research Texas oil-lease and gas-well reporting identities, with their reported production and district codes. The public sample shows two displayed monthly directory rows.",
+      "access_status": "external_research",
+      "record_grain": "one displayed reporting-identity directory row for a month; not necessarily a unique lease/district pair",
+      "coverage": {
+        "geography": "Texas, USA",
+        "details": "Texas public-record research; exact coverage varies by record type.",
+        "snapshot": "2026-09"
+      },
+      "source": {
+        "publisher": "Railroad Commission of Texas",
+        "url": "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/production-data/",
+        "research_provider": "OilData.ai",
+        "research_url": "https://oildata.ai/leases"
+      },
+      "api": null,
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=energy",
+      "documentation_url": "https://www.goodbusinesshq.com/agent-data/texas-oil-gas-leases/",
+      "sample_download_url": "https://www.goodbusinesshq.com/agent-data/texas-oil-gas-leases/sample.json",
+      "format": "application/json",
+      "sample": {
+        "mode": "snapshot",
+        "retrieved_on": "2026-12-21",
+        "record_count": 2,
+        "temporal_coverage": "2026-09"
+      },
+      "fields": [
+        {
+          "name": "reporting_month",
+          "type": "string",
+          "description": "Calendar month of reported production (YYYY-MM)."
+        },
+        {
+          "name": "reporting_entity_name",
+          "type": "string",
+          "description": "Displayed lease or gas-well identity name."
+        },
+        {
+          "name": "lease_number",
+          "type": "string",
+          "description": "Displayed lease number; retain leading zeros."
+        },
+        {
+          "name": "district",
+          "type": "string",
+          "description": "RRC district code as displayed; retain leading zeros."
+        },
+        {
+          "name": "oil_bbl",
+          "type": "integer",
+          "description": "Reported crude oil volume in barrels."
+        },
+        {
+          "name": "condensate_bbl",
+          "type": "integer",
+          "description": "Reported condensate volume in barrels, separate from crude oil."
+        },
+        {
+          "name": "total_gas_mcf",
+          "type": "integer",
+          "description": "Reported gas-well plus casinghead gas in thousands of cubic feet (Mcf)."
+        }
+      ],
+      "use_cases": [
+        "Look up a reporting identity by name, number and district.",
+        "Compare monthly reported volumes between reporting entities.",
+        "Link lease-level records to additional research on OilData.ai."
+      ],
+      "limitations": [
+        "A lease can contain multiple physical wells; these are not per-well volumes.",
+        "Reporting identifiers may need additional dimensions to disambiguate rows; this is not mineral-title or ownership evidence.",
+        "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+        "No public Good Business API or bulk access is confirmed for this resource.",
+        "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+      ],
+      "keywords": [
+        "Texas oil lease data",
+        "Texas lease number search",
+        "gas-well reporting identity",
+        "RRC lease production"
+      ],
+      "resource_type": "dataset"
+    },
+    {
+      "id": "texas-drilling-permits",
+      "industry": "energy",
+      "title": "Texas drilling permit records",
+      "heading": "Texas drilling permits",
+      "description": "Explore issued Texas drilling permits in OilData.ai’s loaded Railroad Commission files, including operator, county, API number, permit number and permit issue date.",
+      "access_status": "external_research",
+      "record_grain": "one displayed permit entry, with latest amendment where applicable",
+      "coverage": {
+        "geography": "Texas, USA",
+        "details": "Texas public-record research; exact coverage varies by record type.",
+        "snapshot": "2026-12-16"
+      },
+      "source": {
+        "publisher": "Railroad Commission of Texas",
+        "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download",
+        "research_provider": "OilData.ai",
+        "research_url": "https://oildata.ai/texas/permits"
+      },
+      "api": null,
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=energy",
+      "documentation_url": "https://www.goodbusinesshq.com/agent-data/texas-drilling-permits/",
+      "sample_download_url": "https://www.goodbusinesshq.com/agent-data/texas-drilling-permits/sample.json",
+      "format": "application/json",
+      "sample": {
+        "mode": "snapshot",
+        "retrieved_on": "2026-12-21",
+        "record_count": 2,
+        "temporal_coverage": "2026-12-16"
+      },
+      "fields": [
+        {
+          "name": "issued_date",
+          "type": "string",
+          "description": "Permit issue date in ISO calendar-date format."
+        },
+        {
+          "name": "operator_name",
+          "type": "string",
+          "description": "Operator name as displayed in the research record."
+        },
+        {
+          "name": "county",
+          "type": "string",
+          "description": "Texas county displayed in the research record."
+        },
+        {
+          "name": "lease_well_label",
+          "type": "string",
+          "description": "Lease and well label as displayed."
+        },
+        {
+          "name": "wellbore_flag",
+          "type": "string or null",
+          "description": "Reported wellbore classification, when present."
+        },
+        {
+          "name": "api_number",
+          "type": "string",
+          "description": "Canonical API well identifier, preserved as a string."
+        },
+        {
+          "name": "permit_number",
+          "type": "string",
+          "description": "Printed permit number; retain leading zeros."
+        }
+      ],
+      "use_cases": [
+        "Monitor published drilling-permit activity.",
+        "Identify an issued permit by permit number or API.",
+        "Research activity by county and operator."
+      ],
+      "limitations": [
+        "The linked research view displays the newest 50 records in loaded files, not every permit. Permits issued after the last file load are not included.",
+        "An issued permit does not establish that a well was drilled or is producing.",
+        "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+        "No public Good Business API or bulk access is confirmed for this resource.",
+        "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+      ],
+      "keywords": [
+        "Texas drilling permits",
+        "RRC permit data",
+        "W-1 drilling permits",
+        "Texas oil gas permit activity"
+      ],
+      "resource_type": "dataset"
+    }
+  ],
+  "industry_focus": [
+    {
+      "industry": "energy",
+      "title": "Energy",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "well and operator identities",
+        "production records",
+        "drilling permits"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/energy/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=energy"
+    },
+    {
+      "industry": "construction",
+      "title": "Construction",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "building permits",
+        "projects and public contractor listings",
+        "inspections and approvals"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/construction/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=construction"
+    },
+    {
+      "industry": "government-public-records",
+      "title": "Government & Public Records",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "business registrations",
+        "public procurement",
+        "licenses and filings"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/government-public-records/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=government-public-records"
+    },
+    {
+      "industry": "commercial-real-estate",
+      "title": "Commercial Real Estate",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "parcel assessments",
+        "property transfers",
+        "land use and development"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/commercial-real-estate/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=commercial-real-estate"
+    },
+    {
+      "industry": "public-health-safety",
+      "title": "Public Health & Safety",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "food inspections",
+        "published safety inspection records",
+        "enforcement and follow-up"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/public-health-safety/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=public-health-safety"
+    },
+    {
+      "industry": "environment",
+      "title": "Environment",
+      "access_status": "request_access",
+      "dataset_interests": [
+        "facility permits",
+        "monitoring and reporting",
+        "environmental enforcement"
+      ],
+      "coverage": null,
+      "refresh_interval": null,
+      "industry_url": "https://www.goodbusinesshq.com/industries/environment/",
+      "request_url": "https://www.goodbusinesshq.com/contact/?industry=environment"
+    }
+  ]
+}

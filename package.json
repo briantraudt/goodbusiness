@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
-    "test": "node --test tests/*.test.js",
+    "build": "node scripts/publish-agent-data.mjs && vite build",
+    "test": "node scripts/publish-agent-data.mjs --check && node --test tests/*.test.js",
     "dev": "node --watch server.js",
     "preview": "vite preview --host 0.0.0.0",
-    "start": "node server.js"
+    "start": "node server.js",
+    "datasets:publish": "node scripts/publish-agent-data.mjs",
+    "datasets:check": "node scripts/publish-agent-data.mjs --check"
   },
   "engines": {
     "node": ">=18"

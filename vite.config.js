@@ -1,8 +1,12 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const publicRoot = fileURLToPath(new URL("./public", import.meta.url));
+
+const datasetCatalog = JSON.parse(readFileSync(new URL("./data/agent-data/catalog.json", import.meta.url), "utf8"));
+const datasetInputs = Object.fromEntries(datasetCatalog.datasets.filter(d => d.resource_type === "dataset" && d.id !== "chicago-food-inspections").map(d => [d.id, resolve(publicRoot, "agent-data", d.id, "index.html")]));
 
 export default defineConfig({
   root: "public",
@@ -15,6 +19,7 @@ export default defineConfig({
       input: {
         main: resolve(publicRoot, "index.html"),
         agentData: resolve(publicRoot, "agent-data/index.html"),
+        ...datasetInputs,
         chicagoFoodInspections: resolve(publicRoot, "agent-data/chicago-food-inspections/index.html"),
         gridbook: resolve(publicRoot, "gridbook/index.html"),
         contact: resolve(publicRoot, "contact/index.html"),
