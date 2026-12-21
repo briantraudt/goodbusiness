@@ -3,4 +3,6 @@ Allow: /
 Disallow: /api/
 Allow: /api/agent-data
 
+Agentmap: https://www.goodbusinesshq.com/.well-known/ai-catalog.json
+
 Sitemap: https://www.goodbusinesshq.com/sitemap.xml
