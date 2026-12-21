@@ -117,3 +117,25 @@ test("category previews follow their tile in reading order and show honest avail
   assert.match(home, /openRow>=0&&row>openRow/);
   assert.match(home, /e.key==='Escape'/);
 });
+
+test("every public marketing page shares the same mobile layout and accessible controls", () => {
+  const mobile = read("public/mobile.css");
+  for (const path of ["/", "/agent-data/", "/contact/", ...paths]) {
+    const page = read("public" + path + "index.html");
+    assert.match(page, /<link rel="stylesheet" href="\/mobile\.css">/, path);
+    assert.match(page, /content="width=device-width,initial-scale=1,viewport-fit=cover"/, path);
+    assert.match(page, /<nav[^>]*aria-label="Main navigation"/, path);
+    assert.ok(page.includes("Data catalog"), path);
+    assert.ok(page.includes("API docs"), path);
+    assert.ok(page.includes("Contact us"), path);
+  }
+  assert.match(mobile, /@media \(max-width: 760px\)/);
+  assert.match(mobile, /@media \(max-width: 550px\)/);
+  assert.match(mobile, /\.header nav a:first-child/);
+  assert.match(mobile, /min-height: 44px/);
+  assert.match(mobile, /\.source-row \{ min-height: 44px; \}/);
+  assert.match(mobile, /\.form-grid \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  const contact = read("public/contact/index.html");
+  assert.ok(contact.indexOf('class="contact-copy"') < contact.indexOf('class="request-panel"'));
+  assert.ok(contact.indexOf('class="request-panel"') < contact.indexOf('class="contact-assistance"'));
+});
