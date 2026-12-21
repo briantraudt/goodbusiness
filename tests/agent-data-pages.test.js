@@ -98,3 +98,22 @@ test("contact submits to the existing same-origin API and reports success only a
   assert.match(page, /role="status" aria-live="polite"/);
   assert.doesNotMatch(page, /Open email draft|Private review|liveHost/);
 });
+
+test("category previews follow their tile in reading order and show honest availability", () => {
+  const nav = home.match(/<nav class="domains"[\s\S]*?<\/nav>/)[0];
+  const panels = [...nav.matchAll(/<a class="domain" data-index="(\d+)" href="(\/industries\/[a-z-]+\/)"[\s\S]*?<\/a>\s*<section id="industry-([a-z-]+)" class="industry-panel"[^>]* hidden>([\s\S]*?)<\/section>/g)];
+  assert.equal(panels.length, 6);
+  for (const [, index, path, slug, body] of panels) {
+    assert.equal(path, '/industries/' + slug + '/');
+    assert.equal((body.match(/<li>/g) || []).length, 3);
+    assert.match(body, /Record types to explore/);
+    assert.equal((body.match(/class="industry-link"/g) || []).length, 1);
+    assert.equal(body.includes('class="industry-sample"'), index === '3');
+    assert.match(body, index === '3' ? /Chicago food inspection API preview available/ : index === '0' ? /API not confirmed/ : /Request availability/);
+  }
+  assert.doesNotMatch(nav, /industry-close|<h3/);
+  assert.match(home, /--industry-columns:3/);
+  assert.match(home, /--industry-columns:2/);
+  assert.match(home, /openRow>=0&&row>openRow/);
+  assert.match(home, /e.key==='Escape'/);
+});
