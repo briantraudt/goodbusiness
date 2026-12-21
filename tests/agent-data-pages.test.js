@@ -41,7 +41,13 @@ test("every industry has canonical URL, availability, request link, catalog navi
     assert.ok(page.includes('rel="canonical" href="' + url + '"'), path);
     assert.ok(page.includes('href="/contact/?industry=' + slug + '"'), path);
     assert.ok(page.includes('href="/agent-data/"'), path);
-    assert.match(page, /Dataset availability/);
+    assert.match(page, /Request availability|External research available|Public API preview available/);
+    assert.ok(page.includes('data-art="' + slug + '"'), path);
+    assert.match(page, /Example fields/);
+    assert.match(page, /Illustrative/);
+    assert.equal((page.match(/>Request data access /g) || []).length, 1, path);
+    assert.match(page, /rel="stylesheet" href="\/industries\/editorial.css"/);
+    assert.match(page, /src="\/industries\/record-art.js"/);
     assert.ok(page.includes('class="topics"'), path);
     assert.ok(config.includes('"' + path.slice(1) + 'index.html"'), path);
     assert.ok(sitemap.includes("<loc>" + url + "</loc>"), path);
