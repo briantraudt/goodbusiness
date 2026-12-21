@@ -9,6 +9,8 @@
 - [Chicago food inspection live preview](https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5): bounded public source-attributed records. May be unavailable during upstream outages.
 - [Request access](https://www.goodbusinesshq.com/contact/): request additional data; industry focus is not a promise of access.
 
+- [AI Catalog / ARD discovery manifest](https://www.goodbusinesshq.com/.well-known/ai-catalog.json): discovery entry for the existing bounded read-only OpenAPI preview. It is not a grant of access to additional datasets.
+
 ## Integration guidance
 
 - Discover datasets in catalog.json. Only `public_preview` entries have a confirmed public Agent Data preview; not all industry focus areas are available.
