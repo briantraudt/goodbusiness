@@ -19,20 +19,13 @@ test("homepage identifies public data APIs and exposes six crawlable industry li
   assert.match(home, /href="\/contact\/"/);
 });
 
-test("industry tiles progressively enhance to inline details with keyboard semantics", () => {
-  for (const path of paths) {
-    const slug = path.split("/")[2];
-    assert.ok(home.includes('id="industry-' + slug + '" class="industry-panel"'));
-    assert.ok(home.includes('class="industry-link" href="' + path + '"'));
-  }
-  assert.match(home, /setAttribute\('aria-expanded','false'\)/);
-  assert.match(home, /setAttribute\('aria-controls',industryPanels\[i\]\.id\)/);
-  assert.match(home, /industryPanels\[j\]\.hidden=!on/);
-  assert.match(home, /addEventListener\('keydown'/);
-  assert.match(home, /id="motionToggle"/);
-  assert.match(home, /prefers-reduced-motion/);
+test("industry tiles are direct links with no expandable previews", () => {
+  const nav = home.match(/<nav class="domains"[\s\S]*?<\/nav>/)[0];
+  assert.equal((nav.match(/class="domain-arrow"/g) || []).length, 6);
+  assert.doesNotMatch(nav, /industry-panel|industry-toggle|aria-expanded|role="button"/);
+  assert.doesNotMatch(home, /toggleIndustry|placeIndustryPanels/);
 });
-
+ 
 test("every industry has canonical URL, availability, request link, catalog navigation, sitemap and build entry", () => {
   for (const path of paths) {
     const page = read("public" + path + "index.html");
@@ -99,25 +92,25 @@ test("contact submits to the existing same-origin API and reports success only a
   assert.doesNotMatch(page, /Open email draft|Private review|liveHost/);
 });
 
-test("category previews follow their tile in reading order and show honest availability", () => {
-  const nav = home.match(/<nav class="domains"[\s\S]*?<\/nav>/)[0];
-  const panels = [...nav.matchAll(/<a class="domain" data-index="(\d+)" href="(\/industries\/[a-z-]+\/)"[\s\S]*?<\/a>\s*<section id="industry-([a-z-]+)" class="industry-panel"[^>]* hidden>([\s\S]*?)<\/section>/g)];
-  assert.equal(panels.length, 6);
-  for (const [, index, path, slug, body] of panels) {
-    assert.equal(path, '/industries/' + slug + '/');
-    assert.equal((body.match(/<li>/g) || []).length, 3);
-    assert.match(body, /Record types to explore/);
-    assert.equal((body.match(/class="industry-link"/g) || []).length, 1);
-    assert.equal(body.includes('class="industry-sample"'), index === '3');
-    assert.match(body, index === '3' ? /Chicago food inspection API preview available/ : index === '0' ? /API not confirmed/ : /Request availability/);
-  }
-  assert.doesNotMatch(nav, /industry-close|<h3/);
-  assert.match(home, /--industry-columns:3/);
-  assert.match(home, /--industry-columns:2/);
-  assert.match(home, /openRow>=0&&row>openRow/);
-  assert.match(home, /e.key==='Escape'/);
+test("homepage demonstrates the actual historical inspection data pipeline", () => {
+  const script = read("public/hero-pipeline.js");
+  const style = read("public/hero-pipeline.css");
+  assert.match(home, /id="pipeline"/);
+  for (const label of ["Collect", "Structure", "Store", "Deliver"]) assert.ok(home.includes(">"+label+"</button>"));
+  assert.match(home, /Historical sample/);
+  assert.match(home, /Captured Dec 17, 2026/);
+  assert.match(home, /Source ID 4ijn-s7e5/);
+  assert.match(home, /Example application/);
+  assert.match(home, /id="motionToggle"/);
+  assert.doesNotMatch(home, /id="field"|industry-panel/);
+  assert.match(script, /prefers-reduced-motion/);
+  assert.match(script, /IntersectionObserver/);
+  assert.match(script, /fetch\('\/api\/agent-data\?dataset=chicago-food-inspections&limit=1&mode=snapshot'\)/);
+  assert.match(script, /if \(!response.ok\) throw/);
+  assert.match(script, /data.data_mode !== 'snapshot'/);
+  assert.match(style, /@keyframes packet/);
 });
-
+ 
 test("every public marketing page shares the same mobile layout and accessible controls", () => {
   const mobile = read("public/mobile.css");
   for (const path of ["/", "/agent-data/", "/contact/", ...paths]) {
