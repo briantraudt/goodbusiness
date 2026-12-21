@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "chicago-food-inspections",
+  "source": {
+    "publisher": "City of Chicago, Department of Public Health",
+    "dataset_id": "4ijn-s7e5",
+    "url": "https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5"
+  },
+  "record_grain": "one published inspection, deduplicated by source inspection ID",
+  "coverage": "Chicago, Illinois, USA; five selected passing inspections dated 2026-11-17",
+  "retrieved_at": "2026-12-17T16:09:27.649Z",
+  "data_mode": "snapshot",
+  "count": 5,
+  "records": [
+    {
+      "inspection_id": "2646831",
+      "business_name": "EL GORDO BURGER",
+      "facility_type": null,
+      "inspection_date": "2026-11-17",
+      "inspection_type": "Complaint Re-Inspection",
+      "result": "Pass",
+      "city": "Chicago",
+      "state": "IL",
+      "postal_code": "60623"
+    },
+    {
+      "inspection_id": "2646833",
+      "business_name": "THE QUADRANGLE CLUB",
+      "facility_type": null,
+      "inspection_date": "2026-11-17",
+      "inspection_type": "Canvass",
+      "result": "Pass",
+      "city": "Chicago",
+      "state": "IL",
+      "postal_code": "60637"
+    },
+    {
+      "inspection_id": "2646834",
+      "business_name": "BIG CITY CHICKEN",
+      "facility_type": null,
+      "inspection_date": "2026-11-17",
+      "inspection_type": "Canvass",
+      "result": "Pass",
+      "city": "Chicago",
+      "state": "IL",
+      "postal_code": "60638"
+    },
+    {
+      "inspection_id": "2646835",
+      "business_name": "HUBBARD INN",
+      "facility_type": null,
+      "inspection_date": "2026-11-17",
+      "inspection_type": "Canvass",
+      "result": "Pass",
+      "city": "Chicago",
+      "state": "IL",
+      "postal_code": "60638"
+    },
+    {
+      "inspection_id": "2646839",
+      "business_name": "JEWEL FOOD STORE #3454",
+      "facility_type": null,
+      "inspection_date": "2026-11-17",
+      "inspection_type": "Short Form Complaint",
+      "result": "Pass",
+      "city": "Chicago",
+      "state": "IL",
+      "postal_code": "60618"
+    }
+  ],
+  "limitations": [
+    "Source reports may contain duplicates.",
+    "Results describe the conditions observed at the time of the inspection.",
+    "Inspection violation definitions changed on July 1, 2018.",
+    "This limited preview does not include violation text, historical pagination, or private contact details.",
+    "Historical sample, captured on 2026-12-17. Not live, complete, or representative of inspection outcomes.",
+    "Facility type was not retained in this sample; inspection dates have day precision only."
+  ]
+}

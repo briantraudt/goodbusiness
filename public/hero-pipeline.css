@@ -1,5 +1,5 @@
 /* Purposeful motion on a real, historical inspection record. */
-.pipeline{margin:0;width:100%;min-width:0;border:1px solid #45403a;border-radius:5px;background:#1b1815;padding:16px;align-self:center;overflow:hidden}
+.pipeline{position:relative;margin:0;width:100%;min-width:0;border:1px solid #45403a;border-radius:5px;background:#1b1815;padding:16px;align-self:center;overflow:hidden}
 .pipeline-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:11px}
 .pipeline-head h2{font-size:clamp(20px,1.75vw,27px);letter-spacing:-.045em;line-height:1.08;margin:0 0 6px;color:#f8f7f0}
 .pipeline-head p{color:#bdb7ad;font-size:12px;line-height:1.35;margin:0}
@@ -30,7 +30,7 @@
 .pipeline[data-step="0"] .mapping-heading.source{box-shadow:inset 3px 0 0 #ff6b3c}
 .pipeline[data-step="1"] .mapping-cell.output{box-shadow:inset 2px 0 0 #ff6b3c}
 .pipeline[data-step="1"] .mapping-path{color:#ff8055}
-.pipeline.is-playing[data-step="1"] .mapping-path::after{content:"";position:absolute;top:calc(50% - 2px);left:0;width:5px;height:5px;background:#ff6b3c;z-index:2;animation:packet 1.05s ease-in-out infinite}
+.pipeline.is-playing[data-step="1"] .mapping-path::after{content:none;position:absolute;top:calc(50% - 2px);left:0;width:5px;height:5px;background:#ff6b3c;z-index:2;animation:packet 1.05s ease-in-out infinite}
 .pipeline.is-playing[data-step="1"] .mapping-path:nth-child(8)::after{animation-delay:.2s}
 .pipeline.is-playing[data-step="1"] .mapping-path:nth-child(11)::after{animation-delay:.4s}
 .pipeline.is-playing[data-step="1"] .mapping-cell.output{animation:field-signal 1.8s ease-in-out both}
@@ -76,3 +76,12 @@
 @media(max-width:360px){.pipeline-steps button{gap:0;font-size:12px;padding-inline:1px}.pipeline-steps .step-node{display:none}.pipeline-description{min-height:54px}.pipeline-head h2{font-size:20px}.pipeline-mapping{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}.pipeline-storage a{font-size:11px}.mapping-heading strong{font-size:13px}.mapping-cell strong{font-size:12px}.pipeline-run{gap:4px;padding-inline:7px}.pipeline-run span{display:none}.pipeline-result strong{font-size:19px}}
 
 .pipeline-storage .source-id{white-space:nowrap;font:inherit;color:inherit;display:inline}
+
+/* Real field values travel across the visible pipeline; no animation initiates a network call. */
+.pipeline-packets{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.data-packet{position:absolute;left:0;top:0;display:block;max-width:calc(100% - 14px);padding:6px 9px;background:#ff6b3c;color:#1e120c;border:1px solid #ffac91;border-radius:3px;box-shadow:0 4px 14px #0008;font:700 11px/1.15 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;will-change:transform,opacity}
+.pipeline .packet-arrival{animation:packet-arrival .82s ease-out!important}
+@keyframes packet-arrival{0%{box-shadow:inset 0 0 0 2px #ff6b3c,0 0 12px #ff6b3c50}100%{box-shadow:inset 0 0 0 0 #ff6b3c00,0 0 0 #ff6b3c00}}
+.pipeline.is-demonstrating[data-step="1"] .mapping-path i{height:2px;background:#ff6b3c}
+@media(max-width:570px){.data-packet{font-size:10px;padding:5px 7px}}
+@media(prefers-reduced-motion:reduce){.pipeline-packets{display:none}.pipeline .packet-arrival{animation:none!important}}

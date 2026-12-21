@@ -108,7 +108,10 @@ test("homepage demonstrates the actual historical inspection data pipeline", () 
   assert.match(script, /fetch\('\/api\/agent-data\?dataset=chicago-food-inspections&limit=1&mode=snapshot'\)/);
   assert.match(script, /if \(!response.ok\) throw/);
   assert.match(script, /data.data_mode !== 'snapshot'/);
-  assert.match(style, /@keyframes packet/);
+  assert.match(style, /\.data-packet/);
+  assert.match(script, /chip.animate/);
+  assert.match(script, /carry\(/);
+  assert.match(script, /clearFlow/);
 });
  
 test("every public marketing page shares the same mobile layout and accessible controls", () => {

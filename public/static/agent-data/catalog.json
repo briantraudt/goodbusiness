@@ -43,7 +43,8 @@
         "modes": {
           "live": "Recent source records; default. Upstream availability may vary.",
           "snapshot": "Historical sample, no live-source dependency. Up to five rows; not representative of inspection outcomes."
-        }
+        },
+        "example_snapshot_url": "https://www.goodbusinesshq.com/api/agent-data?dataset=chicago-food-inspections&limit=5&mode=snapshot"
       },
       "limitations": [
         "Source can contain duplicate inspection reports.",
@@ -51,6 +52,61 @@
         "The source changed its violation definitions on July 1, 2018.",
         "This preview omits violation text, personal contact details and historical pagination.",
         "Snapshot mode contains five historical passing inspections, not current or representative results."
+      ],
+      "documentation_url": "https://www.goodbusinesshq.com/agent-data/chicago-food-inspections/",
+      "sample_download_url": "https://www.goodbusinesshq.com/agent-data/chicago-food-inspections/sample.json",
+      "format": "application/json",
+      "fields": [
+        {
+          "name": "inspection_id",
+          "type": "string",
+          "description": "Unique source inspection identifier; deduplicated within the preview."
+        },
+        {
+          "name": "business_name",
+          "type": "string or null",
+          "description": "Business name as published by the city."
+        },
+        {
+          "name": "facility_type",
+          "type": "string or null",
+          "description": "Facility category when supplied; unavailable in the historical sample."
+        },
+        {
+          "name": "inspection_date",
+          "type": "string or null",
+          "description": "Published inspection event date; not the retrieval date."
+        },
+        {
+          "name": "inspection_type",
+          "type": "string or null",
+          "description": "Reported inspection purpose or category."
+        },
+        {
+          "name": "result",
+          "type": "string or null",
+          "description": "Published result observed at the time of inspection."
+        },
+        {
+          "name": "city",
+          "type": "string or null",
+          "description": "Published source location field."
+        },
+        {
+          "name": "state",
+          "type": "string or null",
+          "description": "Published source location field."
+        },
+        {
+          "name": "postal_code",
+          "type": "string or null",
+          "description": "Published source location field."
+        }
+      ],
+      "use_cases": [
+        "Inspect historical sample schema",
+        "Monitor published inspection outcomes using recent source records",
+        "Link a result to the original source inspection identifier"
       ]
     },
     {

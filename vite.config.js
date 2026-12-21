@@ -15,6 +15,7 @@ export default defineConfig({
       input: {
         main: resolve(publicRoot, "index.html"),
         agentData: resolve(publicRoot, "agent-data/index.html"),
+        chicagoFoodInspections: resolve(publicRoot, "agent-data/chicago-food-inspections/index.html"),
         gridbook: resolve(publicRoot, "gridbook/index.html"),
         contact: resolve(publicRoot, "contact/index.html"),
         invoice: resolve(publicRoot, "invoice/index.html"),

@@ -125,6 +125,7 @@ footer{min-height:66px;height:auto;padding:18px 0;flex-wrap:wrap}
 <a class="sample-link" href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot" target="_blank" rel="noopener">Try a public API sample (JSON)</a>
 </div>
 <figure class="pipeline" id="pipeline" data-step="0" aria-labelledby="pipeline-title">
+  <div id="pipeline-packets" class="pipeline-packets" aria-hidden="true"></div>
   <div class="pipeline-head"><div><h2 id="pipeline-title">From public record to API.</h2><p>Chicago food inspections · Historical sample</p></div><button class="pipeline-motion" id="motionToggle" type="button" aria-label="Pause animation" hidden>Pause</button></div>
   <div class="pipeline-steps" role="group" aria-label="Explore the data pipeline">
     <button type="button" data-step="0" aria-pressed="true" disabled><span class="step-node" aria-hidden="true"></span>Collect</button>
@@ -139,7 +140,7 @@ footer{min-height:66px;height:auto;padding:18px 0;flex-wrap:wrap}
     <div class="mapping-cell source"><code>results</code><strong>Pass</strong></div><div class="mapping-path" aria-hidden="true"><i></i><span>→</span></div><div class="mapping-cell output"><code>result</code><strong>Pass</strong></div>
     <div class="mapping-cell source last"><code>zip</code><strong>60623</strong></div><div class="mapping-path" aria-hidden="true"><i></i><span>→</span></div><div class="mapping-cell output last"><code>postal_code</code><strong>60623</strong></div>
   </div>
-  <div class="pipeline-storage"><div class="storage-mark" aria-hidden="true"><i></i><i></i><i></i></div><div><strong>Saved dataset</strong><span>Captured Dec 17, 2026 · <span class="source-id">Source ID 4ijn-s7e5</span></span></div><a href="https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5" target="_blank" rel="noopener" aria-label="View City of Chicago source">Source ↗</a></div>
+  <div class="pipeline-storage"><div class="storage-mark" aria-hidden="true"><i></i><i></i><i></i></div><div><strong>Saved record · #2646831</strong><span>Captured Dec 17, 2026 · <span class="source-id">Source ID 4ijn-s7e5</span></span></div><a href="https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5" target="_blank" rel="noopener" aria-label="View City of Chicago source">Source ↗</a></div>
   <div class="pipeline-api"><div class="api-endpoint"><code><b>GET</b> /api/agent-data</code><span>chicago-food-inspections</span></div><button id="pipeline-run" class="pipeline-run" type="button" hidden>Run API <span aria-hidden="true">→</span></button><noscript><a href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=1&amp;mode=snapshot">View API response</a></noscript></div>
   <div class="pipeline-use"><div><span>Example application · Inspection monitoring</span><strong>What was the result of this inspection?</strong></div><div class="pipeline-result"><strong id="pipeline-result">Pass</strong><span id="pipeline-date">Nov 17, 2026</span></div></div>
   <figcaption class="pipeline-foot"><span id="pipeline-status" role="status" aria-live="polite">Saved example · selected fields</span><a href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=1&amp;mode=snapshot" target="_blank" rel="noopener">View JSON ↗</a></figcaption>
@@ -159,7 +160,7 @@ footer{min-height:66px;height:auto;padding:18px 0;flex-wrap:wrap}
 
 <section class="proof" aria-labelledby="proof-heading">
  <div class="proof-intro"><h2 id="proof-heading">Start with real data.</h2><p>Explore what's currently listed in our catalog.</p></div>
- <div class="proof-item"><span class="access-label"><i></i> Public API preview</span><h3>Chicago food inspections</h3><p>Source-attributed inspection records from the City of Chicago. No API key required for the bounded preview.</p><a href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot" target="_blank" rel="noopener">View historical JSON sample</a></div>
+ <div class="proof-item"><span class="access-label"><i></i> Public API preview</span><h3>Chicago food inspections</h3><p>Source-attributed inspection records from the City of Chicago. No API key required for the bounded preview.</p><a href="/api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot" target="_blank" rel="noopener">View historical JSON sample</a> <span class="proof-separator" aria-hidden="true">·</span> <a href="/agent-data/chicago-food-inspections/">Dataset details</a></div>
  <div class="proof-item"><span class="access-label"><i class="research-dot"></i> External research</span><h3>Texas oil &amp; gas</h3><p>Explore wells, reported production, operators and permits through OilData.ai. API access is not confirmed.</p><a href="https://oildata.ai/research" target="_blank" rel="noopener">Explore OilData.ai research</a></div>
 </section>
 </main>
