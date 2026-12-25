@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "texas-oil-gas-leases",
+  "data_mode": "snapshot",
+  "retrieved_on": "2026-12-21",
+  "source": {
+    "publisher": "Railroad Commission of Texas",
+    "url": "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/production-data/",
+    "research_provider": "OilData.ai",
+    "research_url": "https://oildata.ai/leases"
+  },
+  "record_grain": "one displayed reporting-identity directory row for a month; not necessarily a unique lease/district pair",
+  "coverage": {
+    "geography": "Texas, USA",
+    "details": "Texas public-record research; exact coverage varies by record type.",
+    "snapshot": "2026-09"
+  },
+  "count": 2,
+  "records": [
+    {
+      "reporting_month": "2026-09",
+      "reporting_entity_name": "SEMINOLE SAN ANDRES UNIT",
+      "lease_number": "60475",
+      "district": "8A",
+      "oil_bbl": 710091,
+      "condensate_bbl": 0,
+      "total_gas_mcf": 506468
+    },
+    {
+      "reporting_month": "2026-09",
+      "reporting_entity_name": "SACROC UNIT",
+      "lease_number": "03137",
+      "district": "8A",
+      "oil_bbl": 599120,
+      "condensate_bbl": 0,
+      "total_gas_mcf": 3087370
+    }
+  ],
+  "limitations": [
+    "A lease can contain multiple physical wells; these are not per-well volumes.",
+    "Reporting identifiers may need additional dimensions to disambiguate rows; this is not mineral-title or ownership evidence.",
+    "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+    "No public Good Business API or bulk access is confirmed for this resource.",
+    "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+  ]
+}

@@ -3,7 +3,7 @@
   "info": {
     "title": "Agent Data public preview",
     "version": "1.0.0",
-    "description": "A bounded, read-only data preview. Discover available datasets and access status using the catalog. No guaranteed latency or availability."
+    "description": "Discover Good Business public data availability and retrieve a bounded source-attributed Chicago food inspection record preview. No guarantee of latency, freshness, or availability."
   },
   "servers": [
     {
@@ -25,7 +25,8 @@
               }
             }
           }
-        }
+        },
+        "summary": "Discover datasets and access options"
       }
     },
     "/api/agent-data": {
@@ -219,6 +220,12 @@
                       "description": "Whether actual source rows were fetched for this response or a saved historical sample was served."
                     }
                   }
+                },
+                "examples": {
+                  "historicalSnapshot": {
+                    "summary": "Historical five-record sample: not representative",
+                    "externalValue": "https://www.goodbusinesshq.com/agent-data/chicago-food-inspections/sample.json"
+                  }
                 }
               }
             }
@@ -276,8 +283,16 @@
               }
             }
           }
+        },
+        "summary": "Retrieve Chicago food inspection public preview",
+        "externalDocs": {
+          "url": "https://www.goodbusinesshq.com/agent-data/chicago-food-inspections/"
         }
       }
     }
+  },
+  "externalDocs": {
+    "description": "Chicago food inspection API documentation, sample and fields",
+    "url": "https://www.goodbusinesshq.com/agent-data/chicago-food-inspections/"
   }
 }

@@ -1,0 +1,38 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Good Business",
+    "identifier": "https://www.goodbusinesshq.com/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:www.goodbusinesshq.com:agent-data-preview:openapi",
+      "displayName": "Good Business Agent Data public preview",
+      "type": "application/json",
+      "url": "https://www.goodbusinesshq.com/agent-data/openapi.json",
+      "description": "Read-only OpenAPI description for dataset discovery and a bounded Chicago food-inspection public preview. No authenticated or paid datasets are exposed. Live source availability varies; saved sample is historical and not representative.",
+      "version": "1.0.0",
+      "capabilities": [
+        "DatasetDiscovery",
+        "FoodInspectionPreview"
+      ],
+      "tags": [
+        "public-data",
+        "food-inspections",
+        "chicago",
+        "openapi",
+        "read-only"
+      ],
+      "representativeQueries": [
+        "Which public datasets are available in Good Business Agent Data?",
+        "Retrieve a small source-attributed sample of Chicago food inspections.",
+        "Find recent Chicago inspection records with retrieval timestamps and coverage limitations."
+      ],
+      "publisher": {
+        "identifier": "www.goodbusinesshq.com",
+        "displayName": "Good Business",
+        "identityType": "dns"
+      }
+    }
+  ]
+}

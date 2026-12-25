@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "texas-oil-gas-wells",
+  "data_mode": "snapshot",
+  "retrieved_on": "2026-12-21",
+  "source": {
+    "publisher": "Railroad Commission of Texas",
+    "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download",
+    "research_provider": "OilData.ai",
+    "research_url": "https://oildata.ai/texas/wells"
+  },
+  "record_grain": "one displayed well inventory record identified by API number",
+  "coverage": {
+    "geography": "Texas, USA",
+    "details": "Texas public-record research; exact coverage varies by record type.",
+    "snapshot": "Source status observed on 2026-12-21; underlying event date not provided"
+  },
+  "count": 2,
+  "records": [
+    {
+      "api_number": "42-001-00001",
+      "status": "Oil",
+      "county": "Anderson",
+      "operator_name": "SUPREME ENERGY COMPANY, INC.",
+      "lease_well_label": "7-11 RANCH -B- · 00001",
+      "field": "CAYUGA",
+      "well_type": "Oil well",
+      "latitude": 32.0019,
+      "longitude": -96.0323
+    },
+    {
+      "api_number": "42-001-00008",
+      "status": "Plugged Oil Gas",
+      "county": "Anderson",
+      "operator_name": null,
+      "lease_well_label": "— · 00008",
+      "field": null,
+      "well_type": "Plugged oil/gas well",
+      "latitude": 31.9799,
+      "longitude": -96.0098
+    }
+  ],
+  "limitations": [
+    "An API wellbore identity may have multiple completions.",
+    "Status, operator and well position are source-reported; missing associations are not inferred. Coordinates are not survey-grade.",
+    "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+    "No public Good Business API or bulk access is confirmed for this resource.",
+    "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+  ]
+}

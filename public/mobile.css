@@ -1,0 +1,176 @@
+/* Shared mobile layout for Good Business public marketing pages.
+   Loaded after each page's desktop-specific styles. */
+@media (max-width: 760px) {
+  .shell {
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .header {
+    height: 76px;
+    min-height: 76px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0;
+  }
+  .header .brand {
+    font-size: 24px;
+    letter-spacing: -1.85px;
+    line-height: 1.18;
+    flex: none;
+  }
+  .header nav {
+    display: flex;
+    flex-wrap: nowrap;
+    width: auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .header nav a,
+  .header nav a:first-child,
+  .header nav .nav-catalog {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    line-height: 1.2;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .header nav .contact,
+  .header nav .nav-contact {
+    border: 1px solid #615f5c;
+    border-radius: 3px;
+    padding: 0 12px;
+  }
+  .hero-copy > p,
+  .page-hero p,
+  .contact-copy > p,
+  .detail-copy > p {
+    font-size: 17px;
+    line-height: 1.5;
+    letter-spacing: -.02em;
+  }
+  .actions { gap: 10px; }
+  .actions .primary, .actions .secondary,
+  .detail-copy .primary, .closing .primary,
+  .ink-button {
+    min-height: 48px;
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: normal;
+    text-align: center;
+  }
+  .detail-copy .primary { padding: 12px 16px; }
+  .back-catalog {
+    min-height: 44px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .viz-controls button,
+  .code-top button,
+  .transform-button,
+  .copy-json {
+    min-height: 44px;
+  }
+  .transform-button, .copy-json {
+    font-size: 13px;
+    justify-content: center;
+  }
+  .source-row { min-height: 44px; }
+  .source-name { font-size: 12px; }
+  .source-value { font-size: 13px; }
+  .json-editor code { font-size: 13px; }
+  .mapping-note p, .lab-caption { font-size: 12px; }
+  .plain-link, .light-link, .availability-link,
+  .industry-links a, .sample-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .industry-links > div { gap: 0 18px; }
+  footer {
+    border-top: 1px solid var(--line);
+    height: auto;
+    min-height: 0;
+    padding: 19px 0 23px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #a9a6a0;
+  }
+  footer nav, footer .foot-right {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    align-items: center;
+    gap: 0 16px;
+  }
+  footer nav a, footer .foot-right a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .contact-layout { display: block; padding: 30px 0 32px; }
+  .contact-copy > p { margin-bottom: 0; }
+  .request-panel { margin-top: 23px; }
+  .request-panel button { min-height: 48px; }
+  .contact-assistance { margin-top: 25px; }
+  .contact-what { margin-top: 0; }
+}
+@media (max-width: 550px) {
+  .header {
+    height: auto;
+    min-height: 96px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 5px;
+    padding: 9px 0;
+  }
+  .header nav { width: 100%; justify-content: space-between; gap: 8px; }
+  .header nav a, .header nav .nav-catalog { font-size: 13px; }
+  .hero { padding-top: 28px; gap: 12px; }
+  .page-hero { padding-top: 28px; }
+  .hero h1, .page-hero h1, .contact-copy h1, .detail-copy h1 {
+    font-size: clamp(38px, 10.7vw, 54px);
+    line-height: .99;
+    letter-spacing: -.07em;
+    margin-bottom: 18px;
+    overflow-wrap: break-word;
+  }
+  .stage { height: clamp(225px, 67vw, 290px); }
+  .scene-bottom { min-height: 40px; }
+  .viz-controls button { min-height: 44px; }
+  .actions { align-items: stretch; }
+  .actions .primary, .actions .secondary { flex: 1 1 0; padding: 11px 9px; }
+  .detail-hero { padding: 14px 0 24px; gap: 22px; }
+  .detail-copy .primary, .closing .primary { width: 100%; }
+  .lab-actions > button { flex: 1 1 auto; }
+  .lab-actions { gap: 8px; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .request-panel { padding: 20px; }
+  .request-panel #send-request { width: 100%; }
+}
+@media (max-width: 360px) {
+  .actions { flex-direction: column; }
+  .actions .primary, .actions .secondary { width: 100%; flex: none; }
+}
+
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 761px) {
+  .shell {
+    padding-left: max(clamp(24px, 4.2vw, 76px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(24px, 4.2vw, 76px), env(safe-area-inset-right, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

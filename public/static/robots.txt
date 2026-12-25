@@ -1,6 +1,19 @@
+# Public marketing pages, dataset documentation, and the read-only preview are crawlable.
+# Other API routes remain excluded from crawling.
 User-agent: *
 Allow: /
 Disallow: /api/
 Allow: /api/agent-data
+
+# Explicit search/discovery bots use the same boundaries as all other crawlers.
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Allow: /api/agent-data
+
+Agentmap: https://www.goodbusinesshq.com/.well-known/ai-catalog.json
 
 Sitemap: https://www.goodbusinesshq.com/sitemap.xml

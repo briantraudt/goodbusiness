@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "texas-drilling-permits",
+  "data_mode": "snapshot",
+  "retrieved_on": "2026-12-21",
+  "source": {
+    "publisher": "Railroad Commission of Texas",
+    "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download",
+    "research_provider": "OilData.ai",
+    "research_url": "https://oildata.ai/texas/permits"
+  },
+  "record_grain": "one displayed permit entry, with latest amendment where applicable",
+  "coverage": {
+    "geography": "Texas, USA",
+    "details": "Texas public-record research; exact coverage varies by record type.",
+    "snapshot": "2026-12-16"
+  },
+  "count": 2,
+  "records": [
+    {
+      "issued_date": "2026-12-16",
+      "operator_name": "BE Anadarko II, LLC",
+      "county": "Lipscomb County",
+      "lease_well_label": "GUTHRIE 110-67 1HR",
+      "wellbore_flag": "Horizontal",
+      "api_number": "42-295-34430",
+      "permit_number": "0920918"
+    },
+    {
+      "issued_date": "2026-12-16",
+      "operator_name": "TRIPLE CROWN RESOURCES, LLC",
+      "county": "Upton County",
+      "lease_well_label": "COUNT FLEET N051H",
+      "wellbore_flag": "Horizontal",
+      "api_number": "42-461-43953",
+      "permit_number": "0920901"
+    }
+  ],
+  "limitations": [
+    "The linked research view displays the newest 50 records in loaded files, not every permit. Permits issued after the last file load are not included.",
+    "An issued permit does not establish that a well was drilled or is producing.",
+    "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+    "No public Good Business API or bulk access is confirmed for this resource.",
+    "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+  ]
+}

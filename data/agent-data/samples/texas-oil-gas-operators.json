@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "texas-oil-gas-operators",
+  "data_mode": "snapshot",
+  "retrieved_on": "2026-12-21",
+  "source": {
+    "publisher": "Railroad Commission of Texas",
+    "url": "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/production-data/",
+    "research_provider": "OilData.ai",
+    "research_url": "https://oildata.ai/operators"
+  },
+  "record_grain": "one displayed operator aggregate for a reporting month",
+  "coverage": {
+    "geography": "Texas, USA",
+    "details": "Texas public-record research; exact coverage varies by record type.",
+    "snapshot": "2026-09"
+  },
+  "count": 2,
+  "records": [
+    {
+      "reporting_month": "2026-09",
+      "operator_name": "DIAMONDBACK E&P LLC",
+      "operator_number": "217012",
+      "oil_bbl": 18215093,
+      "condensate_bbl": 3015,
+      "total_gas_mcf": 77146572,
+      "reporting_entities": 4705
+    },
+    {
+      "reporting_month": "2026-09",
+      "operator_name": "PIONEER NATURAL RES. USA, INC.",
+      "operator_number": "665748",
+      "oil_bbl": 17386272,
+      "condensate_bbl": 1285,
+      "total_gas_mcf": 69897659,
+      "reporting_entities": 5272
+    }
+  ],
+  "limitations": [
+    "This is a production directory, not a complete corporate registration or ownership database.",
+    "Similar operator names are not automatically merged; reported aggregates may change.",
+    "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+    "No public Good Business API or bulk access is confirmed for this resource.",
+    "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+  ]
+}

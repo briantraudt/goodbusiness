@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "texas-oil-gas-production",
+  "data_mode": "snapshot",
+  "retrieved_on": "2026-12-21",
+  "source": {
+    "publisher": "Railroad Commission of Texas",
+    "url": "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/production-data/",
+    "research_provider": "OilData.ai",
+    "research_url": "https://oildata.ai/texas/production"
+  },
+  "record_grain": "one displayed monthly production row for an oil lease or gas-well reporting entity",
+  "coverage": {
+    "geography": "Texas, USA",
+    "details": "Texas public-record research; exact coverage varies by record type.",
+    "snapshot": "2026-09"
+  },
+  "count": 2,
+  "records": [
+    {
+      "reporting_month": "2026-09",
+      "operator_name": "CRESCENT ENERGY OPERATING, LLC",
+      "lease_name": "LACY CREEK 12",
+      "reporting_identifier": "45138",
+      "field": "GARDEN CITY, S. (WOLFCAMP)",
+      "county": "GLASSCOCK",
+      "district": "08",
+      "oil_bbl": 0,
+      "condensate_bbl": 0,
+      "total_gas_mcf": 0,
+      "reporting_level": "Oil lease"
+    },
+    {
+      "reporting_month": "2026-09",
+      "operator_name": "DIVERSIFIED PRODUCTION LLC",
+      "lease_name": "CHAPEL HILL 3",
+      "reporting_identifier": "288860 / 1H",
+      "field": "CHAPEL HILL (COTTON VALLEY)",
+      "county": "SMITH",
+      "district": "06",
+      "oil_bbl": 0,
+      "condensate_bbl": 177,
+      "total_gas_mcf": 23576,
+      "reporting_level": "Gas well"
+    }
+  ],
+  "limitations": [
+    "Oil volumes are generally lease-level, not per physical well. Gas entities have a different reporting grain.",
+    "Zero reported volumes are not equivalent to missing data or a permanently inactive well.",
+    "The JSON file is a small, selected, dated example from the public OilData.ai research view, not a complete dataset or a live feed.",
+    "No public Good Business API or bulk access is confirmed for this resource.",
+    "Reported public records may be corrected or revised; verify dates and identifiers against the source."
+  ]
+}

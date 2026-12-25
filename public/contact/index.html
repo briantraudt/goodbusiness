@@ -1,75 +1,9 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Request Data Access | Good Business</title>
-    <meta name="description" content="Tell Good Business what public industry data you need for your application or AI agent. We'll let you know what's available." />
-    <link rel="canonical" href="https://www.goodbusinesshq.com/contact/" />
-    <meta property="og:title" content="Request Data Access | Good Business" />
-    <meta property="og:description" content="Tell us what industry data you need for your application or AI agent." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.goodbusinesshq.com/contact/" />
-    <meta property="og:image" content="https://www.goodbusinesshq.com/brand/good-business-agent-data.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Good Business: We build what AI agents need." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Request Data Access | Good Business" />
-    <meta name="twitter:description" content="Tell us what industry data you need for your application or AI agent." />
-    <meta name="twitter:image" content="https://www.goodbusinesshq.com/brand/good-business-agent-data.jpg" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f8f6f3" />
-    <link rel="icon" href="/favicon.ico?v=agent-data-v2" sizes="16x16 32x32 48x48 64x64" />
-    <link rel="icon" href="/favicon.png?v=agent-data-v2" type="image/png" sizes="512x512" />
-    <link rel="apple-touch-icon" href="/brand/gb-icon.png?v=agent-data-v2" sizes="180x180" />
-    <link rel="preload" href="/home/fonts/geist-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/home/agent-data.css" />
-    <link rel="stylesheet" href="/contact/data-request.css" />
-    <!-- Google tag -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=G-JLEKHH2W9H"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
-  </head>
-  <body>
-    <div class="site">
-      <header class="site-header">
-        <a class="wordmark" href="/" aria-label="Good Business home">Good Business<span class="accent">.</span></a>
-        <a class="nav-link" href="/">Home <span aria-hidden="true">→</span></a>
-      </header>
-      <div class="contact-page">
-        <main class="request-layout" id="main">
-          <div class="intro">
-            <p id="request-industry" class="request-industry" hidden></p>
-            <h1>What data do you need<span class="accent">?</span></h1>
-            <p>Tell us what you're building and the data you're looking for. We'll let you know what's available.</p>
-          </div>
-          <form id="contact-form" method="post" action="/api/contact">
-            <label class="hp" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-            <label>Your name<input name="name" autocomplete="name" maxlength="100" required /></label>
-            <label>Company or project<input name="company" autocomplete="organization" maxlength="140" required /></label>
-            <label class="full">Email<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
-            <label class="full">Data you're looking for<textarea name="message" rows="5" maxlength="3000" placeholder="What dataset, geography, or use case do you have in mind?" required></textarea></label>
-            <div class="form-actions full">
-              <button class="button send-button" type="submit"><span>Send request</span> <span aria-hidden="true">→</span></button>
-              <p class="form-note" role="status" aria-live="polite"></p>
-            </div>
-            <p class="email-alternative full">Prefer email? <a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></p>
-          </form>
-        </main>
-      </div>
-      <footer class="site-footer"><span>Good Business</span><span>Austin, Texas</span></footer>
-    </div>
-    <template id="confirmation-template">
-      <main class="confirmation" id="main">
-        <h1 tabindex="-1" aria-describedby="confirmation-detail">Thank you<span class="accent">.</span></h1>
-        <p id="confirmation-detail">We've received your data request and will be in touch.</p>
-        <a class="button" href="/">Back to home <span aria-hidden="true">→</span></a>
-      </main>
-    </template>
-    <script type="module" src="/app.js"></script>
-  </body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Request Public Data Access | Good Business</title><meta name="description" content="Tell Good Business which public dataset, geography and record coverage your software or AI agent needs. Request available data and access options."><meta name="theme-color" content="#141210"><meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.goodbusinesshq.com/contact/"><meta property="og:type" content="website"><meta property="og:title" content="Request Public Data Access | Good Business"><meta property="og:description" content="Tell Good Business which public dataset, geography and record coverage your software or AI agent needs. Request available data and access options."><meta property="og:url" content="https://www.goodbusinesshq.com/contact/"><meta property="og:image" content="https://www.goodbusinesshq.com/brand/gb-icon.png"><meta property="og:image:alt" content="Good Business logo"><meta name="twitter:image" content="https://www.goodbusinesshq.com/brand/gb-icon.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Request Public Data Access | Good Business"><meta name="twitter:description" content="Tell Good Business which public dataset, geography and record coverage your software or AI agent needs. Request available data and access options."><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="apple-touch-icon" href="/brand/gb-icon.png"><link rel="alternate" type="application/json" title="Agent Data catalog" href="/agent-data/catalog.json"><link rel="ai-catalog" href="https://www.goodbusinesshq.com/.well-known/ai-catalog.json"><link rel="stylesheet" href="/marketing.css"><link rel="stylesheet" href="/mobile.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Request Public Data Access | Good Business", "description": "Tell Good Business which public dataset, geography and record coverage your software or AI agent needs. Request available data and access options.", "url": "https://www.goodbusinesshq.com/contact/", "isPartOf": {"@id": "https://www.goodbusinesshq.com/#website"}, "publisher": {"@type": "Organization", "name": "Good Business", "url": "https://www.goodbusinesshq.com/"}}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-JLEKHH2W9H"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-JLEKHH2W9H');</script></head><body><div class="shell"><header class="header"><a href="/" class="brand" aria-label="Good Business home">Good Business<span>.</span></a><nav aria-label="Main navigation"><a href="/agent-data/" >Data catalog</a><a href="/agent-data/openapi.json">API docs</a><a class="nav-contact" href="/contact/" aria-current="page">Contact us</a></nav></header><main id="main" class="contact-layout"><section class="contact-copy"><h1>Tell us what data you need<span>.</span></h1><p>Tell us which public records your software or AI agent needs. We'll confirm whether we can provide the dataset, its coverage, update frequency and access options.</p></section>
+<section class="request-panel" aria-label="Data access request"><h2>Request data access</h2><p class="request-context" id="industry-context" hidden></p><form id="request-form" method="post" action="/api/contact"><div class="form-grid"><label for="name">Name<input id="name" name="name" autocomplete="name" required maxlength="100"></label><label for="company">Company or project<input id="company" name="company" autocomplete="organization" required maxlength="140"></label><label class="full" for="email">Email address<input id="email" name="email" type="email" autocomplete="email" required maxlength="254"></label><label class="full" for="message">What data do you need?<textarea id="message" name="message" rows="5" maxlength="2800" required placeholder="Dataset, geography, coverage, and how you'll use it"></textarea></label><label class="honeypot" aria-hidden="true">Website<input name="website" autocomplete="off" tabindex="-1"></label></div><button type="submit" class="ink-button" id="send-request">Send request</button><p class="form-status" id="form-status" role="status" aria-live="polite"></p><noscript><p class="preview-note">Enable JavaScript to send the form, or email <a href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a>.</p></noscript></form></section><aside class="contact-assistance" aria-label="Help with your data request"><div class="contact-what"><h2>Helpful details</h2><ul><li>Dataset or type of public records</li><li>Geography and historical coverage</li><li>How your application will use the data</li></ul></div><a class="light-link" href="mailto:info@goodbusinesshq.com">info@goodbusinesshq.com</a></aside></main><footer><a href="/">Good Business · Austin, Texas</a><nav aria-label="Developer resources"><a href="/agent-data/catalog.json">JSON catalog</a><a href="/agent-data/openapi.json">OpenAPI spec</a><a href="/.well-known/ai-catalog.json">AI discovery manifest</a></nav></footer></div><script>
+const form=document.getElementById('request-form'),status=document.getElementById('form-status'),button=document.getElementById('send-request');
+const subjects={"energy": "Energy", "construction": "Construction", "commercial-real-estate": "Commercial Real Estate", "public-health-safety": "Public Health & Safety", "government-public-records": "Government & Public Records", "environment": "Environment"};
+const industry=subjects[new URLSearchParams(location.search).get('industry')];if(typeof industry==='string'){const context=document.getElementById('industry-context');context.hidden=false;context.textContent='Industry: '+industry;}
+form.addEventListener('submit',async ev=>{ev.preventDefault();const data=Object.fromEntries(new FormData(form));if(typeof industry==='string')data.message='Industry: '+industry+'\n\n'+data.message;
+button.disabled=true;button.textContent='Sending…';status.textContent='';try{let response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Unable to send. Please email info@goodbusinesshq.com.');form.reset();status.textContent='Thank you. We received your data request.';}catch(error){status.textContent=error.message||'Unable to send. Please email info@goodbusinesshq.com.'}finally{button.disabled=false;button.textContent='Send request'}});
+</script></body></html>
