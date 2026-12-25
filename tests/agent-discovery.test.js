@@ -60,7 +60,7 @@ test("dataset-specific discovery exposes the exact historical sample and honest 
   assert.ok(catalogHTML.includes(path));
   const catalogGraph = JSON.parse(catalogHTML.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert.equal(catalogGraph["@graph"].find(e => e["@type"] === "DataCatalog").dataset[0]["@id"], dataset["@id"]);
-  for (const p of ["public/index.html","public/industries/public-health-safety/index.html"]) assert.ok(read(p).includes(path));
+  for (const p of ["public/agent-data/index.html","public/industries/public-health-safety/index.html"]) assert.ok(read(p).includes(path));
   const api = JSON.parse(read("public/static/agent-data/openapi.json"));
   assert.equal(api.externalDocs.url, canonical);
   assert.equal(api.paths["/api/agent-data"].get.responses["200"].content["application/json"].examples.historicalSnapshot.externalValue, sampleUrl);
