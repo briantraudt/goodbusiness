@@ -6,26 +6,26 @@ const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8"
 const home = read("public/index.html");
 const sitemap = read("public/static/sitemap.xml");
 const config = read("vite.config.js");
-const paths = [...home.matchAll(/class="domain" data-index="\d+" href="(\/industries\/[a-z-]+\/)"/g)].map(([, path]) => path);
 const catalog = read("public/agent-data/index.html");
+const paths = ["/industries/energy/", "/industries/construction/", "/industries/government-public-records/", "/industries/commercial-real-estate/", "/industries/public-health-safety/", "/industries/environment/"];
 
-test("homepage identifies public data APIs and exposes six crawlable industry links", () => {
-  assert.match(home, /id="headline">Public data APIs <span>for AI agents\./);
-  assert.match(home, /id="focus-title">Agent Data/);
-  assert.equal(paths.length, 6);
-  assert.equal(new Set(paths).size, 6);
-  assert.doesNotMatch(home, /freight|logistics/i);
-  assert.match(home, /href="\/agent-data\/"/);
-  assert.match(home, /href="\/contact\/"/);
+test("corporate homepage directs visitors to the dedicated Agent Data product", () => {
+  assert.match(home, /<h1>We Build Things/);
+  assert.match(home, /<nav aria-label="Portfolio">/);
+  assert.match(home, /href="https:\/\/agentdatahq\.com\/" aria-label="Agent Data"/);
+  assert.match(home, /href="mailto:info@goodbusinesshq\.com"/);
+  assert.match(home, /content="width=device-width,initial-scale=1,viewport-fit=cover"/);
 });
 
-test("industry tiles are direct links with no expandable previews", () => {
-  const nav = home.match(/<nav class="domains"[\s\S]*?<\/nav>/)[0];
-  assert.equal((nav.match(/class="domain-arrow"/g) || []).length, 6);
-  assert.doesNotMatch(nav, /industry-panel|industry-toggle|aria-expanded|role="button"/);
-  assert.doesNotMatch(home, /toggleIndustry|placeIndustryPanels/);
+test("developer catalog exposes exactly the six approved crawlable industry links", () => {
+  const actual = [...catalog.matchAll(/href="(\/industries\/[a-z-]+\/)"/g)].map(([, path]) => path);
+  assert.equal(actual.length, paths.length);
+  assert.deepEqual([...actual].sort(), [...paths].sort());
+  assert.doesNotMatch(catalog, /freight|logistics/i);
+  assert.doesNotMatch(catalog, /industry-panel|industry-toggle|aria-expanded|toggleIndustry|placeIndustryPanels/);
+  assert.match(catalog, /href="\/contact\/"/);
 });
- 
+
 test("every industry has canonical URL, availability, request link, catalog navigation, sitemap and build entry", () => {
   for (const path of paths) {
     const page = read("public" + path + "index.html");
@@ -54,10 +54,10 @@ test("every industry has canonical URL, availability, request link, catalog navi
 
 test("machine-readable sample, catalog and retry instructions are real and clearly labeled", () => {
   const sample = '/api/agent-data?dataset=chicago-food-inspections&amp;limit=5&amp;mode=snapshot';
-  assert.ok(home.includes('href="' + sample + '"'));
-  assert.match(home, /href="\/agent-data\/catalog.json"/);
-  assert.match(home, /Public API preview/);
-  assert.match(home, /External research/);
+  assert.ok(catalog.includes('href="' + sample + '"'));
+  assert.match(catalog, /href="\/agent-data\/catalog.json"/);
+  assert.match(catalog, /Public API preview/);
+  assert.match(catalog, /External research/);
   assert.ok(catalog.includes('https://www.goodbusinesshq.com' + sample));
   assert.match(catalog, /id="copy-sample"/);
   assert.match(catalog, /id="copy-status" role="status"/);
@@ -92,17 +92,12 @@ test("contact submits to the existing same-origin API and reports success only a
   assert.doesNotMatch(page, /Open email draft|Private review|liveHost/);
 });
 
-test("homepage demonstrates the actual historical inspection data pipeline", () => {
+test("legacy pipeline assets preserve the historical inspection request and motion controls", () => {
   const script = read("public/hero-pipeline.js");
   const style = read("public/hero-pipeline.css");
-  assert.match(home, /id="pipeline"/);
-  for (const label of ["Collect", "Structure", "Store", "Deliver"]) assert.ok(home.includes(">"+label+"</button>"));
-  assert.match(home, /Historical sample/);
-  assert.match(home, /Captured Dec 17, 2026/);
-  assert.match(home, /Source ID 4ijn-s7e5/);
-  assert.match(home, /Example application/);
-  assert.match(home, /id="motionToggle"/);
-  assert.doesNotMatch(home, /id="field"|industry-panel/);
+  // Agent Data HQ owns the interactive homepage markup after the domain split.
+  // That markup is tested in its own repository; these retained assets are
+  // still checked for the snapshot-only call and motion/accessibility contract.
   assert.match(script, /prefers-reduced-motion/);
   assert.match(script, /IntersectionObserver/);
   assert.match(script, /fetch\('\/api\/agent-data\?dataset=chicago-food-inspections&limit=1&mode=snapshot'\)/);
@@ -114,9 +109,9 @@ test("homepage demonstrates the actual historical inspection data pipeline", () 
   assert.match(script, /clearFlow/);
 });
  
-test("every public marketing page shares the same mobile layout and accessible controls", () => {
+test("legacy developer, contact and industry pages retain shared mobile layout and accessible controls", () => {
   const mobile = read("public/mobile.css");
-  for (const path of ["/", "/agent-data/", "/contact/", ...paths]) {
+  for (const path of ["/agent-data/", "/contact/", ...paths]) {
     const page = read("public" + path + "index.html");
     assert.match(page, /<link rel="stylesheet" href="\/mobile\.css">/, path);
     assert.match(page, /content="width=device-width,initial-scale=1,viewport-fit=cover"/, path);
