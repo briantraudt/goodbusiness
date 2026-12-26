@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Expense reports | Good Business</title><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="./expenses.css"></head>
+<body>
+<header><div class="head-inner"><a class="wordmark" href="/">Good Business<span>.</span></a><div class="header-right"><span class="workspace-label">Expense reports</span><button id="logout" class="secondary small" hidden>Sign out</button></div></div></header>
+<main>
+ <div id="notice" role="status" aria-live="polite" hidden></div>
+ <section class="login panel" id="login"><div class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg></div><h1>Expense reports</h1><p class="muted">Sign in with your Good Business invoicing account.</p><form id="loginForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="full">Sign in</button></form></section>
+ <div id="workspace" hidden>
+ <div class="titlebar"><div><h1>Expense reports</h1><p class="muted">Upload and reconcile monthly corporate card statements.</p></div><a class="text-link" href="/invoice">Invoicing</a></div>
+ <div class="metrics">
+ <article><span>Statements</span><strong id="statementCount">0</strong></article><article><span>Net expenses</span><strong id="netTotal">$0.00</strong></article><article><span>Transactions</span><strong id="txCount">0</strong></article><article><span>Unassigned</span><strong id="unassignedCount">0</strong></article></div>
+ <section id="uploadPanel" class="panel"><div class="section-heading"><div><h2>Upload a statement</h2><p class="muted">PDF statement or CSV transaction export</p></div><button type="button" class="text-button" id="template">CSV template</button></div>
+ <form id="uploadForm">
+ <div class="form-grid"><label>Card issuer<input name="issuer" id="issuer" required placeholder="e.g. American Express" maxlength="100" list="issuers"><datalist id="issuers"><option>American Express</option><option>Chase</option><option>Capital One</option><option>Bank of America</option><option>Citi</option><option>Wells Fargo</option></datalist></label><label>Statement month<input name="month" id="month" type="month" required></label></div>
+ <label class="drop" id="dropzone" for="statementFile"><div class="file-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3.5h10l6 6V28H8z" stroke-linejoin="round"/><path d="M18 3.5v6h6m-12 9 4-4 4 4m-4-4v9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><strong id="filename">Drag and drop your statement</strong><span id="filehint" class="muted">or click to browse · PDF or CSV · up to 2 MB</span><input id="statementFile" type="file" accept=".pdf,.csv,application/pdf,text/csv"></label>
+ <div id="fileOptions" hidden><label class="inline-label"><input type="checkbox" id="negative"> My statement shows purchases as negative amounts</label></div>
+ <div class="actions"><button type="button" id="clearFile" class="secondary" hidden>Remove file</button><button id="reviewBtn" type="button" disabled>Review statement</button></div>
+ </form>
+ <div id="preview" hidden>
+ <div class="section-heading border-top"><div><h2 id="reviewTitle">Review transactions</h2><p class="muted" id="reviewMessage"></p></div><button class="secondary small" id="addCandidate" type="button">+ Add transaction</button></div>
+ <div class="scroll"><table class="edit-table"><thead><tr><th>Date</th><th>Merchant / description</th><th>Cardholder</th><th>Last 4</th><th>Amount ($)</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody id="candidateRows"></tbody></table></div>
+ <div class="review-footer"><div><small class="muted">Net expenses</small><strong id="reviewTotal">$0.00</strong></div><div><label class="inline-label"><input type="checkbox" id="confirmReview"> I've checked the transactions against the statement</label><button id="saveUpload" type="button">Save statement</button></div></div>
+ </div>
+ </section>
+ <section class="panel history"><div class="section-heading"><div><h2>Statement history</h2><p class="muted" id="historySubtitle">Your uploaded statements</p></div><input class="search" id="search" type="search" aria-label="Search statements" placeholder="Search statements"></div>
+ <div class="scroll" id="historyTable" hidden><table><thead><tr><th>Statement</th><th>Month</th><th>Transactions</th><th>Net expenses</th><th>Review</th><th></th></tr></thead><tbody id="historyRows"></tbody></table></div>
+ <div id="empty" class="empty"><div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 5h15l6 6v24H10z"/><path d="M25 5v6h6M16 18h10m-10 5h10m-10 5h7"/></svg></div><strong>No statements yet</strong><p class="muted">Upload your first monthly statement to get started.</p></div></section>
+ <section id="detailPanel" class="panel" hidden><div class="section-heading"><div><h2 id="detailTitle"></h2><p class="muted" id="detailSubtitle"></p></div><button class="secondary small" id="closeDetail">Close</button></div><div class="detail-actions"><button class="secondary small" id="download">Download original</button><button class="secondary small" id="export">Export CSV</button><button class="secondary small" id="addDetail">+ Add transaction</button></div>
+ <div class="scroll"><table class="edit-table"><thead><tr><th>Date</th><th>Merchant / description</th><th>Cardholder</th><th>Last 4</th><th>Amount ($)</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody id="detailRows"></tbody></table></div>
+ <div class="review-footer"><button class="danger" id="delete">Delete statement</button><div><small class="muted">Net expenses</small><strong id="detailTotal">$0.00</strong></div><button id="saveDetail">Save changes</button></div></section>
+ </div>
+</main>
+<script type="module" src="./expenses.js"></script></body></html>
