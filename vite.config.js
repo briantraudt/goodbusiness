@@ -24,6 +24,7 @@ export default defineConfig({
         gridbook: resolve(publicRoot, "gridbook/index.html"),
         contact: resolve(publicRoot, "contact/index.html"),
         invoice: resolve(publicRoot, "invoice/index.html"),
+        expenseReports: resolve(publicRoot, "expensereports/index.html"),
         "energy": resolve(publicRoot, "industries/energy/index.html"),
         "construction": resolve(publicRoot, "industries/construction/index.html"),
         "government-public-records": resolve(publicRoot, "industries/government-public-records/index.html"),
@@ -34,3 +35,4 @@ export default defineConfig({
     },
   },
 });
+
