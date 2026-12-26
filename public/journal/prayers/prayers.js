@@ -1,7 +1,7 @@
 import {counts,filterPrayers,csvPrayers} from '../../../lib/journal-prayers.js';
 const $=id=>document.getElementById(id);
 const element=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
-let token='',refreshToken='',refreshing=null,items=[],status='all',limit=40,editing=null,importing=false,sessionID=0;
+let token='',refreshToken='',refreshing=null,items=[],status='all',limit=40,editing=null,importing=false,sessionID=0,selectedYear=null;
 const locked=new Set(),markErrors=new Map();
 const notify=(message='',error=false)=>{$('notice').textContent=message;$('notice').hidden=!message;$('notice').classList.toggle('error',error);};
 async function request(body,offset=0,retry=true,authRoute=false){
@@ -29,9 +29,9 @@ $('loginForm').onsubmit=async e=>{
  catch(err){token='';refreshToken='';items=[];$('prayers').replaceChildren();notify(err.message,true);}finally{button.disabled=false;}
 };
 function closeEditor(){const prior=editing;editing=null;$('editor').hidden=true;$('editPrayer').value='';$('editNote').value='';$('sourceExcerpt').textContent='';if(prior)document.querySelector('[data-id="'+prior+'"]')?.scrollIntoView({block:'nearest'});}
-$('logout').onclick=()=>{if(importing||locked.size)return;sessionID++;token='';refreshToken='';items=[];closeEditor();$('prayers').replaceChildren();$('search').value='';status='all';$('year').replaceChildren(new Option('All years','all'));$('workspace').hidden=true;$('login').hidden=false;$('logout').hidden=true;notify();};
-function updateSummary(){const n=counts(items);$('total').textContent=n.total;$('yesCount').textContent=n.yes;$('noCount').textContent=n.no;$('unmarkedCount').textContent=n.unmarked;$('export').disabled=!n.total;}
-function syncYears(){const old=$('year').value,years=[...new Set(items.filter(p=>p.prayed_on).map(p=>p.prayed_on.slice(0,4)))].sort().reverse();$('year').replaceChildren(new Option('All years','all'),...years.map(y=>new Option(y,y)));if(items.some(p=>!p.prayed_on))$('year').append(new Option('Undated','undated'));$('year').value=[...$('year').options].some(o=>o.value===old)?old:'all';}
+$('logout').onclick=()=>{if(importing||locked.size)return;sessionID++;token='';refreshToken='';items=[];closeEditor();$('prayers').replaceChildren();$('search').value='';status='all';selectedYear=null;$('year').replaceChildren(new Option('All years','all'));$('workspace').hidden=true;$('login').hidden=false;$('logout').hidden=true;notify();};
+function updateSummary(){const n=counts(filterPrayers(items,{year:selectedYear||'all'}));$('total').textContent=n.total;$('yesCount').textContent=n.yes;$('noCount').textContent=n.no;$('unmarkedCount').textContent=n.unmarked;$('export').disabled=!n.total;}
+function syncYears(){const years=[...new Set(items.filter(p=>p.prayed_on).map(p=>p.prayed_on.slice(0,4)))].sort().reverse();$('year').replaceChildren(new Option('All years','all'),...years.map(y=>new Option(y+' ('+items.filter(p=>p.prayed_on?.startsWith(y+'-')).length+')',y)));if(items.some(p=>!p.prayed_on))$('year').append(new Option('Undated','undated'));if(selectedYear===null)selectedYear=years[0]||'all';if(![...$('year').options].some(o=>o.value===selectedYear))selectedYear='all';$('year').value=selectedYear;}
 async function mark(item,value,row){
  if(locked.has(item.id)||importing)return;
  const currentSession=sessionID;
@@ -43,7 +43,7 @@ async function mark(item,value,row){
 }
 function dateLabel(value){return value?new Date(value+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Undated';}
 function render(){
- updateSummary();syncYears();
+ syncYears();updateSummary();
  const filtered=filterPrayers(items,{query:$('search').value,status,year:$('year').value});
  $('resultCount').textContent='Showing '+Math.min(limit,filtered.length)+' of '+filtered.length+' prayer'+(filtered.length===1?'':'s');
  $('prayers').replaceChildren();
@@ -61,7 +61,7 @@ function render(){
  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===status)));
 }
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{status=b.dataset.filter;limit=40;render();});
-$('search').oninput=$('year').onchange=()=>{limit=40;render();};$('more').onclick=()=>{limit+=40;render();};
+$('search').oninput=()=>{limit=40;render();};$('year').onchange=()=>{selectedYear=$('year').value;limit=40;render();};$('more').onclick=()=>{limit+=40;render();};
 function openEditor(item){
  const current=items.find(x=>x.id===item.id)||item;editing=current.id;
  $('sourceName').textContent=current.source_filename;$('editDate').value=current.prayed_on||'';$('editPrayer').value=current.prayer_text;$('editNote').value=current.answer_note||'';$('editContext').textContent=current.context||'';$('sourceExcerpt').textContent=current.source_excerpt;
@@ -79,4 +79,4 @@ $('importBtn').onclick=async()=>{
  catch(err){notify(err.message,true);try{await loadArchive();}catch{}}
  finally{importing=false;$('importBtn').disabled=false;$('logout').disabled=false;render();}
 };
-$('export').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff',csvPrayers(items)],{type:'text/csv;charset=utf-8'})),a=element('a');a.href=url;a.download='prayer-tracker.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);};
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff',csvPrayers(filterPrayers(items,{year:selectedYear||'all'}))],{type:'text/csv;charset=utf-8'})),a=element('a');a.href=url;a.download='prayer-tracker.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);};
