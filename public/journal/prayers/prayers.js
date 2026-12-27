@@ -1,11 +1,15 @@
+import {renderMonthGroups} from '../../../lib/journal-groups.js';
+import {renderThemeFilters} from '../../../lib/journal-themes.js';
 import {hasIllegible,appendJournalText} from '../../../lib/journal-text.js';
-import {PRAYER_THEMES,prayerThemeCounts,counts,filterPrayers,csvPrayers} from '../../../lib/journal-prayers.js';
+import {PRAYER_THEMES,validPrayerTheme,counts,filterPrayers,csvPrayers} from '../../../lib/journal-prayers.js';
 export function createPrayerTracker({request,notify,syncControls}){
 const root=document.getElementById('view-prayers');
 const $=id=>document.getElementById('pr-'+id);
 const element=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let items=[],status='all',activeTheme=null,importing=false,saving=false,sessionID=0,selectedYear=null,editing=null,draft='',draftTheme=null;
 const locked=new Set(),markErrors=new Map();
+const labels={...PRAYER_THEMES,unclear:'Unclear or illegible'};
+const themeOf=p=>validPrayerTheme(p.theme)?p.theme:'unclear';
 const sort=()=>items.sort((a,b)=>(a.prayed_on||'9999-99-99').localeCompare(b.prayed_on||'9999-99-99')||a.source_filename.localeCompare(b.source_filename)||a.entry_index-b.entry_index||a.request_index-b.request_index||a.id.localeCompare(b.id));
 function replace(item){const i=items.findIndex(p=>p.id===item.id);if(i>=0)items[i]=item;else items.push(item);sort();}
 async function loadArchive(){
@@ -14,7 +18,7 @@ async function loadArchive(){
  items=loaded;sort();$('importPanel').hidden=!pending;$('importText').textContent=pending+' uploaded photo'+(pending===1?' has':'s have')+' not yet been scanned for prayers.';render();
 }
 function reset(){sessionID++;items=[];$('prayers').replaceChildren();$('search').value='';status='all';selectedYear=null;activeTheme=null;editing=null;draft='';draftTheme=null;$('illegibleOnly').checked=false;markErrors.clear();$('year').replaceChildren(new Option('All years','all'));render();}
-function updateSummary(){const n=counts(filterPrayers(items,{year:selectedYear||'all'}).filter(p=>!activeTheme||p.theme===activeTheme));$('total').textContent=n.total;$('yesCount').textContent=n.yes;$('noCount').textContent=n.no;$('unmarkedCount').textContent=n.unmarked;$('export').disabled=!n.total;}
+function updateSummary(){const n=counts(filterPrayers(items,{year:selectedYear||'all'}).filter(p=>!activeTheme||themeOf(p)===activeTheme));$('total').textContent=n.total;$('yesCount').textContent=n.yes;$('noCount').textContent=n.no;$('unmarkedCount').textContent=n.unmarked;$('export').disabled=!n.total;}
 function syncYears(){const years=[...new Set(items.filter(p=>p.prayed_on).map(p=>p.prayed_on.slice(0,4)))].sort().reverse();$('year').replaceChildren(new Option('All years','all'),...years.map(y=>new Option(y+' ('+items.filter(p=>p.prayed_on?.startsWith(y+'-')).length+')',y)));if(items.some(p=>!p.prayed_on))$('year').append(new Option('Undated','undated'));if(selectedYear===null)selectedYear=years[0]||'all';if(![...$('year').options].some(o=>o.value===selectedYear))selectedYear='all';$('year').value=selectedYear;}
 async function mark(item,value,row){
  if(locked.has(item.id)||importing||saving)return;
@@ -29,15 +33,10 @@ function dateLabel(value){return value?new Date(value+'T12:00:00').toLocaleDateS
 function render(){
  syncYears();updateSummary();
  const selected=filterPrayers(items,{year:$('year').value});
- $('themes').replaceChildren();
- for(const [key,total] of prayerThemeCounts(selected)){
-  const btn=element('button',undefined,'theme-choice');btn.type='button';btn.setAttribute('aria-pressed',String(activeTheme===key));btn.setAttribute('aria-label',PRAYER_THEMES[key]+': '+total+' prayers');btn.onclick=()=>{activeTheme=activeTheme===key?null:key;render();};
-  const bar=element('span',undefined,'theme-bar'),fill=element('span');bar.setAttribute('aria-hidden','true');fill.style.width=(selected.length?100*total/selected.length:0)+'%';bar.append(fill);btn.append(element('span',PRAYER_THEMES[key],'theme-label'),bar,element('span',String(total),'theme-count'));$('themes').append(btn);
- }
- $('allThemes').hidden=!activeTheme;
- const filtered=filterPrayers(items,{query:$('search').value,status,year:$('year').value}).filter(p=>(!activeTheme||p.theme===activeTheme)&&(!$('illegibleOnly').checked||hasIllegible(p.prayer_text)));
+ renderThemeFilters({container:$('themes'),clear:$('allThemes'),items:selected,labels,themeOf,active:activeTheme,onChange:theme=>{activeTheme=theme;render();}});
+ const filtered=filterPrayers(items,{query:$('search').value,status,year:$('year').value}).filter(p=>(!activeTheme||themeOf(p)===activeTheme)&&(!$('illegibleOnly').checked||hasIllegible(p.prayer_text)));
  $('prayers').replaceChildren();
- for(const item of filtered){
+ renderMonthGroups($('prayers'),filtered,p=>p.prayed_on,item=>{
   const row=element('article',undefined,'prayer-row');row.dataset.id=item.id;const body=element('div'),date=element('p',dateLabel(item.prayed_on),'prayer-date'),prayer=appendJournalText(element('p',undefined,'prayer-text'),item.prayer_text);
   body.append(date,prayer);if(item.context)body.append(appendJournalText(element('p',undefined,'prayer-context'),item.context));
   if(hasIllegible(item.prayer_text)&&editing!==item.id){
@@ -52,8 +51,8 @@ function render(){
   const error=element('p',markErrors.get(item.id)||'','row-error');error.hidden=!markErrors.has(item.id);body.append(error);
   const decision=element('div',undefined,'decision');decision.setAttribute('role','group');decision.setAttribute('aria-label','Did this prayer happen? '+item.prayer_text);
   for(const value of ['yes','no']){const b=element('button',value==='yes'?'Yes':'No',value);b.dataset.verdict=value;b.setAttribute('aria-pressed',String(item.verdict===value));b.disabled=locked.has(item.id)||importing||saving;b.onclick=()=>mark(items.find(x=>x.id===item.id)||item,value,row);decision.append(b);}
-  row.append(body,decision);$('prayers').append(row);
- }
+  row.append(body,decision);return row;
+ });
  if(!filtered.length)$('prayers').append(element('p',items.length?'No prayers match this filter.':'No prayer requests yet.','empty'));
  root.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===status)));
 }
@@ -65,7 +64,7 @@ $('importBtn').onclick=async()=>{
  catch(err){notify(err.message,true);try{await loadArchive();}catch{}}
  finally{importing=false;$('importBtn').disabled=false;syncControls();render();}
 };
-$('export').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff',csvPrayers(filterPrayers(items,{year:selectedYear||'all'}).filter(p=>!activeTheme||p.theme===activeTheme))],{type:'text/csv;charset=utf-8'})),a=element('a');a.href=url;a.download='prayer-tracker.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);};
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff',csvPrayers(filterPrayers(items,{year:selectedYear||'all'}).filter(p=>!activeTheme||themeOf(p)===activeTheme))],{type:'text/csv;charset=utf-8'})),a=element('a');a.href=url;a.download='prayer-tracker.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);};
 
 
 return {load:loadArchive,reset,busy:()=>importing||saving||locked.size>0};
