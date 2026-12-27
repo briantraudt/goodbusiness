@@ -3,7 +3,7 @@ import {createMessageTracker} from './messages.js';
 import {MAX_IMAGE_BYTES, chronological, markdown} from '../../lib/journal.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;return a;};
-let token='',refreshToken='',refreshing=null,queue=[],pages=[],running=false,paused=false,limit=40,editing=null,sourceURL='',reauth=false,wakeLock=null;
+let token='',refreshToken='',refreshing=null,queue=[],pages=[],running=false,paused=false,editing=null,sourceURL='',reauth=false,wakeLock=null;
 const sourceFiles=new Map();
 const notice=(message='',error=false)=>{$('notice').textContent=message;$('notice').classList.toggle('error',error);$('notice').hidden=!message;};
 function putPage(page){const i=pages.findIndex(p=>p.id===page.id);if(i<0)pages.push(page);else pages[i]=page;}
@@ -116,21 +116,20 @@ $('start').onclick=async()=>{
 };
 function renderArchive(){
  const all=chronological(pages),review=all.filter(x=>!x.entry.reviewed).length;
- $('entryCount').textContent=all.length+' entr'+(all.length===1?'y':'ies');
  $('archiveSubtitle').textContent=all.length?all.length+' entries · '+review+' awaiting review':'Your saved entries, ordered by date.';
  $('export').disabled=!all.length;
  const q=$('search').value.toLowerCase().trim(),filtered=all.filter(({entry,page})=>(!$('reviewOnly').checked||!entry.reviewed)&&(!q||[entry.date,entry.text,entry.date_note,page.file_name].some(x=>String(x||'').toLowerCase().includes(q))));
  $('entries').replaceChildren();
  if(!filtered.length)$('entries').append(el('p',all.length?'No matching entries.':'Your first transcribed entries will appear here.','empty'));
- for(const {entry,index,page} of filtered.slice(0,limit)){
-   const row=el('article',undefined,'entry'),body=el('div',undefined,'entry-body');
-   body.append(el('h3',entry.date?new Date(entry.date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Undated'),el('p',entry.text,'excerpt'));
+ for(const {entry,index,page} of filtered){
+   const row=el('article',undefined,'entry'),head=el('div',undefined,'entry-heading'),body=el('div',undefined,'entry-body');
+   const date=entry.date?new Date(entry.date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Undated';
+   head.append(el('h3',date));body.append(el('p',entry.text,'excerpt'));
    if(!entry.reviewed)body.append(el('p',!entry.date?'Needs date & review':entry.date_note?'Check date · '+entry.date_note:'Needs review','flag'));
-   const edit=el('button',entry.reviewed?'Open':'Review','quiet');edit.onclick=()=>openEditor(page,index);row.append(body,edit);$('entries').append(row);
+   const edit=el('button',entry.reviewed?'Open':'Review','quiet');edit.onclick=()=>openEditor(page,index);edit.setAttribute('aria-label',(entry.reviewed?'Open ':'Review ')+date);head.append(edit);row.append(head,body);$('entries').append(row);
  }
- $('more').hidden=filtered.length<=limit;
 }
-$('search').oninput=$('reviewOnly').onchange=()=>{limit=40;renderArchive();};$('more').onclick=()=>{limit+=40;renderArchive();};
+$('search').oninput=$('reviewOnly').onchange=renderArchive;
 function openEditor(page,index){
  editing={id:page.id,index};const entry=page.entries[index];$('sourceName').textContent=page.file_name;
  $('entryDate').value=entry.date||'';$('entryText').value=entry.text;$('dateNote').textContent=entry.date_note||(!entry.date?'No clear written date found.':'');$('entryNotes').textContent=entry.notes||'';$('reviewed').checked=entry.reviewed;
