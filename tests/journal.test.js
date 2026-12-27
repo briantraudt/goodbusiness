@@ -8,9 +8,9 @@ test('validates real dates, preserves line breaks and flags incomplete dates',()
  assert.equal(results[0].text,'He Is\nPsalm 1');assert.equal(results[0].reviewed,false);assert.equal(results[1].date,null);
  assert.throws(()=>normalizeEntries([{date:'2026-02-31',text:'Entry'}]));
 });
-test('exports chronologically including undated and unreviewed entries',()=>{
+test('exports chronologically including undated entries without review labels',()=>{
  const pages=[{id:'b',file_name:'B.jpg',created_at:'2026-12-01',entries:[{date:null,text:'Undated',reviewed:false},{date:'2026-12-03',text:'Later',reviewed:true}]},{id:'a',file_name:'A.jpg',created_at:'2026-12-02',entries:[{date:'2026-12-01',text:'Earlier',reviewed:true}]}];
- assert.deepEqual(chronological(pages).map(x=>x.entry.text),['Earlier','Later','Undated']);assert.match(markdown(pages),/AI transcription — not yet reviewed/);
+ assert.deepEqual(chronological(pages).map(x=>x.entry.text),['Earlier','Later','Undated']);assert.doesNotMatch(markdown(pages),/not yet reviewed|_Review:/);assert.match(markdown(pages),/Undated/);
 });
 test('vision request uses image, strict schema, year hint and no response storage',async()=>{
  const result=await transcribe('test',2026,async (url,opts)=>{
@@ -34,3 +34,4 @@ test('valid owner upload is saved and repeated image returns existing page witho
  const first=response();await handler(req,first);assert.equal(first.code,201);const second=response();await handler(req,second);assert.equal(second.code,200);assert.equal(second.body.duplicate,true);assert.equal(called,1);
  const invalid=response();await handler({...req,body:{...req.body,image_base64:'AAAA'}},invalid);assert.equal(invalid.code,400);
 });
+

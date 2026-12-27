@@ -1,3 +1,4 @@
+import {hasIllegible,appendJournalText} from '../../lib/journal-text.js';
 import {MESSAGE_THEMES,validTheme,themeCounts,sortMessages} from '../../lib/journal-messages.js';
 export function createMessageTracker({request,notify,syncControls}){
  const $=name=>document.getElementById('words-'+name);
@@ -20,16 +21,12 @@ export function createMessageTracker({request,notify,syncControls}){
    btn.append(el('span',MESSAGE_THEMES[key],'theme-label'),bar,el('span',String(total),'theme-count'));$('themes').append(btn);
   }
   $('allThemes').hidden=!activeTheme;
-  const filtered=selected.filter(m=>(!activeTheme||m.theme===activeTheme)&&(!q||[m.message_text,m.message_date,m.review_note,MESSAGE_THEMES[m.theme]].some(v=>String(v||'').toLowerCase().includes(q))));
-  $('count').textContent=selected.length+' message'+(selected.length===1?'':'s');
-  $('resultCount').textContent=filtered.length+' message'+(filtered.length===1?'':'s')+(activeTheme?' · '+MESSAGE_THEMES[activeTheme]:'');
+  const filtered=selected.filter(m=>(!activeTheme||m.theme===activeTheme)&&(!$('illegibleOnly').checked||hasIllegible(m.message_text))&&(!q||[m.message_text,m.message_date,MESSAGE_THEMES[m.theme]].some(v=>String(v||'').toLowerCase().includes(q))));
   $('list').replaceChildren();
   for(const m of filtered){
    const row=el('article',undefined,'message-row');
-   row.append(el('h3',dateLabel(m.message_date)),el('p',m.message_text,'recorded-words'));
-   if(validTheme(m.theme))row.append(el('p',MESSAGE_THEMES[m.theme],'theme-tag'));
-   if(m.review_note)row.append(el('p',m.review_note,'flag'));
-   const open=el('button','Review & source','quiet detail-link');open.onclick=()=>openEditor(m);row.append(open);$('list').append(row);
+   row.append(el('h3',dateLabel(m.message_date)),appendJournalText(el('p',undefined,'recorded-words'),m.message_text));
+   const open=el('button','Edit','quiet detail-link');open.onclick=()=>openEditor(m);row.append(open);$('list').append(row);
   }
   if(!filtered.length)$('list').append(el('p',items.length?'No messages match this filter.':'No recorded messages yet.','empty'));
  }
@@ -39,15 +36,15 @@ export function createMessageTracker({request,notify,syncControls}){
   items=sortMessages(fetched);$('importPanel').hidden=!pending;
   $('importText').textContent=pending+' uploaded photo'+(pending===1?' has':'s have')+' not yet been scanned for recorded messages.';render();
  }
- function closeEditor(){editing=null;$('editor').hidden=true;$('editText').value='';$('editNote').value='';$('sourceExcerpt').textContent='';$('sourceName').textContent='';}
- function openEditor(m){editing=m.id;$('sourceName').textContent=m.source_filename;$('editDate').value=m.message_date||'';$('editText').value=m.message_text;$('editTheme').value=m.theme||'';$('editNote').value=m.review_note||'';$('sourceExcerpt').textContent=m.source_excerpt;$('editor').hidden=false;$('editor').scrollIntoView({behavior:'smooth',block:'start'});}
- function reset(){items=[];year=null;activeTheme=null;closeEditor();$('search').value='';$('importPanel').hidden=true;render();}
+ function closeEditor(){editing=null;$('editor').hidden=true;$('editText').value='';$('sourceExcerpt').textContent='';$('sourceName').textContent='';}
+ function openEditor(m){editing=m.id;$('sourceName').textContent=m.source_filename;$('editDate').value=m.message_date||'';$('editText').value=m.message_text;$('editTheme').value=m.theme||'';$('sourceExcerpt').textContent=m.source_excerpt;$('editor').hidden=false;$('editor').scrollIntoView({behavior:'smooth',block:'start'});}
+ function reset(){items=[];year=null;activeTheme=null;closeEditor();$('search').value='';$('illegibleOnly').checked=false;$('importPanel').hidden=true;render();}
  $('closeEditor').onclick=closeEditor;
- $('search').oninput=render;$('year').onchange=()=>{year=$('year').value;render();};$('allThemes').onclick=()=>{activeTheme=null;render();};
+ $('search').oninput=$('illegibleOnly').onchange=render;$('year').onchange=()=>{year=$('year').value;render();};$('allThemes').onclick=()=>{activeTheme=null;render();};
  $('editTheme').replaceChildren(new Option('Not categorized',''),...Object.entries(MESSAGE_THEMES).map(([key,label])=>new Option(label,key)));
  $('editForm').onsubmit=async e=>{
   e.preventDefault();if(!editing||saving||importing)return;saving=true;$('save').disabled=true;syncControls();notify();
-  try{const r=await request({action:'edit',id:editing,message_date:$('editDate').value||null,message_text:$('editText').value,review_note:$('editNote').value,theme:$('editTheme').value||null});items=sortMessages(items.map(m=>m.id===r.message.id?r.message:m));closeEditor();render();notify('Recorded message saved.');}
+  try{const r=await request({action:'edit',id:editing,message_date:$('editDate').value||null,message_text:$('editText').value,review_note:items.find(m=>m.id===editing)?.review_note||'',theme:$('editTheme').value||null});items=sortMessages(items.map(m=>m.id===r.message.id?r.message:m));closeEditor();render();notify('Recorded message saved.');}
   catch(err){notify(err.message,true);}finally{saving=false;$('save').disabled=false;syncControls();}
  };
  $('importBtn').onclick=async()=>{

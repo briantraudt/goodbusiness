@@ -19,6 +19,7 @@
     <nav class="journal-tabs" role="tablist" aria-label="Journal sections">
       <button id="tab-journal" role="tab" data-tab="journal" aria-selected="true" aria-controls="view-journal">Journal</button>
       <button id="tab-words" role="tab" data-tab="words" aria-selected="false" aria-controls="view-words">What God Told Me</button>
+      <button id="tab-thanks" role="tab" data-tab="thanks" aria-selected="false" aria-controls="view-thanks">Thankful</button>
       <button id="tab-prayers" role="tab" data-tab="prayers" aria-selected="false" aria-controls="view-prayers">Prayers</button>
     </nav>
     <div id="view-journal" role="tabpanel" aria-labelledby="tab-journal">
@@ -41,18 +42,15 @@
     </section>
     <section class="card archive">
       <div class="section-head archive-head"><div><h2>Journal archive</h2><p id="archiveSubtitle">Your saved entries, ordered by date.</p></div><button id="export" class="secondary" disabled>Download journal</button></div>
-      <div class="filters"><input id="search" type="search" aria-label="Search journal" placeholder="Search dates or words…"><label class="check"><input id="reviewOnly" type="checkbox"> Needs review</label></div>
+      <div class="filters"><input id="search" type="search" aria-label="Search journal" placeholder="Search dates or words…"><label class="year-label">Year<select id="archiveYear" aria-label="Filter journal by year"><option value="all">All years</option></select></label><label class="check"><input id="illegibleOnly" type="checkbox"> Illegible only</label></div>
       <div id="entries"></div>
     </section>
     <section class="card editor" id="editor" hidden aria-labelledby="editHeading">
-      <div class="section-head"><div><h2 id="editHeading">Review transcription</h2><p id="sourceName"></p></div><button id="closeEditor" class="quiet">Close</button></div>
+      <div class="section-head"><div><h2 id="editHeading">Edit journal entry</h2><p id="sourceName"></p></div><button id="closeEditor" class="quiet">Close</button></div>
       <img id="sourceImage" alt="Original selected journal photo" hidden>
       <form id="editForm">
         <label>Entry date<input type="date" id="entryDate"></label>
-        <p class="hint" id="dateNote"></p>
         <label>Transcription<textarea id="entryText" rows="12" maxlength="30000" required></textarea></label>
-        <p id="entryNotes" class="hint"></p>
-        <label class="check"><input type="checkbox" id="reviewed"> I reviewed this entry</label>
         <div class="actions"><button class="primary" id="saveEntry">Save changes</button><button type="button" class="danger" id="removeEntry">Delete entry</button></div>
       </form>
     </section>
@@ -60,17 +58,25 @@
     <div id="view-words" role="tabpanel" aria-labelledby="tab-words" hidden>
     <section id="words-importPanel" class="card import-panel" hidden><div><h2>New journal photos</h2><p id="words-importText"></p></div><button id="words-importBtn" class="primary">Import new messages</button></section>
     <section class="card">
-      <div class="section-head tracker-head"><div><h2>What God Told Me</h2></div><span id="words-count" class="count">0 messages</span></div>
+      <div class="section-head tracker-head"><div><h2>What God Told Me</h2></div></div>
       <section class="theme-summary" aria-labelledby="theme-heading"><div class="theme-heading"><h3 id="theme-heading">Top 5 themes</h3><button id="words-allThemes" class="quiet" type="button">All messages</button></div><div id="words-themes" role="group" aria-label="Filter by primary theme"></div></section>
       <div class="search-tools"><input id="words-search" type="search" aria-label="Search recorded messages" placeholder="Search messages…"><label class="year-label">Year<select id="words-year" aria-label="Filter messages by year"><option value="all">All years</option></select></label></div>
-      <p id="words-resultCount" class="result-count" aria-live="polite"></p>
+      <label class="check illegible-filter"><input id="words-illegibleOnly" type="checkbox"> Illegible only</label>
       <div id="words-list"></div>
     </section>
     <section id="words-editor" class="card editor" hidden>
-      <div class="section-head"><div><h2>Review recorded message</h2><p id="words-sourceName"></p></div><button id="words-closeEditor" class="quiet">Close</button></div>
-      <form id="words-editForm"><label>Date<input type="date" id="words-editDate"></label><label>Recorded words<textarea id="words-editText" rows="5" maxlength="30000" required></textarea></label><label>Theme<select id="words-editTheme"></select></label><label>Review note<textarea id="words-editNote" rows="2" maxlength="1500"></textarea></label><details class="source"><summary>Original journal transcription</summary><p id="words-sourceExcerpt"></p></details><button id="words-save" class="primary">Save changes</button></form>
+      <div class="section-head"><div><h2>Edit recorded message</h2><p id="words-sourceName"></p></div><button id="words-closeEditor" class="quiet">Close</button></div>
+      <form id="words-editForm"><label>Date<input type="date" id="words-editDate"></label><label>Recorded words<textarea id="words-editText" rows="5" maxlength="30000" required></textarea></label><label>Theme<select id="words-editTheme"></select></label><details class="source"><summary>Original journal transcription</summary><p id="words-sourceExcerpt"></p></details><button id="words-save" class="primary">Save changes</button></form>
     </section>
   </div>
+    <div id="view-thanks" role="tabpanel" aria-labelledby="tab-thanks" hidden>
+      <section class="card">
+        <div class="section-head"><h2>Thankful</h2></div>
+        <div class="search-tools"><input id="thanks-search" type="search" aria-label="Search gratitude entries" placeholder="Search thankful entries…"><label class="year-label">Year<select id="thanks-year" aria-label="Filter gratitude by year"><option value="all">All years</option></select></label></div>
+        <label class="check illegible-filter"><input id="thanks-illegibleOnly" type="checkbox"> Illegible only</label>
+        <div id="thanks-list"></div>
+      </section>
+    </div>
     <div id="view-prayers" role="tabpanel" aria-labelledby="tab-prayers" hidden>
 
   
@@ -80,6 +86,7 @@
   <section id="pr-importPanel" class="card import-panel" hidden><div><h2>New journal photos</h2><p id="pr-importText">Find prayer requests in new uploads.</p></div><button id="pr-importBtn" class="primary">Import new prayers</button></section>
   <section class="card prayer-list">
    <div class="section-head tracker-head"><div><h2>Prayers</h2></div><button class="secondary" id="pr-export">Download CSV</button></div>
+   <section class="theme-summary" aria-labelledby="pr-theme-heading"><div class="theme-heading"><h3 id="pr-theme-heading">Top 5 themes</h3><button id="pr-allThemes" class="quiet" type="button" hidden>All prayers</button></div><div id="pr-themes" role="group" aria-label="Filter by primary prayer theme"></div></section>
    <div class="search-tools">
     <input type="search" id="pr-search" aria-label="Search prayers" placeholder="Search prayers…">
     <label class="year-label">Year<select id="pr-year" aria-label="Filter by journal year"><option value="all">All years</option></select></label>
@@ -87,9 +94,9 @@
    <div class="status-tabs" role="group" aria-label="Filter by status">
     <button data-filter="all" aria-pressed="true">All</button><button data-filter="unmarked" aria-pressed="false">Not marked</button><button data-filter="yes" aria-pressed="false">Yes</button><button data-filter="no" aria-pressed="false">No</button>
    </div>
-   <p id="pr-resultCount" class="result-count" aria-live="polite"></p>
+   <label class="check illegible-filter"><input id="pr-illegibleOnly" type="checkbox"> Illegible only</label>
    <div id="pr-prayers"></div>
-   <button id="pr-more" class="secondary show-more" hidden>Show more prayers</button>
+
   </section>
 
     </div>
@@ -97,4 +104,5 @@
 </main>
 <script type="module" src="./journal.js"></script>
 </body></html>
+
 

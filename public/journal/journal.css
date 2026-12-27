@@ -6,7 +6,7 @@
 
 
 /* One journal workspace; the tab bar fits even a narrow phone. */
-.journal-tabs{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:4px;background:#e8ebe3;border:1px solid var(--line);border-radius:13px;padding:4px;margin:0 0 22px}
+.journal-tabs{display:grid;grid-template-columns:1fr 1.65fr 1fr 1fr;gap:4px;background:#e8ebe3;border:1px solid var(--line);border-radius:13px;padding:4px;margin:0 0 22px}
 .journal-tabs button{background:transparent;color:var(--muted);font-weight:650;font-size:14px;min-height:46px;line-height:1.2;padding:9px 6px;border-radius:9px}
 .journal-tabs button[aria-selected=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #263b2920}
 .journal-tabs button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
@@ -18,3 +18,5 @@
 @media(max-width:600px){.journal-tabs{gap:2px;margin-bottom:16px}.journal-tabs button{font-size:12px;padding:8px 3px}.message-row .recorded-words{font-size:19px}.unified-heading{margin-bottom:16px}}
 
 .theme-summary{margin:20px 0 10px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.theme-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.theme-heading h3{font-size:15px;margin:0}.theme-heading button{font-size:12px;min-height:36px;text-decoration:underline;text-underline-offset:3px}.theme-choice{background:white;color:var(--ink);width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:40px;padding:8px 10px;font-size:13px;font-weight:550;border-radius:7px}.theme-choice:hover,.theme-choice[aria-pressed=true]{background:#e9eee3}.theme-choice .theme-label{flex:1}.theme-choice .theme-count{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}.theme-bar{width:65px;height:5px;background:#e5e8df;border-radius:4px;overflow:hidden;flex:none}.theme-bar span{display:block;height:100%;background:#6d8265;border-radius:4px}.theme-tag{font-size:12px;color:#576e4f;margin:0 0 4px}.editor select{font:inherit;font-size:16px;padding:11px 12px;border-radius:9px;border:1px solid #d3d7cc;background:white;color:var(--ink);width:100%}@media(max-width:600px){.theme-bar{width:40px}.theme-choice{font-size:12px;padding:8px 6px}.entry .excerpt{font-size:16px}}
+
+.illegible{background:#fff0bc;color:inherit;padding:0 2px;border-radius:2px}.illegible-filter{margin:12px 0;min-height:26px}.filters .year-label select{width:100%}.filters{align-items:flex-end}.filters .check{min-height:46px}.journal-tabs button{overflow-wrap:normal}.prayer-edit{display:grid;gap:10px;margin-top:10px}.prayer-edit textarea,.prayer-edit select{width:100%}.prayer-edit select{font:inherit;padding:8px;border:1px solid #cfd3c8;border-radius:8px;background:white}.prayer-edit .actions{display:flex;flex-direction:row}.prayer-edit .actions button{width:auto}@media(max-width:600px){.journal-tabs button{font-size:11px;min-height:48px;padding:6px 2px}.filters .year-label{width:auto;flex:1}.filters .check{flex:none}}
