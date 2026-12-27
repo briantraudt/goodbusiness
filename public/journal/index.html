@@ -42,6 +42,7 @@
     </section>
     <section class="card archive">
       <div class="section-head archive-head"><div><h2>Journal archive</h2><p id="archiveSubtitle">Your saved entries, ordered by date.</p></div><button id="export" class="secondary" disabled>Download journal</button></div>
+      <section class="theme-summary" aria-labelledby="archive-theme-heading"><div class="theme-heading"><h3 id="archive-theme-heading">Themes</h3><button id="archive-allThemes" class="quiet" type="button" hidden>All entries</button></div><div id="archive-themes" role="group" aria-label="Filter journal by theme"></div></section>
       <div class="filters"><input id="search" type="search" aria-label="Search journal" placeholder="Search dates or words…"><label class="year-label">Year<select id="archiveYear" aria-label="Filter journal by year"><option value="all">All years</option></select></label><label class="check"><input id="illegibleOnly" type="checkbox"> Illegible only</label></div>
       <div id="entries"></div>
     </section>
@@ -59,7 +60,7 @@
     <section id="words-importPanel" class="card import-panel" hidden><div><h2>New journal photos</h2><p id="words-importText"></p></div><button id="words-importBtn" class="primary">Import new messages</button></section>
     <section class="card">
       <div class="section-head tracker-head"><div><h2>What God Told Me</h2></div></div>
-      <section class="theme-summary" aria-labelledby="theme-heading"><div class="theme-heading"><h3 id="theme-heading">Top 5 themes</h3><button id="words-allThemes" class="quiet" type="button">All messages</button></div><div id="words-themes" role="group" aria-label="Filter by primary theme"></div></section>
+      <section class="theme-summary" aria-labelledby="theme-heading"><div class="theme-heading"><h3 id="theme-heading">Themes</h3><button id="words-allThemes" class="quiet" type="button">All messages</button></div><div id="words-themes" role="group" aria-label="Filter by primary theme"></div></section>
       <div class="search-tools"><input id="words-search" type="search" aria-label="Search recorded messages" placeholder="Search messages…"><label class="year-label">Year<select id="words-year" aria-label="Filter messages by year"><option value="all">All years</option></select></label></div>
       <label class="check illegible-filter"><input id="words-illegibleOnly" type="checkbox"> Illegible only</label>
       <div id="words-list"></div>
@@ -72,6 +73,7 @@
     <div id="view-thanks" role="tabpanel" aria-labelledby="tab-thanks" hidden>
       <section class="card">
         <div class="section-head"><h2>Thankful</h2></div>
+        <section class="theme-summary" aria-labelledby="thanks-theme-heading"><div class="theme-heading"><h3 id="thanks-theme-heading">Themes</h3><button id="thanks-allThemes" class="quiet" type="button" hidden>All entries</button></div><div id="thanks-themes" role="group" aria-label="Filter thankful entries by theme"></div></section>
         <div class="search-tools"><input id="thanks-search" type="search" aria-label="Search gratitude entries" placeholder="Search thankful entries…"><label class="year-label">Year<select id="thanks-year" aria-label="Filter gratitude by year"><option value="all">All years</option></select></label></div>
         <label class="check illegible-filter"><input id="thanks-illegibleOnly" type="checkbox"> Illegible only</label>
         <div id="thanks-list"></div>
@@ -86,7 +88,7 @@
   <section id="pr-importPanel" class="card import-panel" hidden><div><h2>New journal photos</h2><p id="pr-importText">Find prayer requests in new uploads.</p></div><button id="pr-importBtn" class="primary">Import new prayers</button></section>
   <section class="card prayer-list">
    <div class="section-head tracker-head"><div><h2>Prayers</h2></div><button class="secondary" id="pr-export">Download CSV</button></div>
-   <section class="theme-summary" aria-labelledby="pr-theme-heading"><div class="theme-heading"><h3 id="pr-theme-heading">Top 5 themes</h3><button id="pr-allThemes" class="quiet" type="button" hidden>All prayers</button></div><div id="pr-themes" role="group" aria-label="Filter by primary prayer theme"></div></section>
+   <section class="theme-summary" aria-labelledby="pr-theme-heading"><div class="theme-heading"><h3 id="pr-theme-heading">Themes</h3><button id="pr-allThemes" class="quiet" type="button" hidden>All prayers</button></div><div id="pr-themes" role="group" aria-label="Filter by primary prayer theme"></div></section>
    <div class="search-tools">
     <input type="search" id="pr-search" aria-label="Search prayers" placeholder="Search prayers…">
     <label class="year-label">Year<select id="pr-year" aria-label="Filter by journal year"><option value="all">All years</option></select></label>

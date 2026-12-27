@@ -1,9 +1,13 @@
+import {renderMonthGroups} from '../../lib/journal-groups.js';
+import {renderThemeFilters} from '../../lib/journal-themes.js';
 import {hasIllegible,appendJournalText} from '../../lib/journal-text.js';
-import {MESSAGE_THEMES,validTheme,themeCounts,sortMessages} from '../../lib/journal-messages.js';
+import {MESSAGE_THEMES,validTheme,sortMessages} from '../../lib/journal-messages.js';
 export function createMessageTracker({request,notify,syncControls}){
  const $=name=>document.getElementById('words-'+name);
  const el=(tag,t,c)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(c)e.className=c;return e;};
  let items=[],activeTheme=null,year=null,editing=null,importing=false,saving=false;
+ const labels={...MESSAGE_THEMES,unclear:'Unclear or uncategorized'};
+ const themeOf=m=>validTheme(m.theme)?m.theme:'unclear';
  const dateLabel=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Undated';
  function render(){
   const years=[...new Set(items.filter(m=>m.message_date).map(m=>m.message_date.slice(0,4)))].sort().reverse();
@@ -14,20 +18,14 @@ export function createMessageTracker({request,notify,syncControls}){
   $('year').value=year;
   const q=$('search').value.trim().toLowerCase();
   const selected=items.filter(m=>year==='all'||(year==='undated'?!m.message_date:m.message_date?.startsWith(year+'-')));
-  const themeRows=themeCounts(selected);$('themes').replaceChildren();
-  for(const [key,total] of themeRows){
-   const btn=el('button',undefined,'theme-choice');btn.type='button';btn.setAttribute('aria-pressed',String(activeTheme===key));btn.setAttribute('aria-label',MESSAGE_THEMES[key]+': '+total+' messages');btn.onclick=()=>{activeTheme=activeTheme===key?null:key;render();};
-   const bar=el('span',undefined,'theme-bar'),fill=el('span');bar.setAttribute('aria-hidden','true');fill.style.width=(selected.length?100*total/selected.length:0)+'%';bar.append(fill);
-   btn.append(el('span',MESSAGE_THEMES[key],'theme-label'),bar,el('span',String(total),'theme-count'));$('themes').append(btn);
-  }
-  $('allThemes').hidden=!activeTheme;
-  const filtered=selected.filter(m=>(!activeTheme||m.theme===activeTheme)&&(!$('illegibleOnly').checked||hasIllegible(m.message_text))&&(!q||[m.message_text,m.message_date,MESSAGE_THEMES[m.theme]].some(v=>String(v||'').toLowerCase().includes(q))));
+  renderThemeFilters({container:$('themes'),clear:$('allThemes'),items:selected,labels,themeOf,active:activeTheme,onChange:theme=>{activeTheme=theme;render();}});
+  const filtered=selected.filter(m=>(!activeTheme||themeOf(m)===activeTheme)&&(!$('illegibleOnly').checked||hasIllegible(m.message_text))&&(!q||[m.message_text,m.message_date,MESSAGE_THEMES[m.theme]].some(v=>String(v||'').toLowerCase().includes(q))));
   $('list').replaceChildren();
-  for(const m of filtered){
+  renderMonthGroups($('list'),filtered,m=>m.message_date,m=>{
    const row=el('article',undefined,'message-row');
-   row.append(el('h3',dateLabel(m.message_date)),appendJournalText(el('p',undefined,'recorded-words'),m.message_text));
-   const open=el('button','Edit','quiet detail-link');open.onclick=()=>openEditor(m);row.append(open);$('list').append(row);
-  }
+   row.append(el('h4',dateLabel(m.message_date)),appendJournalText(el('p',undefined,'recorded-words'),m.message_text));
+   const open=el('button','Edit','quiet detail-link');open.onclick=()=>openEditor(m);row.append(open);return row;
+  });
   if(!filtered.length)$('list').append(el('p',items.length?'No messages match this filter.':'No recorded messages yet.','empty'));
  }
  async function load(){
