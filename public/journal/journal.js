@@ -1,6 +1,8 @@
 import {createPrayerTracker} from './prayers/prayers.js';
 import {createMessageTracker} from './messages.js';
 import {MAX_IMAGE_BYTES, chronological, markdown} from '../../lib/journal.js';
+import {hasIllegible,appendJournalText} from '../../lib/journal-text.js';
+import {extractThanks} from '../../lib/journal-thanks.js';
 const $=id=>document.getElementById(id);
 // Keep the normal journal archive free of upload controls. The dedicated upload URL preserves future imports.
 $('uploadPanel').hidden=new URLSearchParams(location.search).get('upload')!=='1';
@@ -32,13 +34,14 @@ async function request(body,offset=0,retry=true,endpoint='/api/journal'){
 const prayers=createPrayerTracker({request:(b,o)=>request(b,o,true,'/api/journal-prayers'),notify:notice,syncControls});
 const messages=createMessageTracker({request:(b,o)=>request(b,o,true,'/api/journal-messages'),notify:notice,syncControls});
 function resetTrackers(){prayers.reset();messages.reset();}
-function desiredTab(){const selected=new URL(location.href).searchParams.get('tab');return ['words','prayers'].includes(selected)?selected:'journal';}
+function desiredTab(){const selected=new URL(location.href).searchParams.get('tab');return ['words','prayers','thanks'].includes(selected)?selected:'journal';}
 async function selectTab(name,{updateURL=true}={}){
  if(busy())return;
  currentTab=name;notice();
  for(const b of tabs){const selected=b.dataset.tab===name;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$('view-'+b.dataset.tab).hidden=!selected;}
  if(updateURL){const url=new URL(location.href);if(name==='journal')url.searchParams.delete('tab');else url.searchParams.set('tab',name);history.replaceState(null,'',url);}
  if(name==='journal')return;
+ if(name==='thanks'){renderThankful();return;}
  loadingTab=true;syncControls();
  try{await (name==='prayers'?prayers:messages).load();}
  catch(err){notice(err.message,true);}
@@ -56,7 +59,7 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();const button=e.target.query
 };
 function closeEditor(){if(sourceURL){URL.revokeObjectURL(sourceURL);sourceURL='';}editing=null;$('editor').hidden=true;$('sourceImage').removeAttribute('src');$('sourceImage').hidden=true;$('entryText').value='';}
 function clearQueue(){queue=[];$('photos').value='';renderQueue();}
-$('logout').onclick=()=>{if(busy())return;resetTrackers();token='';refreshToken='';pages=[];clearQueue();sourceFiles.clear();closeEditor();$('entries').replaceChildren();$('search').value='';$('login').hidden=false;$('logout').hidden=true;$('workspace').hidden=true;notice();};
+$('logout').onclick=()=>{if(busy())return;resetTrackers();token='';refreshToken='';pages=[];clearQueue();sourceFiles.clear();closeEditor();$('entries').replaceChildren();$('search').value='';$('archiveYear').value='all';$('illegibleOnly').checked=false;$('thanks-list').replaceChildren();$('thanks-search').value='';$('thanks-illegibleOnly').checked=false;$('thanks-year').value='all';$('login').hidden=false;$('logout').hidden=true;$('workspace').hidden=true;notice();};
 $('year').value=String(new Date().getFullYear());
 function selectFiles(files){
  if(running)return;
@@ -117,24 +120,45 @@ $('start').onclick=async()=>{
  finally{running=false;if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}renderQueue();if(reauth){token='';refreshToken='';resetTrackers();closeEditor();$('workspace').hidden=true;$('login').hidden=false;$('logout').hidden=true;notice('Sign in again to resume your remaining photos. Completed entries are saved.',true);}}
 };
 function renderArchive(){
- const all=chronological(pages),review=all.filter(x=>!x.entry.reviewed).length;
- $('archiveSubtitle').textContent=all.length?all.length+' entries · '+review+' awaiting review':'Your saved entries, ordered by date.';
+ const all=chronological(pages);syncJournalYears($('archiveYear'),all);
+ $('archiveSubtitle').textContent=all.length?all.length+' entries':'Your saved entries, ordered by date.';
  $('export').disabled=!all.length;
- const q=$('search').value.toLowerCase().trim(),filtered=all.filter(({entry,page})=>(!$('reviewOnly').checked||!entry.reviewed)&&(!q||[entry.date,entry.text,entry.date_note,page.file_name].some(x=>String(x||'').toLowerCase().includes(q))));
+ const q=$('search').value.toLowerCase().trim(),filtered=all.filter(({entry,page})=>(!$('illegibleOnly').checked||hasIllegible(entry.text))&&matchesYear(entry.date,$('archiveYear').value)&&(!q||[entry.date,entry.text,entry.date_note,page.file_name].some(x=>String(x||'').toLowerCase().includes(q))));
  $('entries').replaceChildren();
  if(!filtered.length)$('entries').append(el('p',all.length?'No matching entries.':'Your first transcribed entries will appear here.','empty'));
  for(const {entry,index,page} of filtered){
    const row=el('article',undefined,'entry'),head=el('div',undefined,'entry-heading'),body=el('div',undefined,'entry-body');
    const date=entry.date?new Date(entry.date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Undated';
-   head.append(el('h3',date));body.append(el('p',entry.text,'excerpt'));
-   if(!entry.reviewed)body.append(el('p',!entry.date?'Needs date & review':entry.date_note?'Check date · '+entry.date_note:'Needs review','flag'));
-   const edit=el('button',entry.reviewed?'Open':'Review','quiet');edit.onclick=()=>openEditor(page,index);edit.setAttribute('aria-label',(entry.reviewed?'Open ':'Review ')+date);head.append(edit);row.append(head,body);$('entries').append(row);
+   head.append(el('h3',date));body.append(appendJournalText(el('p',undefined,'excerpt'),entry.text));
+   const edit=el('button','Edit','quiet');edit.onclick=()=>openEditor(page,index);edit.setAttribute('aria-label','Edit '+date);head.append(edit);row.append(head,body);$('entries').append(row);
  }
 }
-$('search').oninput=$('reviewOnly').onchange=renderArchive;
+$('search').oninput=$('illegibleOnly').onchange=$('archiveYear').onchange=renderArchive;
+function matchesYear(date,year){return year==='all'||(year==='undated'?!date:date?.startsWith(year+'-'));}
+function syncJournalYears(select,rows){
+ const previous=select.value||'all';const years=[...new Set(rows.map(x=>x.entry.date?.slice(0,4)).filter(Boolean))].sort().reverse();
+ select.replaceChildren(new Option('All years','all'),...years.map(y=>new Option(y,y)));
+ if(rows.some(x=>!x.entry.date))select.append(new Option('Undated','undated'));
+ select.value=[...select.options].some(o=>o.value===previous)?previous:'all';
+}
+function renderThankful(){
+ const all=chronological(pages).map(x=>({...x,thanks:extractThanks(x.entry.text)})).filter(x=>x.thanks.length);
+ syncJournalYears($('thanks-year'),all);
+ const q=$('thanks-search').value.trim().toLowerCase(),year=$('thanks-year').value;
+ const filtered=all.filter(x=>matchesYear(x.entry.date,year)&&(!$('thanks-illegibleOnly').checked||x.thanks.some(hasIllegible))&&(!q||[x.entry.date,...x.thanks].some(v=>String(v||'').toLowerCase().includes(q))));
+ $('thanks-list').replaceChildren();
+ for(const {entry,page,index,thanks} of filtered){
+  const row=el('article',undefined,'entry'),head=el('div',undefined,'entry-heading');
+  const date=entry.date?new Date(entry.date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Undated';
+  const edit=el('button','Edit','quiet');edit.setAttribute('aria-label','Edit gratitude entry '+date);edit.onclick=async()=>{if(busy())return;await selectTab('journal');openEditor(page,index);};
+  head.append(el('h3',date),edit);row.append(head,appendJournalText(el('p',undefined,'excerpt'),thanks.join('\n')));$('thanks-list').append(row);
+ }
+ if(!filtered.length)$('thanks-list').append(el('p','No matching gratitude entries.','empty'));
+}
+$('thanks-search').oninput=$('thanks-year').onchange=$('thanks-illegibleOnly').onchange=renderThankful;
 function openEditor(page,index){
  editing={id:page.id,index};const entry=page.entries[index];$('sourceName').textContent=page.file_name;
- $('entryDate').value=entry.date||'';$('entryText').value=entry.text;$('dateNote').textContent=entry.date_note||(!entry.date?'No clear written date found.':'');$('entryNotes').textContent=entry.notes||'';$('reviewed').checked=entry.reviewed;
+ $('entryDate').value=entry.date||'';$('entryText').value=entry.text;
  if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL='';const source=sourceFiles.get(page.id);$('sourceImage').hidden=!source;if(source){sourceURL=URL.createObjectURL(source);$('sourceImage').src=sourceURL;}else $('sourceImage').removeAttribute('src');
  $('editor').hidden=false;$('editor').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -143,7 +167,7 @@ $('editForm').onsubmit=async e=>{
  e.preventDefault();if(!editing)return;
  const page=pages.find(p=>p.id===editing.id),index=editing.index;if(!page)return;
  const entries=page.entries.map(x=>({...x})),old=entries[index];
- const date=$('entryDate').value||null;entries[index]={...old,date,text:$('entryText').value,date_note:date!==old.date?'':old.date_note,reviewed:$('reviewed').checked};
+ const date=$('entryDate').value||null;entries[index]={...old,date,text:$('entryText').value,date_note:date!==old.date?'':old.date_note};
  $('saveEntry').disabled=true;
  try{const result=await request({action:'save',id:page.id,entries,updated_at:page.updated_at});putPage(result.page);closeEditor();renderArchive();notice('Entry saved.');}
  catch(err){notice(err.message,true);}finally{$('saveEntry').disabled=false;}
@@ -162,4 +186,5 @@ window.addEventListener('beforeunload',e=>{if(busy()){e.preventDefault();e.retur
 
 async function acquireWake(){if(running&&document.visibilityState==='visible'&&navigator.wakeLock){try{const lock=await navigator.wakeLock.request('screen');if(!running){await lock.release();return;}wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null;});}catch{}}}
 document.addEventListener('visibilitychange',()=>{if(!wakeLock)acquireWake();});
+
 
