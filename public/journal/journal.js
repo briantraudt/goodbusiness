@@ -2,6 +2,8 @@ import {createPrayerTracker} from './prayers/prayers.js';
 import {createMessageTracker} from './messages.js';
 import {MAX_IMAGE_BYTES, chronological, markdown} from '../../lib/journal.js';
 const $=id=>document.getElementById(id);
+// Keep the normal journal archive free of upload controls. The dedicated upload URL preserves future imports.
+$('uploadPanel').hidden=new URLSearchParams(location.search).get('upload')!=='1';
 const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;return a;};
 let token='',refreshToken='',refreshing=null,queue=[],pages=[],running=false,paused=false,editing=null,sourceURL='',reauth=false,wakeLock=null;
 const sourceFiles=new Map();
