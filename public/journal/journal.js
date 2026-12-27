@@ -1,3 +1,5 @@
+import {createPrayerTracker} from './prayers/prayers.js';
+import {createMessageTracker} from './messages.js';
 import {MAX_IMAGE_BYTES, chronological, markdown} from '../../lib/journal.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;return a;};
@@ -5,29 +7,54 @@ let token='',refreshToken='',refreshing=null,queue=[],pages=[],running=false,pau
 const sourceFiles=new Map();
 const notice=(message='',error=false)=>{$('notice').textContent=message;$('notice').classList.toggle('error',error);$('notice').hidden=!message;};
 function putPage(page){const i=pages.findIndex(p=>p.id===page.id);if(i<0)pages.push(page);else pages[i]=page;}
-async function request(body,offset=0,retry=true){
- const res=await fetch('/api/journal'+(!body?'?offset='+offset:''),{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
+async function rawRequest(body,offset=0,retry=true,endpoint='/api/journal'){
+ const res=await fetch(endpoint+(!body?'?offset='+offset:''),{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const data=await res.json().catch(()=>null);
  if(res.status===401 && retry && refreshToken && !['login','refresh'].includes(body?.action)){
-   if(!refreshing)refreshing=request({action:'refresh',refresh_token:refreshToken},0,false).then(r=>{token=r.token;refreshToken=r.refresh_token;}).finally(()=>refreshing=null);
+   if(!refreshing)refreshing=rawRequest({action:'refresh',refresh_token:refreshToken},0,false).then(r=>{token=r.token;refreshToken=r.refresh_token;}).finally(()=>refreshing=null);
    try{await refreshing;}catch{paused=true;reauth=true;throw Error('Session expired. Sign in again to continue.');}
-   return request(body,offset,false);
+   return rawRequest(body,offset,false,endpoint);
  }
  if(!res.ok||!data)throw Error(data?.error||'Journal service is unavailable. Please retry.');
  return data;
 }
+let activeRequests=0,loadingTab=false,currentTab='journal';
+const tabs=[...document.querySelectorAll('[data-tab]')];
+function busy(){return running||loadingTab||activeRequests>0||prayers.busy()||messages.busy();}
+function syncControls(){const disabled=busy();$('logout').disabled=disabled;tabs.forEach(b=>b.disabled=disabled);}
+async function request(body,offset=0,retry=true,endpoint='/api/journal'){
+ activeRequests++;syncControls();
+ try{return await rawRequest(body,offset,retry,endpoint);}
+ finally{activeRequests--;syncControls();}
+}
+const prayers=createPrayerTracker({request:(b,o)=>request(b,o,true,'/api/journal-prayers'),notify:notice,syncControls});
+const messages=createMessageTracker({request:(b,o)=>request(b,o,true,'/api/journal-messages'),notify:notice,syncControls});
+function resetTrackers(){prayers.reset();messages.reset();}
+function desiredTab(){const selected=new URL(location.href).searchParams.get('tab');return ['words','prayers'].includes(selected)?selected:'journal';}
+async function selectTab(name,{updateURL=true}={}){
+ if(busy())return;
+ currentTab=name;notice();
+ for(const b of tabs){const selected=b.dataset.tab===name;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$('view-'+b.dataset.tab).hidden=!selected;}
+ if(updateURL){const url=new URL(location.href);if(name==='journal')url.searchParams.delete('tab');else url.searchParams.set('tab',name);history.replaceState(null,'',url);}
+ if(name==='journal')return;
+ loadingTab=true;syncControls();
+ try{await (name==='prayers'?prayers:messages).load();}
+ catch(err){notice(err.message,true);}
+ finally{loadingTab=false;syncControls();}
+}
+tabs.forEach(b=>{b.onclick=()=>selectTab(b.dataset.tab);b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const i=tabs.indexOf(b),next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();selectTab(tabs[next].dataset.tab);};});
 async function refreshArchive(){
  const rows=[];let offset=0;
  do{const data=await request(null,offset);rows.push(...data.pages);offset=data.next;}while(offset!==null);
  pages=rows;renderArchive();
 }
 $('loginForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;notice();
- try{const data=await request({action:'login',...Object.fromEntries(new FormData(e.target))});token=data.token;refreshToken=data.refresh_token;await refreshArchive();e.target.reset();reauth=false;$('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;}
+ try{const data=await request({action:'login',...Object.fromEntries(new FormData(e.target))});token=data.token;refreshToken=data.refresh_token;await refreshArchive();e.target.reset();reauth=false;$('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;await selectTab(desiredTab(),{updateURL:false});}
  catch(err){token='';refreshToken='';notice(err.message,true);}finally{button.disabled=false;}
 };
 function closeEditor(){if(sourceURL){URL.revokeObjectURL(sourceURL);sourceURL='';}editing=null;$('editor').hidden=true;$('sourceImage').removeAttribute('src');$('sourceImage').hidden=true;$('entryText').value='';}
 function clearQueue(){queue=[];$('photos').value='';renderQueue();}
-$('logout').onclick=()=>{if(running)return;token='';refreshToken='';pages=[];clearQueue();sourceFiles.clear();closeEditor();$('entries').replaceChildren();$('search').value='';$('login').hidden=false;$('logout').hidden=true;$('workspace').hidden=true;notice();};
+$('logout').onclick=()=>{if(busy())return;resetTrackers();token='';refreshToken='';pages=[];clearQueue();sourceFiles.clear();closeEditor();$('entries').replaceChildren();$('search').value='';$('login').hidden=false;$('logout').hidden=true;$('workspace').hidden=true;notice();};
 $('year').value=String(new Date().getFullYear());
 function selectFiles(files){
  if(running)return;
@@ -52,7 +79,7 @@ function renderQueue(){
  for(const item of queue){const row=el('div',undefined,'queue-item'),name=el('div'),status=el('span',({queued:'Waiting',processing:'Reading…',done:'Saved',duplicate:'Already saved',failed:'Retry needed'})[item.status],'state '+item.status);name.append(el('strong',item.file.name));if(item.message)name.append(el('small',item.message,item.status==='failed'?'failed':''));row.append(name,status);if(!running&&['queued','failed'].includes(item.status)){const remove=el('button','×','quiet');remove.setAttribute('aria-label','Remove '+item.file.name);remove.onclick=()=>{queue=queue.filter(x=>x!==item);renderQueue();};row.append(remove);} $('queue').append(row);}
  $('start').disabled=running||!queue.some(i=>['queued','failed'].includes(i.status));$('start').textContent=running?'Transcribing…':failed?'Transcribe remaining / retry':'Transcribe photos';
  $('pause').hidden=!running;$('pause').disabled=paused;$('keepOpen').hidden=!running;
- $('photos').disabled=running;$('year').disabled=running;$('clearQueue').disabled=running;$('logout').disabled=running;
+ $('photos').disabled=running;$('year').disabled=running;$('clearQueue').disabled=running;syncControls();
 }
 function decode(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Could not open this image. Try exporting it as JPEG from Photos.'));};img.src=url;});}
 function blob(canvas,q){return new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(Error('Could not prepare photo.')),'image/jpeg',q));}
@@ -85,7 +112,7 @@ $('start').onclick=async()=>{
    }
  }
  try{await Promise.all([worker(),worker()]);renderArchive();const failed=queue.filter(i=>i.status==='failed').length;notice(paused?'Batch paused. Saved entries are in the archive.':failed?'Batch finished. Retry any failed photos below.':'All selected photos are saved in your journal.',failed>0);}
- finally{running=false;if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}renderQueue();if(reauth){token='';refreshToken='';closeEditor();$('workspace').hidden=true;$('login').hidden=false;$('logout').hidden=true;notice('Sign in again to resume your remaining photos. Completed entries are saved.',true);}}
+ finally{running=false;if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}renderQueue();if(reauth){token='';refreshToken='';resetTrackers();closeEditor();$('workspace').hidden=true;$('login').hidden=false;$('logout').hidden=true;notice('Sign in again to resume your remaining photos. Completed entries are saved.',true);}}
 };
 function renderArchive(){
  const all=chronological(pages),review=all.filter(x=>!x.entry.reviewed).length;
@@ -130,7 +157,8 @@ $('removeEntry').onclick=async()=>{
 $('export').onclick=()=>{
  const url=URL.createObjectURL(new Blob([markdown(pages)],{type:'text/markdown;charset=utf-8'})),a=el('a');a.href=url;a.download='journal.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
 };
-window.addEventListener('beforeunload',e=>{if(running){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(busy()){e.preventDefault();e.returnValue='';}});
 
 async function acquireWake(){if(running&&document.visibilityState==='visible'&&navigator.wakeLock){try{const lock=await navigator.wakeLock.request('screen');if(!running){await lock.release();return;}wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null;});}catch{}}}
 document.addEventListener('visibilitychange',()=>{if(!wakeLock)acquireWake();});
+

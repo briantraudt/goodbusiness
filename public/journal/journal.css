@@ -3,3 +3,16 @@
 @media(max-width:600px){.head{padding:12px 18px}main{padding:26px 15px 60px}.intro{gap:10px;margin-bottom:20px}h1{font-size:45px}.intro p{font-size:13px}.card{padding:18px;border-radius:13px}.login{margin:22px auto;padding:24px}.archive-head{align-items:flex-start;flex-direction:column}.archive-head .secondary{width:100%}.filters{flex-wrap:wrap}.filters input[type=search]{flex:1 1 100%}.actions{flex-direction:column}.actions button{width:100%}.upload-options{align-items:center}.entry .quiet{min-width:56px}.count{font-size:12px}}
 
 .journal-nav{display:flex;align-items:center;gap:18px}.journal-nav a{text-decoration:none;font-size:14px;font-weight:650}@media(max-width:600px){.journal-nav{gap:13px}.journal-nav a{font-size:13px}}
+
+
+/* One journal workspace; the tab bar fits even a narrow phone. */
+.journal-tabs{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:4px;background:#e8ebe3;border:1px solid var(--line);border-radius:13px;padding:4px;margin:0 0 22px}
+.journal-tabs button{background:transparent;color:var(--muted);font-weight:650;font-size:14px;min-height:46px;line-height:1.2;padding:9px 6px;border-radius:9px}
+.journal-tabs button[aria-selected=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #263b2920}
+.journal-tabs button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.journal-tabs button:disabled{cursor:wait}
+.message-row{border-top:1px solid var(--line);padding:18px 0}
+.message-row h3{font-size:13px;font-weight:650;color:var(--muted);margin:0 0 8px}
+.message-row .recorded-words{font:normal 20px/1.5 Georgia,serif;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+.message-row .flag{margin:5px 0}
+@media(max-width:600px){.journal-tabs{gap:2px;margin-bottom:16px}.journal-tabs button{font-size:12px;padding:8px 3px}.message-row .recorded-words{font-size:19px}.unified-heading{margin-bottom:16px}}

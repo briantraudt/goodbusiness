@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>Journal | Good Business</title>
-  <link rel="stylesheet" href="./journal.css">
+  <link rel="stylesheet" href="./journal.css"><link rel="stylesheet" href="./prayers/prayers.css">
 </head>
 <body>
-<header><div class="head"><a class="brand" href="/">Good Business<span>.</span></a><div class="journal-nav"><a class="quiet" href="/journal/prayers">Prayer tracker</a><button id="logout" class="quiet" hidden>Sign out</button></div></div></header>
+<header><div class="head"><a class="brand" href="/">Good Business<span>.</span></a><div class="journal-nav"><button id="logout" class="quiet" hidden>Sign out</button></div></div></header>
 <main>
   <section id="login" class="card login">
     <svg class="book" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="11" y="6" width="27" height="36" rx="4"/><path d="M17 6v36m5-25h10m-10 6h10m-10 6h6"/></svg>
@@ -15,7 +15,13 @@
   </section>
   <p id="notice" role="status" aria-live="polite" hidden></p>
   <div id="workspace" hidden>
-    <div class="intro"><div><h1>Your journal.</h1><p>From handwritten pages to a digital journal.</p></div><span id="entryCount" class="count">0 entries</span></div>
+    <div class="intro unified-heading"><div><h1>Your journal.</h1><p>Remember, reflect, and track your prayers.</p></div><span id="entryCount" class="count">0 entries</span></div>
+    <nav class="journal-tabs" role="tablist" aria-label="Journal sections">
+      <button id="tab-journal" role="tab" data-tab="journal" aria-selected="true" aria-controls="view-journal">Journal</button>
+      <button id="tab-words" role="tab" data-tab="words" aria-selected="false" aria-controls="view-words">What God Told Me</button>
+      <button id="tab-prayers" role="tab" data-tab="prayers" aria-selected="false" aria-controls="view-prayers">Prayer Tracker</button>
+    </nav>
+    <div id="view-journal" role="tabpanel" aria-labelledby="tab-journal">
     <section class="card upload">
       <div class="section-head"><div><h2>Upload journal photos</h2><p>Select as many photos as you'd like from your photo library.</p></div></div>
       <label id="dropzone" class="drop" for="photos" tabindex="0">
@@ -50,7 +56,47 @@
         <div class="actions"><button class="primary" id="saveEntry">Save changes</button><button type="button" class="danger" id="removeEntry">Delete entry</button></div>
       </form>
     </section>
+    </div>
+    <div id="view-words" role="tabpanel" aria-labelledby="tab-words" hidden>
+    <section id="words-importPanel" class="card import-panel" hidden><div><h2>New journal photos</h2><p id="words-importText"></p></div><button id="words-importBtn" class="primary">Import new messages</button></section>
+    <section class="card">
+      <div class="section-head tracker-head"><div><h2>What God Told Me</h2><p>The words you recorded in your journal, in date order.</p></div><span id="words-count" class="count">0 messages</span></div>
+      <div class="search-tools"><input id="words-search" type="search" aria-label="Search recorded messages" placeholder="Search messages…"><label class="year-label">Year<select id="words-year" aria-label="Filter messages by year"><option value="all">All years</option></select></label></div>
+      <p id="words-resultCount" class="result-count" aria-live="polite"></p>
+      <div id="words-list"></div><button id="words-more" class="secondary show-more" hidden>Show more messages</button>
+    </section>
+    <section id="words-editor" class="card editor" hidden>
+      <div class="section-head"><div><h2>Review recorded message</h2><p id="words-sourceName"></p></div><button id="words-closeEditor" class="quiet">Close</button></div>
+      <form id="words-editForm"><label>Date<input type="date" id="words-editDate"></label><label>Recorded words<textarea id="words-editText" rows="5" maxlength="30000" required></textarea></label><label>Review note<textarea id="words-editNote" rows="2" maxlength="1500"></textarea></label><details class="source"><summary>Original journal transcription</summary><p id="words-sourceExcerpt"></p></details><button id="words-save" class="primary">Save changes</button></form>
+    </section>
+  </div>
+    <div id="view-prayers" role="tabpanel" aria-labelledby="tab-prayers" hidden>
+
+  
+  <section class="prayer-summary" aria-label="Prayer tracking summary">
+   <div><span>Prayers</span><strong id="pr-total">0</strong></div><div><span>Yes</span><strong id="pr-yesCount" class="yes-text">0</strong></div><div><span>No</span><strong id="pr-noCount">0</strong></div><div><span>Not marked</span><strong id="pr-unmarkedCount">0</strong></div>
+  </section>
+  <section id="pr-importPanel" class="card import-panel" hidden><div><h2>New journal photos</h2><p id="pr-importText">Find prayer requests in new uploads.</p></div><button id="pr-importBtn" class="primary">Import new prayers</button></section>
+  <section class="card prayer-list">
+   <div class="section-head tracker-head"><div><h2>Your prayer requests</h2><p>Tap Yes or No for each prayer. Tap it again to clear your choice.</p></div><button class="secondary" id="pr-export">Download CSV</button></div>
+   <div class="search-tools">
+    <input type="search" id="pr-search" aria-label="Search prayers" placeholder="Search prayers…">
+    <label class="year-label">Year<select id="pr-year" aria-label="Filter by journal year"><option value="all">All years</option></select></label>
+   </div>
+   <div class="status-tabs" role="group" aria-label="Filter by status">
+    <button data-filter="all" aria-pressed="true">All</button><button data-filter="unmarked" aria-pressed="false">Not marked</button><button data-filter="yes" aria-pressed="false">Yes</button><button data-filter="no" aria-pressed="false">No</button>
+   </div>
+   <p id="pr-resultCount" class="result-count" aria-live="polite"></p><p class="hint date-hint">Dates come from the photo transcriptions. Correct them under Details &amp; notes if needed.</p>
+   <div id="pr-prayers"></div>
+   <button id="pr-more" class="secondary show-more" hidden>Show more prayers</button>
+  </section>
+  <section id="pr-editor" class="card editor" hidden>
+   <div class="section-head"><div><h2>Prayer details</h2><p id="pr-sourceName"></p></div><button id="pr-closeEditor" class="quiet">Close</button></div>
+   <form id="pr-editForm"><label>Date as transcribed<input type="date" id="pr-editDate"></label><label>Prayer<textarea id="pr-editPrayer" rows="4" maxlength="5000" required></textarea></label><p id="pr-editContext" class="hint"></p><label>What happened? (optional)<textarea id="pr-editNote" rows="4" maxlength="5000" placeholder="Record how things turned out, or what you are still praying for."></textarea></label><details class="source"><summary>View original journal transcription</summary><p id="pr-sourceExcerpt"></p></details><button class="primary" id="pr-saveDetail">Save details</button></form>
+  </section>
+    </div>
   </div>
 </main>
 <script type="module" src="./journal.js"></script>
 </body></html>
+
