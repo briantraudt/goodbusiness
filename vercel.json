@@ -40,5 +40,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/journal/prayers",
+      "destination": "/journal?tab=prayers",
+      "permanent": false
+    }
   ]
 }
