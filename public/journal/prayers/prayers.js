@@ -3,7 +3,7 @@ export function createPrayerTracker({request,notify,syncControls}){
 const root=document.getElementById('view-prayers');
 const $=id=>document.getElementById('pr-'+id);
 const element=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
-let items=[],status='all',limit=40,editing=null,importing=false,sessionID=0,selectedYear=null;
+let items=[],status='all',limit=40,importing=false,sessionID=0,selectedYear=null;
 const locked=new Set(),markErrors=new Map();
 const sort=()=>items.sort((a,b)=>(a.prayed_on||'9999-99-99').localeCompare(b.prayed_on||'9999-99-99')||a.source_filename.localeCompare(b.source_filename)||a.entry_index-b.entry_index||a.request_index-b.request_index||a.id.localeCompare(b.id));
 function replace(item){const i=items.findIndex(p=>p.id===item.id);if(i>=0)items[i]=item;else items.push(item);sort();}
@@ -12,8 +12,7 @@ async function loadArchive(){
  do{const r=await request(null,offset);if(offset===0)pending=r.pending||0;loaded.push(...r.prayers);offset=r.next;}while(offset!==null);
  items=loaded;sort();$('importPanel').hidden=!pending;$('importText').textContent=pending+' uploaded photo'+(pending===1?' has':'s have')+' not yet been scanned for prayers.';render();
 }
-function closeEditor(){const prior=editing;editing=null;$('editor').hidden=true;$('editPrayer').value='';$('editNote').value='';$('sourceExcerpt').textContent='';if(prior)root.querySelector('[data-id="'+prior+'"]')?.scrollIntoView({block:'nearest'});}
-function reset(){sessionID++;items=[];closeEditor();$('prayers').replaceChildren();$('search').value='';status='all';selectedYear=null;limit=40;markErrors.clear();$('year').replaceChildren(new Option('All years','all'));render();}
+function reset(){sessionID++;items=[];$('prayers').replaceChildren();$('search').value='';status='all';selectedYear=null;limit=40;markErrors.clear();$('year').replaceChildren(new Option('All years','all'));render();}
 function updateSummary(){const n=counts(filterPrayers(items,{year:selectedYear||'all'}));$('total').textContent=n.total;$('yesCount').textContent=n.yes;$('noCount').textContent=n.no;$('unmarkedCount').textContent=n.unmarked;$('export').disabled=!n.total;}
 function syncYears(){const years=[...new Set(items.filter(p=>p.prayed_on).map(p=>p.prayed_on.slice(0,4)))].sort().reverse();$('year').replaceChildren(new Option('All years','all'),...years.map(y=>new Option(y+' ('+items.filter(p=>p.prayed_on?.startsWith(y+'-')).length+')',y)));if(items.some(p=>!p.prayed_on))$('year').append(new Option('Undated','undated'));if(selectedYear===null)selectedYear=years[0]||'all';if(![...$('year').options].some(o=>o.value===selectedYear))selectedYear='all';$('year').value=selectedYear;}
 async function mark(item,value,row){
@@ -33,8 +32,7 @@ function render(){
  $('prayers').replaceChildren();
  for(const item of filtered.slice(0,limit)){
   const row=element('article',undefined,'prayer-row');row.dataset.id=item.id;const body=element('div'),date=element('p',dateLabel(item.prayed_on),'prayer-date'),prayer=element('p',item.prayer_text,'prayer-text');
-  body.append(date,prayer);if(item.context)body.append(element('p',item.context,'prayer-context'));if(item.answer_note)body.append(element('p',item.answer_note,'prayer-note'));
-  const detail=element('button','Details & notes','quiet detail-link');detail.onclick=()=>openEditor(item);body.append(detail);
+  body.append(date,prayer);if(item.context)body.append(element('p',item.context,'prayer-context'));
   const error=element('p',markErrors.get(item.id)||'','row-error');error.hidden=!markErrors.has(item.id);body.append(error);
   const decision=element('div',undefined,'decision');decision.setAttribute('role','group');decision.setAttribute('aria-label','Did this prayer happen? '+item.prayer_text);
   for(const value of ['yes','no']){const b=element('button',value==='yes'?'Yes':'No',value);b.dataset.verdict=value;b.setAttribute('aria-pressed',String(item.verdict===value));b.disabled=locked.has(item.id)||importing;b.onclick=()=>mark(items.find(x=>x.id===item.id)||item,value,row);decision.append(b);}
@@ -46,17 +44,6 @@ function render(){
 }
 root.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{status=b.dataset.filter;limit=40;render();});
 $('search').oninput=()=>{limit=40;render();};$('year').onchange=()=>{selectedYear=$('year').value;limit=40;render();};$('more').onclick=()=>{limit+=40;render();};
-function openEditor(item){
- const current=items.find(x=>x.id===item.id)||item;editing=current.id;
- $('sourceName').textContent=current.source_filename;$('editDate').value=current.prayed_on||'';$('editPrayer').value=current.prayer_text;$('editNote').value=current.answer_note||'';$('editContext').textContent=current.context||'';$('sourceExcerpt').textContent=current.source_excerpt;
- $('editor').hidden=false;$('editor').scrollIntoView({behavior:'smooth',block:'start'});
-}
-$('closeEditor').onclick=closeEditor;
-$('editForm').onsubmit=async e=>{
- e.preventDefault();if(!editing||importing)return;$('saveDetail').disabled=true;notify();
- try{const r=await request({action:'edit',id:editing,prayed_on:$('editDate').value||null,prayer_text:$('editPrayer').value,answer_note:$('editNote').value});replace(r.prayer);closeEditor();render();notify('Prayer details saved.');}
- catch(err){notify(err.message,true);}finally{$('saveDetail').disabled=false;}
-};
 $('importBtn').onclick=async()=>{
  if(importing||locked.size)return;importing=true;$('importBtn').disabled=true;syncControls();render();notify();let total=0,n=0;
  try{while(true){const r=await request({action:'import'});if(r.done)break;total+=r.imported;n++;$('importText').textContent=n+' photos scanned · '+total+' new prayers found.';}await loadArchive();notify(total+' new prayer requests added.');}
