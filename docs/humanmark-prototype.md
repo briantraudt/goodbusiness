@@ -1,0 +1,12 @@
+# HumanMark prototype
+
+Route: /humanmark/ — a Good Business experiment. The page is noindex, not linked from the main homepage.
+
+- Browser-only original-file handling, SHA-256 fingerprinting, image/video dimensions, sample-byte marker inspection, JPEG EXIF camera/software hints, optional source-file fingerprint. Marker checks are neither C2PA validation nor AI classification.
+- Creator declaration and optional public creator name/title, evidence hash and process-note-presence flag. Original media and process note remain local. Creator claims and client-generated hashes are not authenticated by the service.
+- Server issues a dated HMAC SHA-256 signed receipt with fixed status review_pending (never certification). Dedicated HUMANMARK_RECEIPT_SECRET must be configured server-side, at least 32 characters; no fallback secret. Set a separate dev-only value for local testing. The actual signing key must never appear in code or browser configuration.
+- The receipt token includes public metadata and hashes. Verification link carries the token in the URL fragment, then submits to same-origin POST /api/humanmark-receipt. A valid signature demonstrates receipt integrity, not human authorship or true file origin. The server can mint receipts for arbitrary self-declarations, but cannot mint a certified status. Receipt service validates the token and browser computes exact original/marked-image hash matches. No central registry, ID search, revocation or trusted timestamp authority yet. The fingerprint ID is a human-readable prefix, not a unique receipt lookup key.
+- Marked image PNG includes an unmistakable submission/not-certified footer; its exact hash is recorded separately. Video receipt/fingerprint works where browser can decode the format; video watermarking is not implemented. Re-encoding, resizing or cropping changes an exact fingerprint. The sample is explicitly browser-generated and illustrative.
+- No paid service, account collection, original media storage, billing, automated AI detector, identity verification, C2PA signing or independent human review. Before certification launch: authentication, trusted evidence capture, review queue and policy, durable registry, revocation, key rotation and public verification, C2PA credential integration, robust watermark/fingerprint recovery, rate limits and abuse controls.
+
+Local test: `node --test tests/humanmark.test.js`. For local app, set a development-only HUMANMARK_RECEIPT_SECRET and use npm start, then /humanmark/.
