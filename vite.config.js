@@ -25,6 +25,7 @@ export default defineConfig({
         contact: resolve(publicRoot, "contact/index.html"),
         invoice: resolve(publicRoot, "invoice/index.html"),
         expenseReports: resolve(publicRoot, "expensereports/index.html"),
+        humanmark: resolve(publicRoot, "humanmark/index.html"),
         journal: resolve(publicRoot, "journal/index.html"),
         journalPrayers: resolve(publicRoot, "journal/prayers/index.html"),
         "energy": resolve(publicRoot, "industries/energy/index.html"),
