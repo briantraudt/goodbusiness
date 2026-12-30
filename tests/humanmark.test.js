@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { makeRecord, signRecord, verifyToken } from '../api/humanmark-receipt.js';
+const secret='not-a-production-secret-for-tests-only';
+const originalHash='ab'.repeat(32),markedHash='bc'.repeat(32),evidenceHash='cd'.repeat(32);
+const input={title:'Morning',creator:'Test Artist',claim:'human',attested:true,originalHash,markedHash,evidenceHash,mediaType:'image/png',size:100,processNoteProvided:true, status:'certified'};
+test('creates an explicitly unverified, signed submission record',()=>{const record=makeRecord(input,new Date('2026-12-30T12:00:00Z'));assert.equal(record.status,'review_pending');assert.equal(record.kind,'submission-not-certification');assert.equal(record.id,'HM-ABABABABABAB');assert.deepEqual(verifyToken(signRecord(record,secret),secret),record);});
+test('rejects tampering, malformed signatures and wrong signing keys',()=>{const token=signRecord(makeRecord(input),secret),[p,s]=token.split('.');assert.throws(()=>verifyToken(p+'.'+(s[0]==='A'?'B':'A')+s.slice(1),secret));assert.throws(()=>verifyToken('X'+p.slice(1)+'.'+s,secret));assert.throws(()=>verifyToken(token,'another-test-key-for-tamper-tests'));assert.throws(()=>verifyToken('not-a-token',secret));});
+test('requires declared and valid file evidence; cannot issue a certified status',()=>{for(const record of [{...input,attested:false},{...input,originalHash:'fake'},{...input,size:-1},{...input,size:100*1024*1024},{...input,mediaType:'text/html'},{...input,claim:'certified'},{...input,title:''},{...input,evidenceHash:'bad'},{...input,markedHash:originalHash},{...input,mediaType:'video/mp4'}])assert.throws(()=>makeRecord(record));assert.equal(makeRecord({...input,mediaType:'video/mp4',markedHash:null}).markedHash,null);});
+test('does not include original filenames, process text or arbitrary submitted fields',()=>{const record=makeRecord({...input,fileName:'private',process:'private note',secret:'private',proof:'private'});for(const x of ['fileName','process','secret','proof'])assert.equal(Object.hasOwn(record,x),false);});
