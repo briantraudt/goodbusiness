@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import humanmarkReceipt from "./api/humanmark-receipt.js";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -28,6 +29,21 @@ loadEnvFile();
 
 const server = createServer(async (req, res) => {
   const requestUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+
+  if (requestUrl.pathname === "/humanmark") {
+    res.writeHead(308, { Location: "/humanmark/" + requestUrl.search });
+    return res.end();
+  }
+
+  if (requestUrl.pathname === "/api/humanmark-receipt") {
+    if (req.method === "POST") {
+      try { req.body = await readJsonBody(req); }
+      catch { return sendJson(res, 400, { error: "Invalid or oversized request." }); }
+    }
+    res.status = (status) => { res.statusCode = status; return res; };
+    res.json = (payload) => sendJson(res, res.statusCode, payload);
+    return humanmarkReceipt(req, res);
+  }
 
   if (requestUrl.pathname === "/api/health") {
     return sendJson(res, 200, {
