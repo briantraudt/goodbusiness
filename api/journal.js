@@ -64,6 +64,11 @@ export function createJournalHandler({makeClient=createClient,recognize=transcri
       if(req.method==='GET'){
         const offset=Number(req.query?.offset||0);
         if(!Number.isSafeInteger(offset)||offset<0) return reply(400,{error:'Invalid page.'});
+        if(req.query?.view==='he-is'){
+          const q=await db.from('gb_he_is_entries').select('entry_date,section,scripture,observations').eq('owner_id',owner).order('entry_date',{ascending:true}).range(offset,offset+99);
+          if(q.error)throw q.error;
+          return reply(200,{entries:q.data,next:q.data.length===100?offset+100:null});
+        }
         const q=await table().select(fields).eq('owner_id',owner).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+99);
         if(q.error) throw q.error;
         return reply(200,{pages:q.data,next:q.data.length===100?offset+100:null});

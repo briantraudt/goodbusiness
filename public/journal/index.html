@@ -18,6 +18,7 @@
     <div class="intro unified-heading"><h1>Your journal.</h1></div>
     <nav class="journal-tabs" role="tablist" aria-label="Journal sections">
       <button id="tab-journal" role="tab" data-tab="journal" aria-selected="true" aria-controls="view-journal">Journal</button>
+      <button id="tab-he-is" role="tab" data-tab="he-is" aria-selected="false" aria-controls="view-he-is" tabindex="-1">He Is</button>
       <button id="tab-words" role="tab" data-tab="words" aria-selected="false" aria-controls="view-words">What God Told Me</button>
       <button id="tab-thanks" role="tab" data-tab="thanks" aria-selected="false" aria-controls="view-thanks">Thankful</button>
       <button id="tab-prayers" role="tab" data-tab="prayers" aria-selected="false" aria-controls="view-prayers">Prayers</button>
@@ -55,6 +56,26 @@
         <div class="actions"><button class="primary" id="saveEntry">Save changes</button><button type="button" class="danger" id="removeEntry">Delete entry</button></div>
       </form>
     </section>
+    </div>
+    <div id="view-he-is" role="tabpanel" aria-labelledby="tab-he-is" hidden>
+      <section class="card he-is-archive">
+        <div class="section-head he-is-heading">
+          <div><h2>He Is</h2><p id="he-is-summary" role="status">2026 Bible study</p></div>
+        </div>
+        <progress id="he-is-progress" value="0" max="365" aria-label="2026 reading journal completion" hidden></progress>
+        <div class="he-is-sections" role="group" aria-label="Filter by study section">
+          <button data-he-is-section="all" aria-pressed="true" type="button">All</button>
+          <button data-he-is-section="God" aria-pressed="false" type="button">Who God Is</button>
+          <button data-he-is-section="Jesus" aria-pressed="false" type="button">Who Jesus Is</button>
+          <button data-he-is-section="The Holy Spirit" aria-pressed="false" type="button">Who the Holy Spirit Is</button>
+        </div>
+        <div class="search-tools he-is-tools">
+          <input id="he-is-search" type="search" aria-label="Search Bible-study entries" placeholder="Search Scripture or observations…">
+          <label class="year-label">Month<select id="he-is-month" aria-label="Filter Bible-study entries by month"><option value="all">All months</option></select></label>
+        </div>
+        <p id="he-is-result" class="he-is-result" role="status" aria-live="polite"></p>
+        <div id="he-is-list"><p class="empty">Open He Is to load your Bible study.</p></div>
+      </section>
     </div>
     <div id="view-words" role="tabpanel" aria-labelledby="tab-words" hidden>
     <section id="words-importPanel" class="card import-panel" hidden><div><h2>New journal photos</h2><p id="words-importText"></p></div><button id="words-importBtn" class="primary">Import new messages</button></section>

@@ -2,6 +2,7 @@ import {renderMonthGroups} from '../../lib/journal-groups.js';
 import {JOURNAL_THEMES,THANKFUL_THEMES,classifyJournalTheme,renderThemeFilters} from '../../lib/journal-themes.js';
 import {createPrayerTracker} from './prayers/prayers.js';
 import {createMessageTracker} from './messages.js';
+import {createHeIsTracker} from './he-is.js';
 import {MAX_IMAGE_BYTES, chronological, markdown} from '../../lib/journal.js';
 import {hasIllegible,appendJournalText} from '../../lib/journal-text.js';
 import {extractThanks} from '../../lib/journal-thanks.js';
@@ -15,7 +16,7 @@ let archiveTheme=null,thanksTheme=null;
 const notice=(message='',error=false)=>{$('notice').textContent=message;$('notice').classList.toggle('error',error);$('notice').hidden=!message;};
 function putPage(page){const i=pages.findIndex(p=>p.id===page.id);if(i<0)pages.push(page);else pages[i]=page;}
 async function rawRequest(body,offset=0,retry=true,endpoint='/api/journal'){
- const res=await fetch(endpoint+(!body?'?offset='+offset:''),{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
+ const res=await fetch(endpoint+(!body?(endpoint.includes('?')?'&':'?')+'offset='+offset:''),{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const data=await res.json().catch(()=>null);
  if(res.status===401 && retry && refreshToken && !['login','refresh'].includes(body?.action)){
    if(!refreshing)refreshing=rawRequest({action:'refresh',refresh_token:refreshToken},0,false).then(r=>{token=r.token;refreshToken=r.refresh_token;}).finally(()=>refreshing=null);
@@ -36,8 +37,9 @@ async function request(body,offset=0,retry=true,endpoint='/api/journal'){
 }
 const prayers=createPrayerTracker({request:(b,o)=>request(b,o,true,'/api/journal-prayers'),notify:notice,syncControls});
 const messages=createMessageTracker({request:(b,o)=>request(b,o,true,'/api/journal-messages'),notify:notice,syncControls});
-function resetTrackers(){prayers.reset();messages.reset();}
-function desiredTab(){const selected=new URL(location.href).searchParams.get('tab');return ['words','prayers','thanks'].includes(selected)?selected:'journal';}
+const heIs=createHeIsTracker({request:(b,o)=>request(b,o,true,'/api/journal?view=he-is')});
+function resetTrackers(){prayers.reset();messages.reset();heIs.reset();}
+function desiredTab(){const selected=new URL(location.href).searchParams.get('tab');return ['words','prayers','thanks','he-is'].includes(selected)?selected:'journal';}
 async function selectTab(name,{updateURL=true}={}){
  if(busy())return;
  currentTab=name;notice();
@@ -46,7 +48,7 @@ async function selectTab(name,{updateURL=true}={}){
  if(name==='journal')return;
  if(name==='thanks'){renderThankful();return;}
  loadingTab=true;syncControls();
- try{await (name==='prayers'?prayers:messages).load();}
+ try{await (name==='he-is'?heIs:name==='prayers'?prayers:messages).load();}
  catch(err){notice(err.message,true);}
  finally{loadingTab=false;syncControls();}
 }

@@ -6,7 +6,7 @@
 
 
 /* One journal workspace; the tab bar fits even a narrow phone. */
-.journal-tabs{display:grid;grid-template-columns:1fr 1.65fr 1fr 1fr;gap:4px;background:#e8ebe3;border:1px solid var(--line);border-radius:13px;padding:4px;margin:0 0 22px}
+.journal-tabs{display:grid;grid-template-columns:1fr .9fr 1.65fr 1fr 1fr;gap:4px;background:#e8ebe3;border:1px solid var(--line);border-radius:13px;padding:4px;margin:0 0 22px}
 .journal-tabs button{background:transparent;color:var(--muted);font-weight:650;font-size:14px;min-height:46px;line-height:1.2;padding:9px 6px;border-radius:9px}
 .journal-tabs button[aria-selected=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #263b2920}
 .journal-tabs button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
@@ -22,3 +22,15 @@
 .illegible{background:#fff0bc;color:inherit;padding:0 2px;border-radius:2px}.illegible-filter{margin:12px 0;min-height:26px}.filters .year-label select{width:100%}.filters{align-items:flex-end}.filters .check{min-height:46px}.journal-tabs button{overflow-wrap:normal}.prayer-edit{display:grid;gap:10px;margin-top:10px}.prayer-edit textarea,.prayer-edit select{width:100%}.prayer-edit select{font:inherit;padding:8px;border:1px solid #cfd3c8;border-radius:8px;background:white}.prayer-edit .actions{display:flex;flex-direction:row}.prayer-edit .actions button{width:auto}@media(max-width:600px){.journal-tabs button{font-size:11px;min-height:48px;padding:6px 2px}.filters .year-label{width:auto;flex:1}.filters .check{flex:none}}
 
 .month-group{margin:24px 0 0}.month-group:first-child{margin-top:18px}.month-heading{font-family:Georgia,serif;font-weight:500;font-size:20px;line-height:1.4;color:var(--ink);background:#eef0e9;border-radius:8px;padding:11px 14px;margin:0 0 4px}.month-group>article:first-of-type{border-top:0}.month-group .entry:last-child,.month-group .message-row:last-child,.month-group .prayer-row:last-child{padding-bottom:10px}.month-heading+article{margin-top:0}@media(max-width:600px){.month-heading{font-size:18px;padding:10px 11px}.month-group{margin-top:20px}}
+
+/* He Is study follows the same private archive layout. */
+.he-is-heading{align-items:flex-start}.he-is-heading h2{font:normal 34px/1.1 Georgia,serif;letter-spacing:-1px}
+.he-is-sections{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 16px}.he-is-sections button{color:var(--muted);background:#f4f5f0;border:1px solid var(--line);font-size:13px;padding:8px 12px}
+.he-is-sections button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.he-is-tools{margin-bottom:8px}.he-is-result{font-size:12px;color:var(--muted);margin:8px 0 0}
+.he-is-entry-header{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.he-is-entry-header .study-section{font-size:11px;color:var(--muted);font-weight:650}
+.he-is-scripture{font-weight:650;color:var(--green);font-size:14px;margin:2px 0 8px}
+.he-is-entry ul{margin:8px 0 0;padding-left:21px;color:var(--ink);font-size:16px;line-height:1.6}
+.he-is-entry li+li{margin-top:4px}.he-is-entry li{overflow-wrap:anywhere}
+@media(max-width:600px){.journal-tabs{display:flex;flex-wrap:wrap}.journal-tabs button{flex:1 1 30%;font-size:12px;padding:7px 4px}.he-is-tools{flex-wrap:wrap}.he-is-tools input[type=search]{flex:1 1 100%}.he-is-tools .year-label{flex:1}.he-is-sections button{flex:1 1 auto}.he-is-entry-header h4{margin-bottom:0}}
