@@ -9,14 +9,9 @@
   <link rel="stylesheet" href="./workout.css">
 </head>
 <body>
-<header class="top"><div class="top-inner">
-  <a class="brand" href="/">Good Business<span>.</span></a>
-  <button id="logout" class="plain" hidden>Sign out</button>
-</div></header>
 <main class="shell">
   <section id="login" class="login">
-    <div class="login-icon" aria-hidden="true">GB</div>
-    <h1>Workout.</h1><p>Sign in to your private tracker with your Good Business account.</p>
+    <h1>Sign in</h1>
     <form id="loginForm">
       <label>Email<input type="email" name="email" autocomplete="username" required></label>
       <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
@@ -24,11 +19,11 @@
     </form>
   </section>
   <div id="workspace" hidden>
-    <div class="heading"><div><h1>Workout.</h1><p id="introYear"></p></div><span class="private">Private</span></div>
     <nav class="tabs" role="tablist" aria-label="Workout sections">
       <button id="tab-workout" role="tab" aria-controls="view-workout" aria-selected="true" data-tab="workout">Workout</button>
       <button id="tab-progress" role="tab" aria-controls="view-progress" aria-selected="false" data-tab="progress">Progress</button>
       <button id="tab-weight" role="tab" aria-controls="view-weight" aria-selected="false" data-tab="weight">Weight</button>
+      <button id="logout" class="plain signout" type="button" hidden>Sign out</button>
     </nav>
     <div class="datebar">
       <button id="prev" class="icon-button" aria-label="Previous day">‹</button>
@@ -37,8 +32,6 @@
       <button id="today" class="plain today">Today</button>
     </div>
     <section id="view-workout" role="tabpanel" aria-labelledby="tab-workout">
-      <div class="workout-head"><div><p class="eyebrow" id="workoutDate"></p><h2 id="focus"></h2><p>5 exercises · 3 sets · 10 reps</p></div><div class="completion"><strong id="completionCount">0/5</strong><span>completed</span></div></div>
-      <div class="progress-track" aria-label="Exercises completed"><div id="completionBar"></div></div>
       <form id="workoutForm">
         <div id="exerciseList"></div>
         <label class="note-label">Workout notes <textarea id="notes" maxlength="1000" rows="2" placeholder="Optional"></textarea></label>
@@ -62,7 +55,6 @@
     </section>
     <section id="view-weight" role="tabpanel" aria-labelledby="tab-weight" hidden>
       <section class="panel checkin">
-        <div><p class="eyebrow">Body weight</p><h2>Weight check-in</h2><p class="muted">Your Thursday morning check-in, or any day you choose.</p></div>
         <form id="weightForm">
           <label for="weightInput">Body weight (lb)</label>
           <div class="weight-input"><input id="weightInput" type="number" step="0.1" min="0.1" max="1000" inputmode="decimal" placeholder="Enter weight" required><span>lb</span></div>
