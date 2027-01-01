@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-test('Workout uses the same accessible Good Business dark palette for screens, controls, charts and standalone chrome',()=>{
+test('Workout uses the accessible black and red palette for screens, controls, charts and standalone chrome',()=>{
   const html=readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
   const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
   const js=readFileSync(new URL('../public/workout/workout.js',import.meta.url),'utf8');
   const manifest=JSON.parse(readFileSync(new URL('../public/static/workout/manifest.webmanifest',import.meta.url),'utf8'));
   const colors=Object.fromEntries([...css.matchAll(/--([\w-]+):(#[0-9a-f]{6})\b/gi)].map(x=>[x[1],x[2]]));
   assert.equal(colors.paper,'#10100f');
-  assert.equal(colors.accent,'#ef502d');
+  assert.equal(colors.accent,'#ea3d46');
   assert.equal(manifest.theme_color,colors.paper);
   assert.equal(manifest.background_color,colors.paper);
   assert.match(html,/name="theme-color" content="#10100f"/);
