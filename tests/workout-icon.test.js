@@ -47,12 +47,19 @@ test('The sign-in mark has genuine alpha transparency and retains the separate H
 });
 
 
-test('Workout header uses its transparent brand mark and clean text navigation',()=>{
+test('Workout separates its transparent header brand and fixed native-style bottom navigation',()=>{
   const html=readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
   const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
-  assert.match(html,/<nav class="tabs"[^>]*>\s*<div class="nav-brand"><img src="\/workout\/workout-login-mark\.png\?v=mini-dumbbell" alt="Good Business"/);
+  const header=html.match(/<header class="app-header">[\s\S]*?<\/header>/)[0];
+  const footer=html.match(/<nav class="app-footer"[^>]*>[\s\S]*?<\/nav>/)[0];
+  assert.match(header,/<div class="nav-brand"><img src="\/workout\/workout-login-mark\.png\?v=mini-dumbbell" alt="Good Business"/);
   assert.match(css,/\.nav-brand img\{[^}]*background:transparent/);
-  assert.match(css,/\.tabs \.nav-tabs button\{[^}]*border:0/);
-  assert.match(css,/\.tabs \.nav-tabs button\[aria-selected=true\]\{color:var\(--ink\);font-weight:700\}/);
-  assert.doesNotMatch(css,/\.tabs button\[aria-selected=true\]\{[^}]*border-color:var\(--accent\)/);
+  assert.doesNotMatch(header,/data-tab=|id="quickWeight"/);
+  assert.equal([...footer.matchAll(/class="footer-button"/g)].length,3);
+  assert.ok(html.indexOf('<nav class="app-footer"')>html.indexOf('id="view-progress"'));
+  assert.match(css,/\.app-footer\{position:fixed;left:0;right:0;bottom:0;[^}]*safe-area-inset-bottom/);
+  assert.match(css,/#workspace\{padding-bottom:calc\(84px \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(css,/\.app-footer\{[^}]*backdrop-filter:blur\(16px\)/);
+  assert.match(css,/\.app-footer \.footer-button\{[^}]*min-height:64px[^}]*border:0/);
+  assert.match(css,/\.app-footer \.footer-button\[aria-selected=true\]\{color:var\(--ink\);font-weight:700\}/);
 });

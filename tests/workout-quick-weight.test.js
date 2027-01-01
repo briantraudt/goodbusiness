@@ -37,9 +37,13 @@ test('quick weight preserves the workout draft and only the final Save workout s
   const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
   assert.match(css,/\.save-row\{[^}]*position:static/);
   assert.doesNotMatch(css,/\.save-row\{[^}]*position:sticky/);
-  assert.match(html,/<nav[\s\S]*id="tab-progress"[\s\S]*id="quickWeight"[^>]*aria-label="Log today's weight"[^>]*>\s*<svg[\s\S]*<\/svg>\s*<\/button>[\s\S]*id="accountToggle"[^>]*aria-expanded="false"[^>]*>[\s\S]*id="accountMenu"[^>]*hidden[\s\S]*id="logout"/);
-  assert.doesNotMatch(html,/<span>Weight<\/span>/);
-  assert.match(css,/\.tabs \.nav-icon\{[^}]*width:44px[^}]*height:44px[^}]*border:0/);
+  const appHeader=html.match(/<header class="app-header">[\s\S]*?<\/header>/)[0];
+  const bottomNav=html.match(/<nav class="app-footer"[^>]*>[\s\S]*?<\/nav>/)[0];
+  assert.match(appHeader,/id="accountToggle"[^>]*aria-expanded="false"[^>]*>[\s\S]*id="accountMenu"[^>]*hidden[\s\S]*id="logout"/);
+  assert.doesNotMatch(appHeader,/id="tab-workout"|id="tab-progress"|id="quickWeight"/);
+  assert.match(bottomNav,/id="tab-workout"[\s\S]*<span>Workout<\/span>[\s\S]*id="tab-progress"[\s\S]*<span>Progress<\/span>[\s\S]*id="quickWeight"[^>]*aria-label="Log today's weight"[^>]*aria-haspopup="dialog"[\s\S]*<span>Weight<\/span>/);
+  assert.equal([...bottomNav.matchAll(/<span>Weight<\/span>/g)].length,1);
+  assert.match(css,/\.app-header \.nav-icon\{[^}]*width:44px[^}]*height:44px[^}]*border:0/);
   assert.match(html,/<section id="view-progress"[\s\S]*id="progressYear"[\s\S]*id="weightChart"[\s\S]*id="weightHistory"[\s\S]*id="exerciseProgress"/);
   assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="weightHistory"'));
   const weightModal=html.match(/<dialog id="weightDialog"[\s\S]*?<\/dialog>/)[0];

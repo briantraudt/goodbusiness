@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/workout/workout-brand-180.png?v=mini-dumbbell">
   <link rel="icon" type="image/png" sizes="48x48" href="/workout/workout-brand-48.png?v=mini-dumbbell">
   <link rel="manifest" href="/workout/manifest.webmanifest?v=gb-mini-dumbbell">
-  <link rel="stylesheet" href="./workout.css?v=weight-label">
+  <link rel="stylesheet" href="./workout.css?v=bottom-nav">
 </head>
 <body>
 <main class="shell">
@@ -26,26 +26,17 @@
     </form>
   </section>
   <div id="workspace" hidden>
-    <nav class="tabs" aria-label="Workout navigation">
+    <header class="app-header">
       <div class="nav-brand"><img src="/workout/workout-login-mark.png?v=mini-dumbbell" alt="Good Business" width="64" height="64"></div>
-      <div class="nav-tabs" role="tablist" aria-label="Workout sections">
-        <button id="tab-workout" role="tab" aria-controls="view-workout" aria-selected="true" data-tab="workout">Workout</button>
-        <button id="tab-progress" role="tab" aria-controls="view-progress" aria-selected="false" data-tab="progress">Progress</button>
-      </div>
-      <div class="nav-tools">
-        <button id="quickWeight" class="nav-icon" type="button" aria-label="Log today's weight" title="Log weight">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+      <div id="accountControl" class="account-control">
+        <button id="accountToggle" class="nav-icon" type="button" aria-label="Account" aria-expanded="false" aria-controls="accountMenu" title="Account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.7"/><path d="M5.9 18.5a6.3 6.3 0 0 1 12.2 0"/></svg>
         </button>
-        <div id="accountControl" class="account-control">
-          <button id="accountToggle" class="nav-icon" type="button" aria-label="Account" aria-expanded="false" aria-controls="accountMenu" title="Account">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.7"/><path d="M5.9 18.5a6.3 6.3 0 0 1 12.2 0"/></svg>
-          </button>
-          <div id="accountMenu" class="account-menu" hidden>
-            <button id="logout" class="signout" type="button" hidden>Sign out</button>
-          </div>
+        <div id="accountMenu" class="account-menu" hidden>
+          <button id="logout" class="signout" type="button" hidden>Sign out</button>
         </div>
       </div>
-    </nav>
+    </header>
     <div id="datebar" class="datebar">
       <div class="date-stepper">
         <button id="prev" class="icon-button" type="button" aria-label="Previous day">‹</button>
@@ -125,6 +116,15 @@
       </section>
       <section class="panel"><h2>All exercises</h2><div class="table-scroll"><table><thead><tr><th>Exercise</th><th>Sessions</th><th>First lb</th><th>Latest lb</th><th>Change lb</th><th>Resistance / variation</th></tr></thead><tbody id="exerciseSummary"></tbody></table></div></section>
     </section>
+    <nav class="app-footer" aria-label="Workout navigation">
+      <div class="footer-inner">
+        <div class="footer-tabs" role="tablist" aria-label="Workout sections">
+          <button id="tab-workout" class="footer-button" type="button" role="tab" aria-controls="view-workout" aria-selected="true" data-tab="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="6" width="4" height="12" rx="1"/><rect x="16" y="6" width="4" height="12" rx="1"/><path d="M8 12h8M2 10v4M22 10v4M2 12h2M20 12h2"/></svg><span>Workout</span></button>
+          <button id="tab-progress" class="footer-button" type="button" role="tab" aria-controls="view-progress" aria-selected="false" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 14l4-4 4 3 5-7"/><path d="M16 6h4v4"/></svg><span>Progress</span></button>
+        </div>
+        <button id="quickWeight" class="footer-button" type="button" aria-label="Log today's weight" aria-haspopup="dialog" aria-controls="weightDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 10a5 5 0 0 1 10 0M12 10l2-3"/></svg><span>Weight</span></button>
+      </div>
+    </nav>
   </div>
   <dialog id="weightDialog" class="weight-dialog" aria-labelledby="weightTitle">
     <form id="weightForm">
@@ -178,6 +178,6 @@
     <div id="photoFinish" class="photo-frame" role="img"></div>
   </dialog>
 </main>
-<script type="module" src="./workout.js?v=discard-dialog"></script>
+<script type="module" src="./workout.js?v=bottom-nav"></script>
 </body>
 </html>

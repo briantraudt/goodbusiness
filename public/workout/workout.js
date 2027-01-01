@@ -38,7 +38,7 @@ function syncDateControls(){
   $('dateText').parentElement.classList.toggle('is-current',selected===today());
   $('date').disabled=busy||plankTimer.running;
 }
-function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','progressYear','recapEdit','recapBack'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps,#situpReps,.exercise-help').forEach(x=>x.disabled=value);syncNumberKeys();syncDateControls();syncPlankControls();}
+function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','progressYear','recapEdit','recapBack'])$(id).disabled=value;document.querySelectorAll('.app-header button,.app-footer button,.exercise select,.set-toggle,#pushupReps,#situpReps,.exercise-help').forEach(x=>x.disabled=value);syncNumberKeys();syncDateControls();syncPlankControls();}
 async function raw(body,requestedYear=year){
   const res=await fetch('/api/workout'+(body?'':'?year='+encodeURIComponent(requestedYear)),{
     method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{}),...(body?.action==='clearPlank'?{keepalive:true}:{})
@@ -138,7 +138,7 @@ const dayRollover=watchWorkoutDay({
     return true;
   }
 });
-function selectTab(t){setAccountMenu(false);if(busy||t===tab)return;return confirmDiscard(()=>{tab=t;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();});}
+function selectTab(t){setAccountMenu(false);if(busy||t===tab)return;return confirmDiscard(()=>{tab=t;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();window.scrollTo?.(0,0);});}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function changeDate(day){
   if(!validDay(day)||busy||pendingDiscard){syncDateControls();return false;}
