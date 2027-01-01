@@ -65,6 +65,11 @@
       <section class="panel"><h2>Weight history</h2><div id="weightChart" class="chart"></div><div id="weightHistory" class="history"></div></section>
     </section>
   </div>
+  <dialog id="photoDialog" class="photo-dialog" aria-labelledby="photoTitle">
+    <div class="photo-dialog-head"><h2 id="photoTitle"></h2><button type="button" id="photoClose" class="plain" aria-label="Close demonstration">Close</button></div>
+    <div id="photoStart" class="photo-frame" role="img"></div>
+    <div id="photoFinish" class="photo-frame" role="img"></div>
+  </dialog>
   <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
 </main>
 <script type="module" src="./workout.js"></script>
