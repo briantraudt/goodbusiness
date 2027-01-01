@@ -30,7 +30,7 @@ export default async function handler(req, res) {
   const name = clean(body.name, 100).replace(/[\r\n]/g, " ");
   const email = clean(body.email, 254).toLowerCase();
   const requestId = clean(body.requestId, 36);
-  if (idea.length < 10 || !audienceOptions.has(audience) || !budgetOptions.has(budget) || !timingOptions.has(timing) || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(requestId)) {
+  if (!idea || !audienceOptions.has(audience) || !budgetOptions.has(budget) || !timingOptions.has(timing) || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(requestId)) {
     return res.status(400).json({ error: "Please complete the idea, project details, and contact information." });
   }
   if (!process.env.RESEND_API_KEY) {
