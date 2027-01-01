@@ -212,7 +212,8 @@ body:has(#login:not([hidden])){background:var(--paper);color:var(--ink)}
 body:has(#login:not([hidden])) .shell{display:grid;align-items:center;min-height:100vh;min-height:100svh;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 #login{width:min(100%,360px);max-width:none;padding:0;margin:0 auto}
 #login .login-brand{display:grid;justify-items:center;margin:0;text-align:center}
-#login .login-brand img{display:block;width:172px;height:172px;object-fit:contain}
+/* Keep the Home Screen icon opaque, but visually knock out its black backing on the sign-in page. */
+#login .login-brand img{display:block;width:172px;height:172px;object-fit:contain;background:transparent;mix-blend-mode:lighten}
 #login form{gap:16px;margin-top:22px}
 #login label{color:var(--ink);font-size:13px;font-weight:600}
 #login input{width:100%;min-height:48px;border:1px solid var(--field-border);border-radius:9px;background:var(--surface);color:var(--ink);font-size:16px;color-scheme:dark}

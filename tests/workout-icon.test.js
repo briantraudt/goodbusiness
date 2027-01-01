@@ -22,3 +22,9 @@ test('Workout has sized Home Screen icons and a scoped standalone app manifest',
   }
   assert.deepEqual(manifest.icons.map(x=>x.sizes),['192x192','512x512']);
 });
+
+
+test('On the dark sign-in page the logo backing blends into the page, without modifying app icons',()=>{
+  const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
+  assert.match(css,/#login \.login-brand img\{[^}]*background:transparent;mix-blend-mode:lighten/);
+});
