@@ -28,11 +28,11 @@ export const exercises = {
 };
 export const week = [
   {focus:'Light recovery',ids:['bird','torso','shoulder','recoveryleg','heel']},
-  {focus:'Chest & triceps',ids:['pushups','chestpress','fly','pushdown','rotation']},
+  {focus:'Chest & triceps',ids:['pullapart','chestpress','fly','pushdown','rotation']},
   {focus:'Back & biceps',ids:['dbrow','bandrow','curl','hammer','pullapart']},
   {focus:'Legs & glutes',ids:['squat','bridge','legext','sideleg','hipband']},
   {focus:'Abs & core',ids:['crunch','deadbug','reverse','bird','heel']},
-  {focus:'Shoulders & chest',ids:['lateral','chestpress','pushups','front','pullapart']},
+  {focus:'Shoulders & chest',ids:['lateral','chestpress','rotation','front','pullapart']},
   {focus:'Legs & arms',ids:['bridge','squat','sideleg','hammer','pushdown']},
 ];
 export function validDay(day) {
@@ -55,7 +55,7 @@ export function addDays(day,delta) {
 }
 export const emptyEntry=id=>({id,weight:null,variation:'',reps:[null,null,null]});
 const finite=(x,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=max;
-export function normalizeWorkout(day,entries,notes='') {
+export function normalizeWorkout(day,entries,notes='',pushupReps=null,pushupVariation='') {
   const ids=planForDay(day).ids;
   if(!Array.isArray(entries)||entries.length!==5||typeof notes!=='string'||notes.length>1000)throw Error('Check the five exercises and notes.');
   const result=ids.map((id,index)=>{
@@ -67,7 +67,9 @@ export function normalizeWorkout(day,entries,notes='') {
     if(['band','mobility'].includes(exercises[id].type)&&e.weight!==null)throw Error('Record band or unweighted resistance as a variation, not pounds.');
     return {id,weight:e.weight===null?null:Math.round(e.weight*10)/10,variation:e.variation.trim(),reps:e.reps};
   });
-  return {entries:result,notes:notes.trim()};
+  if(pushupReps!==null&&(!Number.isInteger(pushupReps)||pushupReps<0||pushupReps>999))throw Error('Enter a whole push-up count between 0 and 999.');
+  if(!['','Standard','Incline','Knees'].includes(pushupVariation))throw Error('Choose a valid push-up variation.');
+  return {entries:result,notes:notes.trim(),pushup_reps:pushupReps,pushup_variation:pushupReps===null?'':pushupVariation||'Standard'};
 }
 export function normalizeBodyWeight(value) {
   if(!finite(value,1000)||value<=0)throw Error('Enter a valid body weight in pounds.');
@@ -79,6 +81,9 @@ export const repsTotal=e=>e.reps.reduce((a,b)=>a+(b??0),0);
 export const loggedEntry=e=>e.reps.some(r=>typeof r==='number'&&r>0);
 export const completeEntry=e=>e.reps.every(r=>typeof r==='number'&&r>=10);
 export function exerciseHistory(sessions,id) {
+  if(id==='pushups')return sessions.filter(s=>Number.isInteger(s.pushup_reps)&&s.pushup_reps>=0)
+    .map(s=>({id,day:s.day,total:s.pushup_reps,reps:[s.pushup_reps],weight:null,variation:s.pushup_variation||'Standard'}))
+    .sort((a,b)=>a.day.localeCompare(b.day));
   return sessions.flatMap(s=>s.entries.filter(e=>e.id===id&&loggedEntry(e)).map(e=>({...e,day:s.day,total:repsTotal(e)}))).sort((a,b)=>a.day.localeCompare(b.day));
 }
 export function summarizeExercise(sessions,id) {
@@ -93,7 +98,7 @@ export function summarizeExercise(sessions,id) {
     bestReps:history.length?Math.max(...history.map(e=>e.total)):null};
 }
 export function summarizeYear(sessions) {
-  return {days:sessions.filter(s=>s.entries.some(loggedEntry)).length,
+  return {days:sessions.filter(s=>s.entries.some(loggedEntry)||(s.pushup_reps??0)>0).length,
     completed:sessions.filter(s=>s.entries.length===5&&s.entries.every(completeEntry)).length,
-    reps:sessions.reduce((sum,s)=>sum+s.entries.reduce((total,e)=>total+repsTotal(e),0),0)};
+    reps:sessions.reduce((sum,s)=>sum+s.entries.reduce((total,e)=>total+repsTotal(e),0)+(s.pushup_reps??0),0)};
 }

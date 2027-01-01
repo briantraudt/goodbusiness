@@ -5,7 +5,7 @@ import {createWorkoutHandler} from '../api/workout.js';
 test('calendar and five exercise rotation',()=>{
   assert.equal(planForDay('2027-01-01').focus,'Shoulders & chest');
   assert.equal(planForDay('2027-01-03').focus,'Light recovery');
-  assert.equal(week.every(x=>x.ids.length===5&&new Set(x.ids).size===5),true);
+  assert.equal(week.every(x=>x.ids.length===5&&new Set(x.ids).size===5&&!x.ids.includes('pushups')),true);
   assert.equal(validDay('2027-02-29'),false);
   assert.equal(addDays('2027-12-31',1),'2028-01-01');
   assert.equal(todayCentral(new Date('2027-01-02T02:00:00Z')),'2027-01-01');
@@ -45,11 +45,12 @@ test('API signs in only the existing owner, validates saves and scopes writes',a
     from(t){table=t;return q;}};
   const handler=createWorkoutHandler({env,makeClient:()=>db});
   let res=response();await handler({method:'POST',headers:{},body:{action:'login',email:'owner@example.invalid',password:'mock'}},res);assert.equal(res.code,200);assert.equal(res.body.token,'mock-a');
+  assert.equal(res.body.refresh_token,undefined);assert.match(res.headers['Set-Cookie'],/HttpOnly; Secure; SameSite=Strict; Max-Age=2592000/);
   const headers={authorization:'Bearer mock-a'};
   res=response();await handler({method:'POST',headers,body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:0}},res);assert.equal(res.code,400);
   const entries=planForDay('2027-01-01').ids.map(emptyEntry);entries[0].weight=10;entries[0].reps=[10,10,10];
-  res=response();await handler({method:'POST',headers,body:{action:'saveWorkout',day:'2027-01-01',revision:null,entries,notes:'Test'}},res);
-  assert.equal(res.code,200);assert.equal(table,'gb_workout_sessions');assert.equal(inserted.owner_id,owner);assert.equal(inserted.entries[0].weight,10);
+  res=response();await handler({method:'POST',headers,body:{action:'saveWorkout',day:'2027-01-01',revision:null,entries,notes:'Test',pushup_reps:12,pushup_variation:'Incline'}},res);
+  assert.equal(res.code,200);assert.equal(table,'gb_workout_sessions');assert.equal(inserted.owner_id,owner);assert.equal(inserted.entries[0].weight,10);assert.equal(inserted.pushup_reps,12);assert.equal(inserted.pushup_variation,'Incline');
   res=response();await handler({method:'POST',headers,body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:210.1,owner_id:'other'}},res);
   assert.equal(res.code,200);assert.equal(table,'gb_weight_checkins');assert.equal(inserted.owner_id,owner);assert.equal(inserted.weight_lb,210.1);
 });
@@ -67,7 +68,41 @@ test('the first seven calendar days have a matching illustration for every exerc
       assert.ok(photo.asset.endsWith('.webp')&&photo.height>200&&photo.height<400&&photo.y>=0&&photo.y<=100);
     }
   }
+  covered.add('pushups'); // Daily finisher has its own image.
+  assert.ok(demonstration('pushups').asset.endsWith('.webp'));
   assert.deepEqual([...covered].sort(),[...illustrationIds].sort());
   assert.equal(new Set(illustrationIds.map(id=>{const p=demonstration(id);return p.asset+':'+p.y;})).size,25);
   for(const d of ['2026-12-31','2027-01-08','2027-12-31','2028-01-01'])assert.equal(showIllustrations(d),false);
+});
+
+test('remembered session restores using a private rotating cookie and logout clears it',async()=>{
+  let refreshed,revoked;
+  const db={auth:{
+    refreshSession:async({refresh_token})=>{refreshed=refresh_token;return {data:{user:{id:owner},session:{access_token:'new-a',refresh_token:'new-r'}}};},
+    admin:{signOut:async(jwt,scope)=>{revoked=[jwt,scope];return {error:null};}}
+  }};
+  const handler=createWorkoutHandler({env,makeClient:()=>db});
+  let res=response();
+  await handler({method:'POST',headers:{},body:{action:'refresh'}},res);
+  assert.equal(res.code,401);assert.equal(refreshed,undefined);
+  const headers={cookie:'__Secure-gb_workout_refresh=previous-r',origin:'https://www.goodbusinesshq.com',host:'www.goodbusinesshq.com','sec-fetch-site':'same-origin'};
+  res=response();await handler({method:'POST',headers,body:{action:'refresh'}},res);
+  assert.equal(res.code,200);assert.equal(refreshed,'previous-r');assert.equal(res.body.token,'new-a');assert.equal(res.body.refresh_token,undefined);
+  assert.match(res.headers['Set-Cookie'],/__Secure-gb_workout_refresh=new-r; Path=\/api\/workout; HttpOnly; Secure; SameSite=Strict/);
+  res=response();await handler({method:'POST',headers:{...headers,origin:'https://example.invalid','sec-fetch-site':'cross-site'},body:{action:'refresh'}},res);
+  assert.equal(res.code,403);
+  res=response();await handler({method:'POST',headers,body:{action:'logout'}},res);
+  assert.equal(res.code,200);assert.deepEqual(revoked,['new-a','local']);assert.match(res.headers['Set-Cookie'],/Max-Age=0/);
+});
+test('finisher is independent, validates count and reports push-up progress',()=>{
+  const day='2027-01-01',entries=planForDay(day).ids.map(emptyEntry);
+  assert.throws(()=>normalizeWorkout(day,entries,'',-1,'Standard'));
+  assert.throws(()=>normalizeWorkout(day,entries,'',2.5,'Standard'));
+  assert.throws(()=>normalizeWorkout(day,entries,'',12,'Other'));
+  const a={day,...normalizeWorkout(day,entries,'',9,'Incline')};
+  const b={day:'2027-01-08',...normalizeWorkout('2027-01-08',entries,'',12,'Standard')};
+  const s=summarizeExercise([a,b],'pushups');assert.equal(s.bestReps,12);assert.equal(s.latestReps,12);assert.equal(s.count,2);
+  assert.deepEqual(summarizeYear([a,b]),{days:2,completed:0,reps:21});
+  assert.equal(normalizeWorkout(day,entries,'',0,'Incline').pushup_reps,0);
+  assert.equal(normalizeWorkout(day,entries,'',null,'Incline').pushup_variation,'');
 });

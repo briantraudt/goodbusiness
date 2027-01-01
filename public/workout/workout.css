@@ -96,3 +96,12 @@ input[type=date]{min-width:0}
  .date-stepper .date-text{font-size:13px}
  .datebar .today{padding:0 9px;font-size:13px}
 }
+
+.auth-loading{margin:30px 0;color:var(--muted);font-size:14px;text-align:center}
+.finisher{border:1px solid #aec9b4;background:white;border-radius:var(--radius);padding:18px 20px;margin-top:12px;min-width:0;max-width:100%}
+.finisher h3{font-size:17px;letter-spacing:-.25px;margin:0;line-height:1.25}
+.finisher .cue{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.45}
+.finisher .exercise-picture{margin:0 auto 12px}
+.finisher-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.finisher-fields input,.finisher-fields select{width:100%;min-width:0;font-size:16px}
+@media(max-width:620px){.finisher{padding:15px}}
