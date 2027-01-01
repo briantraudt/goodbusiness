@@ -1,4 +1,5 @@
 import {exercises,week,todayCentral,validDay,planForDay,addDays,emptyEntry,normalizeWorkout,normalizeBodyWeight,repsTotal,loggedEntry,completeEntry,exerciseHistory,summarizeExercise,summarizeYear} from './plan.js';
+import {showIllustrations,illustrationPosition} from './week-one.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const dateFormat=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});
@@ -37,7 +38,6 @@ async function loadYear(y){
   sessions=(data.sessions||[]).sort(byDay);
   weights=(data.weights||[]).map(w=>({...w,weight_lb:Number(w.weight_lb)})).sort(byDay);
   year=y;
-  $('introYear').textContent=year+' strength and health journal';
 }
 function signOut(){
   token='';refreshToken='';sessions=[];weights=[];dirty=false;
@@ -51,7 +51,7 @@ $('loginForm').onsubmit=async e=>{
     const data=await raw({action:'login',...Object.fromEntries(new FormData(e.target))});
     token=data.token;refreshToken=data.refresh_token;selected=today();await loadYear(selected.slice(0,4));
     $('loginForm').reset();$('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;
-    tab='workout';render();notice('Signed in');
+    tab='workout';render();
   }catch(err){token='';refreshToken='';notice(err.message,true);}finally{button.disabled=false;}
 };
 function discardOK(){return !dirty||window.confirm('Discard unsaved changes?');}
@@ -88,13 +88,23 @@ function inputField(label,cls,type,value,extra={}){
 }
 function renderWorkout(){
   const plan=planForDay(selected),saved=currentSession(),records=saved?.entries??plan.ids.map(emptyEntry);
-  $('workoutDate').textContent=dateLabel(selected);$('focus').textContent=plan.focus;$('notes').value=saved?.notes??'';
-  $('workoutState').textContent=saved?'Saved workout':'Not logged';
+  $('notes').value=saved?.notes??'';
+  $('workoutState').textContent=saved?'Saved workout':'';
   $('exerciseList').replaceChildren();
   for(const entry of records){
     const ex=exercises[entry.id],card=el('article',undefined,'exercise');card.dataset.exercise=entry.id;
-    const head=el('div',undefined,'exercise-head'),name=el('div');name.append(el('h3',ex.name),el('p',ex.cue,'cue'));
+    const illustrated=showIllustrations(selected);
+    const head=el('div',undefined,'exercise-head'),name=el('div');name.append(el('h3',ex.name));
+    if(illustrated||ex.alternating||ex.cue.includes('anchor')||ex.type==='mobility')name.append(el('p',ex.cue,'cue'));
     const quick=el('button','All 10','quick');quick.type='button';head.append(name,quick);card.append(head);
+    if(illustrated){
+      card.classList.add('illustrated');
+      const picture=el('div',undefined,'exercise-picture');
+      picture.setAttribute('role','img');
+      picture.setAttribute('aria-label','Illustration of '+ex.name+'. '+ex.cue);
+      picture.style.backgroundPosition=illustrationPosition(entry.id);
+      card.append(picture);
+    }
     const fields=el('div',undefined,'exercise-fields'+(['band','mobility'].includes(ex.type)?' no-weight':''));
     if(!['band','mobility'].includes(ex.type)){
       const f=inputField(ex.type==='weight'?'Weight (lb each)':'Added weight (lb)','weight','number',entry.weight,{min:'0',max:'1000',step:'0.1',inputMode:'decimal',placeholder:'—'});
@@ -113,7 +123,7 @@ function renderWorkout(){
     if(prev){
       const bits=[prev.weight!==null?numeric(prev.weight)+' lb':null,prev.variation||null,prev.reps.map(x=>x??'—').join(' / ')+' reps'].filter(Boolean);
       card.append(el('p','Last: '+dateLabel(prev.day,true)+' · '+bits.join(' · '),'last'));
-    }else card.append(el('p','No previous entry','last'));
+    }
     $('exerciseList').append(card);
   }
   updateCompletion();
@@ -126,8 +136,7 @@ function currentFields(){
   });
 }
 function updateCompletion(){
-  const records=currentFields(),count=records.filter(completeEntry).length;
-  $('completionCount').textContent=count+'/5';$('completionBar').style.width=(count*20)+'%';
+  const records=currentFields();
   [...document.querySelectorAll('.exercise')].forEach((c,i)=>c.classList.toggle('complete',completeEntry(records[i])));
 }
 function markDirty(){dirty=true;if(tab==='workout'){$('workoutState').textContent='Unsaved changes';updateCompletion();}}

@@ -53,3 +53,20 @@ test('API signs in only the existing owner, validates saves and scopes writes',a
   res=response();await handler({method:'POST',headers,body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:210.1,owner_id:'other'}},res);
   assert.equal(res.code,200);assert.equal(table,'gb_weight_checkins');assert.equal(inserted.owner_id,owner);assert.equal(inserted.weight_lb,210.1);
 });
+
+test('the first seven calendar days have a matching illustration for every exercise and no later days do', async () => {
+  const {showIllustrations,illustrationIds,illustrationPosition}=await import('../public/workout/week-one.js');
+  const {planForDay}=await import('../public/workout/plan.js');
+  const covered=new Set();
+  for(let i=1;i<=7;i++){
+    const d='2027-01-0'+i;
+    assert.equal(showIllustrations(d),true);
+    for(const id of planForDay(d).ids){
+      covered.add(id);
+      assert.match(illustrationPosition(id),/^(0|25|50|75|100)% (0|25|50|75|100)%$/);
+    }
+  }
+  assert.deepEqual([...covered].sort(),[...illustrationIds].sort());
+  assert.equal(new Set(illustrationIds.map(illustrationPosition)).size,25);
+  for(const d of ['2026-12-31','2027-01-08','2027-12-31','2028-01-01'])assert.equal(showIllustrations(d),false);
+});
