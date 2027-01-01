@@ -1,2 +1,2 @@
-/* Good Business brand accent — sampled from the approved Handstacks hover mark. */
-:root{--gb-accent:#e50026;--gb-on-accent:#ffffff}
+/* Good Business shared palette. Brand red is defined here; use neutral text on dark surfaces for contrast. */
+:root{--gb-accent:#e50026;--gb-on-accent:#fafafa;--gb-black:#101010;--gb-white:#fafafa;--gb-light-muted:#626262;--gb-light-line:#d9d9d9;--gb-light-soft:#f0f0f0;--gb-dark-surface:#1d1d1d;--gb-dark-field:#282828;--gb-dark-muted:#b5b5b5;--gb-dark-line:#3e3e3e}

@@ -8,8 +8,8 @@
 }
 :root {
   color-scheme: light;
-  --bg: #f8f6f3;
-  --ink: #10100f;
+  --bg: var(--gb-white);
+  --ink: var(--gb-black);
   --accent: var(--gb-accent);
   --line: #bdbab5;
   --subtle-line: #d4d0cb;

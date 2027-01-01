@@ -8,7 +8,7 @@ test('Workout uses the accessible black and red palette for screens, controls, c
   const js=readFileSync(new URL('../public/workout/workout.js',import.meta.url),'utf8');
   const manifest=JSON.parse(readFileSync(new URL('../public/static/workout/manifest.webmanifest',import.meta.url),'utf8'));
   const colors=Object.fromEntries([...css.matchAll(/--([\w-]+):(#[0-9a-f]{6})\b/gi)].map(x=>[x[1],x[2]]));
-  assert.equal(colors.paper,'#10100f');
+  assert.equal(colors.paper,'#101010');
   const brand=readFileSync(new URL('../public/brand-accent.css',import.meta.url),'utf8');
   const brandAccent=brand.match(/--gb-accent:\s*(#[0-9a-f]{6})/i)?.[1];
   assert.equal(brandAccent,'#e50026');
@@ -22,7 +22,7 @@ test('Workout uses the accessible black and red palette for screens, controls, c
   assert.doesNotMatch(css,/filter:url\(#workout-brand-crimson\)/);
   assert.equal(manifest.theme_color,colors.paper);
   assert.equal(manifest.background_color,colors.paper);
-  assert.match(html,/name="theme-color" content="#10100f"/);
+  assert.match(html,/name="theme-color" content="#101010"/);
   assert.match(html,/name="color-scheme" content="dark"/);
   assert.match(css,/color-scheme:dark/);
   assert.doesNotMatch(css,/--green|--white|#286247|#7ca78c|background:\s*(?:white|#fff\b)/i);
