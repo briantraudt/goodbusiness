@@ -185,8 +185,9 @@ input[type=date]{min-width:0}
 .weight-dialog form{display:grid;gap:12px}
 .weight-entry-row{display:flex;align-items:center;gap:8px;min-width:0}
 .weight-dialog .weight-input{display:flex;align-items:center;flex:1;min-width:0;min-height:54px;border:1px solid var(--field-border);border-radius:9px;background:var(--field);padding:10px 14px;gap:8px}
-.weight-dialog #weightInput{flex:1;min-width:0;font-size:22px;font-weight:650;line-height:1.2;outline:none;font-variant-numeric:tabular-nums}
-.weight-dialog #weightInput:empty::before{content:attr(data-placeholder);color:var(--muted);font-size:18px;font-weight:400}
+.weight-dialog .weight-value{display:grid;gap:3px;flex:1;min-width:0;padding-right:28px}
+.weight-dialog #weightTitle{margin:0;color:var(--muted);font-size:13px;font-weight:600;line-height:1.2}
+.weight-dialog #weightInput{display:block;min-width:0;min-height:1.2em;font-size:22px;font-weight:650;line-height:1.2;outline:none;font-variant-numeric:tabular-nums}
 .weight-dialog .weight-input span{flex:0 0 auto;color:var(--muted)}
 .weight-dialog .number-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .weight-dialog .number-key{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-size:20px;font-weight:550;font-variant-numeric:tabular-nums;padding:0;touch-action:manipulation}

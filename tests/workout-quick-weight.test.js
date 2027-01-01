@@ -44,7 +44,9 @@ test('quick weight preserves the workout draft and only the final Save workout s
   assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="weightHistory"'));
   const weightModal=html.match(/<dialog id="weightDialog"[\s\S]*?<\/dialog>/)[0];
   assert.doesNotMatch(weightModal,/weightDate|deleteWeight|Remove entry|Edit weight|Log weight|Cancel/);
-  assert.match(weightModal,/id="weightTitle" class="sr-only"/);
+  assert.match(weightModal,/<div class="weight-value"><h2 id="weightTitle">Weight<\/h2><output id="weightInput"/);
+  assert.match(css,/\.weight-dialog #weightTitle\{[^}]*font-size:13px/);
+  assert.doesNotMatch(weightModal,/id="weightTitle" class="sr-only"/);
   assert.match(weightModal,/id="weightClose"[^>]*aria-label="Close entry"/);
   assert.doesNotMatch(weightModal,/<input\b|<textarea\b|contenteditable/);
   assert.match(weightModal,/<output id="weightInput"/);
@@ -195,6 +197,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
     ids.pushupReps.onclick();type('23');await ids.weightForm.onsubmit(submit);
     ids.quickWeight.onclick();await tick();
     assert.equal(ids.weightDialog.open,true);
+    assert.equal(ids.weightTitle.textContent,'Weight');
     assert.equal(ids.weightInput.value,'');
     assert.equal(ids.weightUnit.hidden,false);
     assert.equal(ids.numberDecimal.hidden,false);
@@ -210,6 +213,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(requests.filter(b=>b.action==='saveWorkout').length,0);
     ids.quickWeight.onclick();await tick();
     assert.equal(Number(ids.weightInput.value),213.4);
+    assert.equal(ids.weightTitle.textContent,'Weight');
     // An editing session replaces the prefilled number on the first digit.
     type('212.9');assert.equal(ids.weightInput.value,'212.9');fail=true;
     await ids.weightForm.onsubmit(submit);

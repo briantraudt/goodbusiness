@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/workout/workout-brand-180.png?v=mini-dumbbell">
   <link rel="icon" type="image/png" sizes="48x48" href="/workout/workout-brand-48.png?v=mini-dumbbell">
   <link rel="manifest" href="/workout/manifest.webmanifest?v=gb-mini-dumbbell">
-  <link rel="stylesheet" href="./workout.css?v=header-brand">
+  <link rel="stylesheet" href="./workout.css?v=weight-label">
 </head>
 <body>
 <main class="shell">
@@ -128,9 +128,8 @@
   </div>
   <dialog id="weightDialog" class="weight-dialog" aria-labelledby="weightTitle">
     <form id="weightForm">
-      <h2 id="weightTitle" class="sr-only">Weight</h2>
       <div class="weight-entry-row">
-        <div class="weight-input"><output id="weightInput" tabindex="-1" aria-label="Body weight in pounds" aria-live="polite" data-placeholder="Weight"></output><span id="weightUnit">lb</span></div>
+        <div class="weight-input"><div class="weight-value"><h2 id="weightTitle">Weight</h2><output id="weightInput" tabindex="-1" aria-label="Body weight in pounds" aria-live="polite" data-placeholder="Weight"></output></div><span id="weightUnit">lb</span></div>
         <button id="weightClose" class="weight-close" type="button" aria-label="Close entry" title="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
