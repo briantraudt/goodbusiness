@@ -35,6 +35,8 @@ test("valid intake sends a structured email with reply-to and idempotency", asyn
     assert.match(sent.body.text, /Budget: \$100–249/);
     assert.match(sent.body.text, /A simple app that tracks my workouts/);
     assert.equal(sent.options.headers["Idempotency-Key"], `custom-build/${valid.requestId}`);
+    assert.equal((await invoke({...valid, idea: "CRM"})).code, 200);
+    assert.match(sent.body.text, /Idea:\nCRM/);
   } finally {
     globalThis.fetch = previousFetch;
     if (previousKey === undefined) delete process.env.RESEND_API_KEY;
@@ -42,7 +44,7 @@ test("valid intake sends a structured email with reply-to and idempotency", asyn
   }
 });
 test("reject invalid data, invalid JSON and non-POST requests", async () => {
-  assert.equal((await invoke({...valid, idea: "short"})).code, 400);
+  assert.equal((await invoke({...valid, idea: "   "})).code, 400);
   assert.equal((await invoke({...valid, audience: "?"})).code, 400);
   assert.equal((await invoke({...valid, email: "invalid"})).code, 400);
   assert.equal((await invoke({...valid, requestId: "bad"})).code, 400);
