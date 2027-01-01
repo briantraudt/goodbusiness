@@ -10,7 +10,7 @@ test("the homepage keeps the core experience and links to About", () => {
   assert.match(html, /href="mailto:info@goodbusinesshq\.com">Contact/);
   assert.match(html, /Custom apps from \$100/);
   assert.match(html, /id="build-dialog"/);
-  assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1><nav aria-label="Portfolio">[\s\S]*?<\/nav><a class="build-link"[^>]*>Custom apps from \$100/);
+  assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1><a class="build-link"[^>]*>Custom apps from \$100[\s\S]*?<\/a><nav aria-label="Portfolio">/);
   const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
   assert.doesNotMatch(header, /href="\/about\/"|mailto:/);
   const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
