@@ -5,8 +5,8 @@
   "start_url": "/workout",
   "scope": "/workout",
   "display": "standalone",
-  "background_color": "#f7f7f4",
-  "theme_color": "#f7f7f4",
+  "background_color": "#10100f",
+  "theme_color": "#10100f",
   "icons": [
     {
       "src": "/workout/workout-brand-192.png",

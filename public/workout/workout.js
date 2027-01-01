@@ -436,16 +436,16 @@ function chart(container,points,label){
   const x=p=>points.length===1?(w+left-right)/2:left+(Date.parse(p.day)-first)/span*(w-left-right);
   const y=v=>top+(high-v)/(high-low)*(h-top-bottom);
   const svg=svgNode('svg',{viewBox:`0 0 ${w} ${h}`,role:'img','aria-label':label+' over time'});
-  svg.append(svgNode('text',{x:left,y:13,fill:'#68746f','font-size':11},label));
+  svg.append(svgNode('text',{x:left,y:13,fill:'var(--muted)','font-size':11},label));
   for(let i=0;i<4;i++){
     const v=low+(high-low)*i/3,yy=y(v);
-    svg.append(svgNode('line',{x1:left,x2:w-right,y1:yy,y2:yy,stroke:'#dce3dd','stroke-width':1}));
-    svg.append(svgNode('text',{x:left-8,y:yy+4,fill:'#68746f','font-size':10,'text-anchor':'end'},numeric(v)));
+    svg.append(svgNode('line',{x1:left,x2:w-right,y1:yy,y2:yy,stroke:'var(--line)','stroke-width':1}));
+    svg.append(svgNode('text',{x:left-8,y:yy+4,fill:'var(--muted)','font-size':10,'text-anchor':'end'},numeric(v)));
   }
-  if(points.length>1)svg.append(svgNode('polyline',{points:points.map(p=>x(p)+','+y(p.value)).join(' '),fill:'none',stroke:'#3d7758','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'}));
-  for(const p of points){const node=svgNode('circle',{cx:x(p),cy:y(p.value),r:points.length>40?2:3.5,fill:'#3d7758'});node.append(svgNode('title',{},dateLabel(p.day,true)+': '+numeric(p.value)));svg.append(node);}
-  svg.append(svgNode('text',{x:left,y:h-9,fill:'#68746f','font-size':11},dateLabel(points[0].day,true)));
-  if(points.length>1)svg.append(svgNode('text',{x:w-right,y:h-9,fill:'#68746f','font-size':11,'text-anchor':'end'},dateLabel(points.at(-1).day,true)));
+  if(points.length>1)svg.append(svgNode('polyline',{points:points.map(p=>x(p)+','+y(p.value)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  for(const p of points){const node=svgNode('circle',{cx:x(p),cy:y(p.value),r:points.length>40?2:3.5,fill:'var(--accent)'});node.append(svgNode('title',{},dateLabel(p.day,true)+': '+numeric(p.value)));svg.append(node);}
+  svg.append(svgNode('text',{x:left,y:h-9,fill:'var(--muted)','font-size':11},dateLabel(points[0].day,true)));
+  if(points.length>1)svg.append(svgNode('text',{x:w-right,y:h-9,fill:'var(--muted)','font-size':11,'text-anchor':'end'},dateLabel(points.at(-1).day,true)));
   container.append(svg);
 }
 
