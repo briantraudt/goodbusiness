@@ -11,9 +11,12 @@ test('Workout uses the accessible black and red palette for screens, controls, c
   assert.equal(colors.paper,'#10100f');
   const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   const brandAccent=home.match(/--gb-accent:\s*(#[0-9a-f]{6})/i)?.[1];
-  assert.equal(brandAccent,'#d12431');
+  assert.equal(brandAccent,'#be2034');
   assert.equal(colors.accent,brandAccent);
-  assert.equal(colors['accent-text'],'#f34141');
+  assert.equal(colors['accent-text'],'#ef4650');
+  assert.equal(colors['accent-text'],home.match(/--gb-accent-text:\s*(#[0-9a-f]{6})/i)?.[1]);
+  assert.match(html,/id="workout-brand-crimson"/);
+  assert.match(css,/filter:url\(#workout-brand-crimson\)/);
   assert.equal(manifest.theme_color,colors.paper);
   assert.equal(manifest.background_color,colors.paper);
   assert.match(html,/name="theme-color" content="#10100f"/);

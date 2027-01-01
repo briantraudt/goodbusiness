@@ -7,14 +7,17 @@ test("the homepage contains only its hero, custom-app offer and footer navigatio
   const html = read("public/index.html");
   assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1>/);
   assert.match(html, /href="\/about\/">About<\/a>/);
-  assert.match(html, /href="mailto:brian@goodbusinesshq\.com">Contact/);
+  assert.match(html, /href="mailto:brian@goodbusinesshq\.com" aria-label="Contact Good Business"/);
   assert.match(html, /Custom apps from \$100/);
   assert.match(html, /id="build-dialog"/);
   assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1><a class="build-link"[^>]*>Custom apps from \$100[\s\S]*?<\/a><\/main>/);
   const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
-  assert.doesNotMatch(header, /href="\/(?:portfolio|about)\/"|mailto:/);
+  assert.doesNotMatch(header, /href="\/(?:portfolio|about)\/"/);
+  assert.match(header, /class="contact-icon" href="mailto:brian@goodbusinesshq\.com" aria-label="Contact Good Business"[^>]*><svg/);
   const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
-  assert.match(footer, /href="\/portfolio\/">Portfolio<\/a>.*href="\/about\/">About<\/a>.*href="mailto:brian@goodbusinesshq\.com">Contact<\/a>/);
+  assert.match(footer, /href="\/about\/">About<\/a>.*href="\/portfolio\/">Portfolio<\/a>/);
+  assert.equal((footer.match(/<a /g) || []).length, 2);
+  assert.doesNotMatch(footer, /mailto:/);
   assert.doesNotMatch(footer, /Austin, (?:Texas|TX)/);
   const main = html.match(/<main>[\s\S]*?<\/main>/)[0];
   assert.doesNotMatch(main, /<img|<nav|aria-label="Portfolio"/);
@@ -51,8 +54,11 @@ test("About is a dedicated, discoverable page with a way back home", () => {
   assert.ok(read("public/static/sitemap.xml").includes("https://www.goodbusinesshq.com/about/"));
 });
 
-test("the public brand uses the owner-approved red accent", () => {
-  for (const path of ["public/index.html", "public/portfolio/index.html", "public/about/index.html", "public/build/build.css", "public/contact/index.html"]) {
+test("the homepage and its intake use the deeper crimson without changing other pages", () => {
+  for (const path of ["public/index.html", "public/build/build.css"]) {
+    assert.ok(read(path).includes("#be2034"), path);
+  }
+  for (const path of ["public/portfolio/index.html", "public/about/index.html", "public/contact/index.html"]) {
     assert.ok(read(path).includes("#d12431"), path);
   }
   const portfolio = read("public/portfolio/index.html");

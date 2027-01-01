@@ -1,6 +1,6 @@
 /* Intake styling is intentionally scoped to the dialog. The homepage remains unchanged. */
 .build-dialog{
-  --fg:#f8f7f0;--muted:#c5c5c5;--accent:var(--gb-accent,#d12431);--accent-text:var(--gb-accent-text,#f34141);--line:#555;
+  --fg:#f8f7f0;--muted:#c5c5c5;--accent:var(--gb-accent,#be2034);--accent-text:var(--gb-accent-text,#ef4650);--line:#555;
   color:var(--fg);color-scheme:dark;accent-color:var(--accent);background:#1b1b1b;
   border:1px solid #3b3b3b;border-radius:12px;
   width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);
