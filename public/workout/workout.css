@@ -148,16 +148,25 @@ input[type=date]{min-width:0}
 #plankToggle.running{background:#a23c31}
 #plankToggle.running:hover{background:#8d332b}
 
-/* A quick check-in on today's workout, with a report-only weight tab. */
-.workout-actions{display:flex;justify-content:flex-end;margin:-6px 0 12px}
-.weight-quick{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:var(--green);font-size:14px;font-weight:650;padding:8px 12px;min-height:44px;border-radius:9px}
-.weight-quick span{font-size:22px;font-weight:400;line-height:1}
-.weight-quick:hover{background:var(--soft)}
+/* Two tabs and a global quick weight check-in. */
+.tabs{display:flex;align-items:center;gap:12px;min-width:0}
+.tabs .nav-tabs{display:flex;align-items:stretch;gap:22px;flex:1;min-width:0}
+.tabs .nav-tabs button{flex:0 0 auto;min-width:0;white-space:nowrap;margin:0}
+.tabs #quickWeight{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--green);font-size:25px;font-weight:400;line-height:1}
+.tabs #quickWeight:hover{background:var(--soft)}
+.tabs .signout{flex:0 0 auto;white-space:nowrap;margin:0;padding:12px 2px;min-height:44px}
+@media(max-width:620px){
+ .tabs{gap:8px}
+ .tabs .nav-tabs{gap:4px}
+ .tabs .nav-tabs button{flex:1;padding:13px 1px}
+}
 .save-row{justify-content:flex-end}
 .save-row .primary{width:100%}
-.weight-report-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 16px}
-.weight-report-heading h2{font-size:24px;letter-spacing:-.7px;line-height:1.2;margin:0}
-.weight-year-label select{min-height:44px;font-size:16px}
+.progress-period{display:flex;justify-content:flex-end;margin:12px 0}
+.progress-period select{min-height:40px;font-size:16px}
+.weight-progress{margin:22px 0 0}
+#weightHistory{max-height:300px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
+.weight-progress h2{font-size:24px;letter-spacing:-.7px;line-height:1.2;margin:0 0 14px}
 .weight-dialog{box-sizing:border-box;width:min(380px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:var(--white);color:var(--ink);margin:auto}
 .weight-dialog:not([open]){display:none}
 .weight-dialog::backdrop{background:#14221f99}
