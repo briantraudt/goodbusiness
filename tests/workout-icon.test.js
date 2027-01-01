@@ -58,7 +58,8 @@ test('Workout separates its transparent header brand and fixed native-style bott
   assert.match(css,/\.nav-brand\{grid-column:1;justify-self:start/);
   assert.match(header,/<div class="nav-brand">[\s\S]*id="datebar"[\s\S]*id="prev"[\s\S]*id="date" type="date"[\s\S]*id="next"[\s\S]*id="accountToggle"/);
   assert.equal([...html.matchAll(/id="datebar"/g)].length,1);
-  assert.match(css,/\.app-header \.datebar\{grid-column:2;justify-self:center/);
+  assert.match(css,/\.app-header \.datebar\{grid-column:2;justify-self:center;[^}]*max-width:230px/);
+  assert.match(header,/id="prev"[^>]*>\s*<svg[\s\S]*id="next"[^>]*>\s*<svg/);
   assert.match(css,/\.app-header \.date-stepper\{[^}]*border:0;background:transparent/);
   assert.match(css,/\.account-control\{grid-column:3;justify-self:end/);
   assert.doesNotMatch(header,/data-tab=|id="quickWeight"/);

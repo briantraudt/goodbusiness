@@ -8,7 +8,8 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const dateFormat=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});
 const shortDate=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
-const headerDate=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const headerDate=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
+const headerDateOtherYear=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
 const dateLabel=(day,short=false)=>(short?shortDate:dateFormat).format(new Date(day+'T12:00:00Z'));
 const numeric=(v,empty='—')=>typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:1}):empty;
 const delta=v=>typeof v==='number'?(v>0?'+':'')+numeric(v):'—';
@@ -32,7 +33,9 @@ function showError(message){
 }
 function syncDateControls(){
   $('date').value=selected;
-  $('dateText').textContent=headerDate.format(new Date(selected+'T12:00:00Z'));
+  const dateValue=new Date(selected+'T12:00:00Z');
+  $('dateText').textContent=(selected.slice(0,4)===today().slice(0,4)?headerDate:headerDateOtherYear).format(dateValue);
+  $('date').setAttribute('aria-label','Choose workout date, '+dateFormat.format(dateValue));
   $('prev').disabled=busy||plankTimer.running||selected==='2027-01-01';
   $('next').disabled=busy||plankTimer.running||selected==='2100-12-31';
   $('dateText').parentElement.classList.toggle('is-current',selected===today());

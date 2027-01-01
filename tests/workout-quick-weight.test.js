@@ -122,6 +122,9 @@ test('quick weight preserves the workout draft and only the final Save workout s
     await import('../public/workout/workout.js');
     await tick();
     assert.equal(ids.workspace.hidden,false);
+    const dateParts=new Date(day+'T12:00:00Z');
+    assert.equal(ids.dateText.textContent,new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}).format(dateParts));
+    assert.match(ids.date.getAttribute('aria-label'),new RegExp(day.slice(0,4)));
     assert.equal(ids.accountMenu.hidden,true);
     ids.accountToggle.onclick();
     assert.equal(ids.accountMenu.hidden,false);

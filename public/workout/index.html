@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/workout/workout-brand-180.png?v=mini-dumbbell-v2">
   <link rel="icon" type="image/png" sizes="48x48" href="/workout/workout-brand-48.png?v=mini-dumbbell-v2">
   <link rel="manifest" href="/workout/manifest.webmanifest?v=gb-mini-dumbbell-v2">
-  <link rel="stylesheet" href="./workout.css?v=date-header">
+  <link rel="stylesheet" href="./workout.css?v=compact-date-header">
 </head>
 <body>
 <main class="shell">
@@ -30,13 +30,13 @@
       <div class="nav-brand"><img src="/workout/workout-login-mark.png?v=mini-dumbbell-v2" alt="Good Business" width="64" height="64"></div>
       <div id="datebar" class="datebar">
         <div class="date-stepper">
-          <button id="prev" class="icon-button" type="button" aria-label="Previous day">‹</button>
+          <button id="prev" class="icon-button" type="button" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg></button>
           <label class="date-label">
             <span class="sr-only">Choose workout date</span>
             <span id="dateText" class="date-text" aria-hidden="true"></span>
             <input id="date" type="date" min="2027-01-01" max="2100-12-31">
           </label>
-          <button id="next" class="icon-button" type="button" aria-label="Next day">›</button>
+          <button id="next" class="icon-button" type="button" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
       </div>
       <div id="accountControl" class="account-control">
@@ -178,6 +178,6 @@
     <div id="photoFinish" class="photo-frame" role="img"></div>
   </dialog>
 </main>
-<script type="module" src="./workout.js?v=bottom-nav"></script>
+<script type="module" src="./workout.js?v=compact-date-header"></script>
 </body>
 </html>
