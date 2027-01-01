@@ -36,7 +36,7 @@ function syncDateControls(){
   $('dateText').parentElement.classList.toggle('is-current',selected===today());
   $('date').disabled=busy||plankTimer.running;
 }
-function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','deleteWeight','logout','quickWeight','weightClose','weightInput','progressYear'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps').forEach(x=>x.disabled=value);syncDateControls();syncPlankControls();}
+function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','weightInput','progressYear'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps').forEach(x=>x.disabled=value);syncDateControls();syncPlankControls();}
 async function raw(body,requestedYear=year){
   const res=await fetch('/api/workout'+(body?'':'?year='+encodeURIComponent(requestedYear)),{
     method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})
@@ -347,10 +347,7 @@ async function openWeight(day){
   }
   if(!token)return;
   weightDraft={day,revision:check?.updated_at??null};
-  $('weightTitle').textContent=check?'Edit weight':'Log weight';
-  $('weightDate').textContent=dateLabel(day);
   $('weightInput').value=check?.weight_lb??'';
-  $('deleteWeight').hidden=!check;
   weightError();
   $('weightDialog').showModal();
   $('weightInput').focus();
@@ -369,18 +366,6 @@ $('weightForm').onsubmit=async e=>{
   try{
     const data=await api({action:'saveWeight',day,weight_lb:wt,revision});
     if(day.slice(0,4)===year)replaceEntry(weights,{...data.entry,weight_lb:Number(data.entry.weight_lb)});
-    if(tab==='progress')renderWeight();
-    $('weightDialog').close();
-  }catch(err){if($('weightDialog').open)weightError(err.message);else showError(err.message);}
-  finally{setBusy(false);}
-};
-$('deleteWeight').onclick=async()=>{
-  if(busy||!weightDraft?.revision||!window.confirm('Remove this saved check-in?'))return;
-  const {day,revision}=weightDraft;
-  setBusy(true);weightError();
-  try{
-    await api({action:'deleteWeight',day,revision});
-    if(day.slice(0,4)===year)weights=weights.filter(x=>x.day!==day);
     if(tab==='progress')renderWeight();
     $('weightDialog').close();
   }catch(err){if($('weightDialog').open)weightError(err.message);else showError(err.message);}

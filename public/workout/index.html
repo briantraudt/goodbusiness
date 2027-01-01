@@ -101,13 +101,16 @@
   </div>
   <dialog id="weightDialog" class="weight-dialog" aria-labelledby="weightTitle">
     <form id="weightForm">
-      <div class="weight-dialog-heading"><h2 id="weightTitle">Log weight</h2><button id="weightClose" class="plain" type="button">Cancel</button></div>
-      <p id="weightDate" class="muted"></p>
+      <h2 id="weightTitle" class="sr-only">Weight</h2>
       <label class="sr-only" for="weightInput">Body weight (lb)</label>
-      <div class="weight-input"><input id="weightInput" type="number" step="0.1" min="0.1" max="1000" inputmode="decimal" placeholder="Weight" required><span>lb</span></div>
+      <div class="weight-entry-row">
+        <div class="weight-input"><input id="weightInput" type="number" step="0.1" min="0.1" max="1000" inputmode="decimal" placeholder="Weight" required><span>lb</span></div>
+        <button id="weightClose" class="weight-close" type="button" aria-label="Close weight entry" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
       <p id="weightError" class="weight-error" role="alert" hidden></p>
       <button id="saveWeight" class="primary" type="submit">Save</button>
-      <button id="deleteWeight" class="plain weight-remove" type="button" hidden>Remove entry</button>
     </form>
   </dialog>
   <dialog id="photoDialog" class="photo-dialog" aria-labelledby="photoTitle">
