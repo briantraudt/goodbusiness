@@ -147,3 +147,29 @@ input[type=date]{min-width:0}
 #plankToggle{min-height:56px}
 #plankToggle.running{background:#a23c31}
 #plankToggle.running:hover{background:#8d332b}
+
+/* A quick check-in on today's workout, with a report-only weight tab. */
+.workout-actions{display:flex;justify-content:flex-end;margin:-6px 0 12px}
+.weight-quick{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:var(--green);font-size:14px;font-weight:650;padding:8px 12px;min-height:44px;border-radius:9px}
+.weight-quick span{font-size:22px;font-weight:400;line-height:1}
+.weight-quick:hover{background:var(--soft)}
+.save-row{justify-content:flex-end}
+.save-row .primary{width:100%}
+.weight-report-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 16px}
+.weight-report-heading h2{font-size:24px;letter-spacing:-.7px;line-height:1.2;margin:0}
+.weight-year-label select{min-height:44px;font-size:16px}
+.weight-dialog{box-sizing:border-box;width:min(380px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:var(--white);color:var(--ink);margin:auto}
+.weight-dialog:not([open]){display:none}
+.weight-dialog::backdrop{background:#14221f99}
+.weight-dialog form{display:grid;gap:14px}
+.weight-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.weight-dialog-heading h2{margin:0;font-size:23px;letter-spacing:-.6px}
+.weight-dialog-heading .plain{margin:-6px -7px -6px 0}
+.weight-dialog #weightDate{margin:-5px 0 1px;font-size:14px}
+.weight-dialog .weight-input{position:relative;display:flex;align-items:center}
+.weight-dialog .weight-input input{width:100%;min-height:56px;padding:14px 45px 14px 14px;font-size:22px;font-weight:600}
+.weight-dialog .weight-input span{position:absolute;right:15px;color:var(--muted);pointer-events:none}
+.weight-dialog .primary{width:100%;min-height:48px}
+.weight-dialog .weight-error{font-size:13px;color:#a23c31;margin:0}
+.weight-dialog .weight-remove{justify-self:center;color:#a23c31;font-size:13px}
+@media(min-width:621px){.save-row .primary{width:auto;min-width:180px}}

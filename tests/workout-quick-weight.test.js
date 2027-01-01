@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {todayCentral,addDays} from '../public/workout/plan.js';
+
+test('quick weight uses today, preserves the workout draft, and updates its existing history row', async()=>{
+  // Minimal DOM and authenticated API doubles exercise the actual page handlers.
+  class Element {
+    constructor(){this.children=[];this.dataset={};this.style={};this.attrs={};this.events={};this.value='';this.textContent='';this.className='';this.hidden=false;this.open=false;this.disabled=false;this.classList={toggle:()=>{},add:()=>{}};}
+    append(...nodes){this.children.push(...nodes);}
+    replaceChildren(...nodes){this.children=nodes;}
+    setAttribute(k,v){this.attrs[k]=v;}
+    getAttribute(k){return this.attrs[k];}
+    addEventListener(k,fn){this.events[k]=fn;}
+    showModal(){this.open=true;}
+    close(){this.open=false;this.events.close?.();}
+    focus(){}
+    select(){}
+    reset(){}
+    get parentElement(){return this;}
+    querySelectorAll(sel){
+      const all=this.children.flatMap(c=>[c,...c.descendants()]);
+      if(sel==='[data-field=rep]')return all.filter(c=>c.dataset.field==='rep');
+      if(sel==='[data-field=weight]')return all.filter(c=>c.dataset.field==='weight');
+      return [];
+    }
+    descendants(){return this.children.flatMap(c=>[c,...c.descendants()]);}
+    querySelector(sel){return this.querySelectorAll(sel)[0]??null;}
+  }
+  const html=readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
+  const ids=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
+  assert.doesNotMatch(html,/id="workoutState"/);
+  assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="view-weight"'));
+  const tabs=['workout','progress','weight'].map(t=>Object.assign(ids['tab-'+t],{dataset:{tab:t}}));
+  globalThis.document={
+    getElementById:id=>{assert.ok(ids[id],'Missing DOM id '+id);return ids[id];},
+    createElement:()=>new Element(),createElementNS:()=>new Element(),
+    querySelectorAll(sel){if(sel==='[data-tab]')return tabs;if(sel==='.exercise')return ids.exerciseList.children;return [];},
+    addEventListener(){},visibilityState:'visible'
+  };
+  globalThis.window={addEventListener(){},confirm(){return true;}};
+  const day=todayCentral()<'2027-01-01'?'2027-01-01':todayCentral(),other=addDays(day,day.endsWith('-12-31')?-1:1);
+  let weights=[],requests=[],fail=false;
+  const nativeFetch=globalThis.fetch;
+  globalThis.fetch=async (url,options)=>{
+    const body=options.body?JSON.parse(options.body):null;
+    if(body)requests.push(body);
+    let data={},status=200;
+    if(body?.action==='refresh')data={token:'mock'};
+    else if(!body)data={sessions:[],weights};
+    else if(body.action==='saveWeight'){
+      if(fail){status=409;data={error:'This entry changed on another device.'};}
+      else {
+        const existing=weights.find(w=>w.day===body.day);
+        assert.equal(body.revision,existing?.updated_at??null);
+        const entry={day:body.day,weight_lb:body.weight_lb,updated_at:'rev-'+requests.length};
+        weights=[...weights.filter(w=>w.day!==entry.day),entry];data={entry};
+      }
+    }else if(body.action==='saveWorkout')data={entry:{...body,updated_at:'workout-rev'}};
+    else if(body.action==='deleteWeight'){weights=weights.filter(w=>w.day!==body.day);}
+    return {ok:status===200,status,json:async()=>data};
+  };
+  // Toast timeouts are irrelevant to this test and must not delay the runner.
+  const nativeSetTimeout=globalThis.setTimeout;
+  globalThis.setTimeout=(cb,ms,...args)=>nativeSetTimeout(cb,ms,...args).unref();
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  const submit={preventDefault(){}};
+  try{
+    await import('../public/workout/workout.js');
+    await tick();
+    assert.equal(ids.workspace.hidden,false);
+    ids[other<day?'prev':'next'].onclick();await tick();
+    assert.equal(ids.date.value,other);
+    ids.pushupReps.value='23';ids.pushupReps.oninput();
+    ids.quickWeight.onclick();await tick();
+    assert.equal(ids.weightDialog.open,true);
+    assert.equal(ids.weightInput.value,'');
+    ids.weightInput.value='213.4';
+    await ids.weightForm.onsubmit(submit);
+    assert.equal(ids.weightDialog.open,false);
+    assert.equal(ids.date.value,other);
+    assert.equal(ids.pushupReps.value,'23');
+    assert.equal(requests.find(b=>b.action==='saveWeight').day,day);
+    assert.equal(requests.filter(b=>b.action==='saveWorkout').length,0);
+    ids.quickWeight.onclick();await tick();
+    assert.equal(Number(ids.weightInput.value),213.4);
+    ids.weightInput.value='212.9';fail=true;
+    await ids.weightForm.onsubmit(submit);
+    assert.equal(ids.weightDialog.open,true);
+    assert.match(ids.weightError.textContent,/changed on another device/);
+    fail=false;await ids.weightForm.onsubmit(submit);
+    assert.equal(weights.length,1);
+    assert.equal(weights[0].weight_lb,212.9);
+    ids.workoutForm.onsubmit(submit);await tick();
+    assert.equal(requests.find(b=>b.action==='saveWorkout').pushup_reps,23);
+    ids['tab-weight'].onclick();
+    assert.equal(ids.datebar.hidden,true);
+    assert.equal(ids.latestWeight.textContent,'212.9 lb');
+    assert.equal(ids.weightHistory.children.length,1);
+    ids.weightHistory.children[0].children[0].onclick();await tick();
+    assert.equal(ids.weightDialog.open,true);
+    ids.weightClose.onclick();
+    assert.equal(ids.weightDialog.open,false);
+    assert.equal(weights.length,1);
+    ids.weightHistory.children[0].children[0].onclick();await tick();
+    await ids.deleteWeight.onclick();
+    assert.equal(weights.length,0);
+    assert.equal(ids.latestWeight.textContent,'—');
+  }finally{globalThis.setTimeout=nativeSetTimeout;globalThis.fetch=nativeFetch;delete globalThis.document;delete globalThis.window;}
+});

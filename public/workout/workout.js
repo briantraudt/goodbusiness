@@ -16,7 +16,8 @@ let selected=today(),year=selected.slice(0,4),sessions=[],weights=[],tab='workou
 const plankTimer=createPlankTimer();let plankTicker=null;
 const exercisesOrder=[...new Set([1,2,3,4,5,6,0].flatMap(d=>week[d].ids)),'pushups','dailyplank'];
 const currentSession=()=>sessions.find(s=>s.day===selected);
-const currentWeight=()=>weights.find(w=>w.day===selected);
+let weightDraft=null;
+const weightForDay=day=>weights.find(w=>w.day===day);
 const byDay=(a,b)=>a.day.localeCompare(b.day);
 function notice(message='',error=false){
   clearTimeout(noticeTimer);$('notice').textContent=message;$('notice').hidden=!message;$('notice').classList.toggle('error',error);
@@ -30,7 +31,7 @@ function syncDateControls(){
   $('dateText').parentElement.classList.toggle('is-current',selected===today());
   $('date').disabled=busy||plankTimer.running;
 }
-function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','deleteWeight','logout'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps').forEach(x=>x.disabled=value);syncDateControls();syncPlankControls();}
+function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','deleteWeight','logout','quickWeight','weightClose','weightInput','weightYear'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps').forEach(x=>x.disabled=value);syncDateControls();syncPlankControls();}
 async function raw(body,requestedYear=year){
   const res=await fetch('/api/workout'+(body?'':'?year='+encodeURIComponent(requestedYear)),{
     method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})
@@ -53,7 +54,7 @@ async function loadYear(y){
   syncExerciseOptions();
 }
 function signOut(){
-  token='';sessions=[];weights=[];dirty=false;
+  token='';sessions=[];weights=[];dirty=false;weightDraft=null;if($('weightDialog').open)$('weightDialog').close();
   $('exerciseList').replaceChildren();$('exerciseHistory').replaceChildren();$('exerciseSummary').replaceChildren();$('weightHistory').replaceChildren();
   $('exerciseChart').replaceChildren();$('weightChart').replaceChildren();$('weightInput').value='';$('pushupReps').value='';$('pushupLast').hidden=true;resetPlank(null);$('plankLast').hidden=true;
   $('workspace').hidden=true;$('logout').hidden=true;$('authLoading').hidden=true;$('login').hidden=false;$('loginForm').reset();notice();
@@ -84,7 +85,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible')return;
   const now=today();
-  if(token&&!busy&&!dirty&&selected===lastToday&&now!==lastToday)changeDate(now);
+  if(token&&!busy&&!dirty&&!$('weightDialog').open&&selected===lastToday&&now!==lastToday)changeDate(now);
   lastToday=now;
 });
 function selectTab(t){if(busy||t===tab||!discardOK())return;tab=t;dirty=false;render();}
@@ -105,6 +106,7 @@ function render(){
     $('view-'+t).hidden=t!==tab;
     $('tab-'+t).setAttribute('aria-selected',String(t===tab));
   }
+  $('datebar').hidden=tab==='weight';
   if(tab==='workout')renderWorkout();
   else if(tab==='progress')renderProgress();
   else renderWeight();
@@ -120,7 +122,6 @@ function weightField(value){
 }
 function renderWorkout(){
   const saved=currentSession(),plan=planForDay(selected,saved?.entries),records=plan.ids.map(id=>saved?.entries.find(e=>e.id===id)??emptyEntry(id));
-  $('workoutState').textContent=saved?'Saved workout':'';
   $('exerciseList').replaceChildren();
   for(const entry of records){
     const ex=exercises[entry.id],card=el('article',undefined,'exercise');card.dataset.exercise=entry.id;card.dataset.originalWeight=entry.weight===null?'':String(entry.weight);card.dataset.originalVariation=entry.variation;
@@ -188,7 +189,7 @@ function updateCompletion(){
   const records=currentFields();
   [...document.querySelectorAll('.exercise')].forEach((c,i)=>c.classList.toggle('complete',completeEntry(records[i])));
 }
-function markDirty(){dirty=true;if(tab==='workout'){$('workoutState').textContent='Unsaved changes';updateCompletion();}}
+function markDirty(){dirty=true;if(tab==='workout')updateCompletion();}
 $('pushupReps').oninput=markDirty;
 function replaceEntry(list,entry){const i=list.findIndex(s=>s.day===entry.day);if(i<0)list.push(entry);else list[i]=entry;list.sort(byDay);}
 function syncPlankControls(){
@@ -196,6 +197,7 @@ function syncPlankControls(){
   $('plankToggle').textContent=plankTimer.running?'Stop':'Start';
   $('plankToggle').classList.toggle('running',plankTimer.running);
   $('plankToggle').disabled=busy;
+  $('quickWeight').disabled=busy||plankTimer.running;
   $('saveWorkout').disabled=busy||plankTimer.running;
 }
 function clearPlankTick(){if(plankTicker!==null){clearInterval(plankTicker);plankTicker=null;}}
@@ -271,7 +273,10 @@ function renderExercise(){
   }
 }
 function renderWeight(){
-  const check=currentWeight();$('weightInput').value=check?.weight_lb??'';$('deleteWeight').hidden=!check;
+  const picker=$('weightYear'),lastYear=Math.max(Number(today().slice(0,4)),Number(year));
+  picker.replaceChildren();
+  for(let y=2027;y<=lastYear;y++){const option=el('option',String(y));option.value=String(y);picker.append(option);}
+  picker.value=year;
   const first=weights[0]?.weight_lb??null,last=weights.at(-1)?.weight_lb??null;
   $('firstWeight').textContent=first===null?'—':numeric(first)+' lb';$('latestWeight').textContent=last===null?'—':numeric(last)+' lb';
   $('weightChange').textContent=first===null?'—':delta(Math.round((last-first)*10)/10);
@@ -279,21 +284,69 @@ function renderWeight(){
   const list=$('weightHistory');list.replaceChildren();
   if(!weights.length)list.append(el('p','No check-ins yet. Your first saved weight will appear here.','muted'));
   for(const w of [...weights].reverse()){
-    const item=el('div',undefined,'record'),b=el('button',dateLabel(w.day,true),'plain');b.type='button';b.onclick=()=>changeDate(w.day);item.append(b,el('span',numeric(w.weight_lb)+' lb'));list.append(item);
+    const item=el('div',undefined,'record'),b=el('button',dateLabel(w.day,true),'plain');b.type='button';b.setAttribute('aria-label','Edit weight for '+dateLabel(w.day));b.onclick=()=>openWeight(w.day);item.append(b,el('span',numeric(w.weight_lb)+' lb'));list.append(item);
   }
 }
-$('weightInput').oninput=markDirty;
+$('weightYear').onchange=async e=>{
+  const requested=e.target.value;
+  await changeDate(requested+'-01-01');
+  if(token&&tab==='weight')renderWeight();
+};
+function weightError(message=''){
+  $('weightError').textContent=message;
+  $('weightError').hidden=!message;
+}
+async function openWeight(day){
+  if(busy||plankTimer.running||!token||!validDay(day)||$('weightDialog').open)return;
+  let check=weightForDay(day);
+  // Today's entry must not change the workout date or replace its unsaved fields.
+  if(day.slice(0,4)!==year){
+    setBusy(true);
+    try{
+      const data=await api(null,day.slice(0,4));
+      check=(data.weights||[]).find(w=>w.day===day);
+    }catch(err){notice(err.message,true);return;}finally{setBusy(false);}
+  }
+  if(!token)return;
+  weightDraft={day,revision:check?.updated_at??null};
+  $('weightTitle').textContent=check?'Edit weight':'Log weight';
+  $('weightDate').textContent=dateLabel(day);
+  $('weightInput').value=check?.weight_lb??'';
+  $('deleteWeight').hidden=!check;
+  weightError();
+  $('weightDialog').showModal();
+  $('weightInput').focus();
+  $('weightInput').select();
+}
+$('quickWeight').onclick=()=>void openWeight(today());
+$('weightClose').onclick=()=>{if(!busy)$('weightDialog').close();};
+$('weightDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+$('weightDialog').addEventListener('close',()=>{if($('weightDialog').open)return;weightDraft=null;$('weightForm').reset();weightError();});
+$('weightInput').oninput=()=>weightError();
 $('weightForm').onsubmit=async e=>{
-  e.preventDefault();if(busy)return;let wt;
-  try{wt=normalizeBodyWeight(Number($('weightInput').value));}catch(err){notice(err.message,true);return;}
-  setBusy(true);
-  try{const data=await api({action:'saveWeight',day:selected,weight_lb:wt,revision:currentWeight()?.updated_at??null});replaceEntry(weights,{...data.entry,weight_lb:Number(data.entry.weight_lb)});dirty=false;renderWeight();notice('Weight check-in saved.');}
-  catch(err){notice(err.message,true);}finally{setBusy(false);}
+  e.preventDefault();if(busy||!weightDraft)return;let wt;
+  try{wt=normalizeBodyWeight(Number($('weightInput').value));}catch(err){weightError(err.message);return;}
+  const {day,revision}=weightDraft;
+  setBusy(true);weightError();
+  try{
+    const data=await api({action:'saveWeight',day,weight_lb:wt,revision});
+    if(day.slice(0,4)===year)replaceEntry(weights,{...data.entry,weight_lb:Number(data.entry.weight_lb)});
+    if(tab==='weight')renderWeight();
+    $('weightDialog').close();notice('Weight saved.');
+  }catch(err){if($('weightDialog').open)weightError(err.message);else notice(err.message,true);}
+  finally{setBusy(false);}
 };
 $('deleteWeight').onclick=async()=>{
-  const w=currentWeight();if(busy||!w||!window.confirm('Remove this saved check-in?'))return;setBusy(true);
-  try{await api({action:'deleteWeight',day:selected,revision:w.updated_at});weights=weights.filter(x=>x.day!==selected);dirty=false;renderWeight();notice('Check-in removed.');}
-  catch(err){notice(err.message,true);}finally{setBusy(false);}
+  if(busy||!weightDraft?.revision||!window.confirm('Remove this saved check-in?'))return;
+  const {day,revision}=weightDraft;
+  setBusy(true);weightError();
+  try{
+    await api({action:'deleteWeight',day,revision});
+    if(day.slice(0,4)===year)weights=weights.filter(x=>x.day!==day);
+    if(tab==='weight')renderWeight();
+    $('weightDialog').close();notice('Check-in removed.');
+  }catch(err){if($('weightDialog').open)weightError(err.message);else notice(err.message,true);}
+  finally{setBusy(false);}
 };
 function svgNode(tag,attrs={},text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n;}
 function chart(container,points,label){

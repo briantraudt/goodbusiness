@@ -26,7 +26,7 @@
       <button id="tab-weight" role="tab" aria-controls="view-weight" aria-selected="false" data-tab="weight">Weight</button>
       <button id="logout" class="plain signout" type="button" hidden>Sign out</button>
     </nav>
-    <div class="datebar">
+    <div id="datebar" class="datebar">
       <div class="date-stepper">
         <button id="prev" class="icon-button" type="button" aria-label="Previous day">‹</button>
         <label class="date-label">
@@ -38,6 +38,7 @@
       </div>
     </div>
     <section id="view-workout" role="tabpanel" aria-labelledby="tab-workout">
+      <div class="workout-actions"><button id="quickWeight" class="weight-quick" type="button"><span aria-hidden="true">+</span> Log weight</button></div>
       <form id="workoutForm">
         <div id="exerciseList"></div>
         <section id="pushupFinisher" class="finisher">
@@ -59,7 +60,7 @@
           </div>
           <p id="plankLast" class="last" hidden></p>
         </section>
-        <div class="save-row"><span id="workoutState" class="muted"></span><button id="saveWorkout" class="primary" type="submit">Save workout</button></div>
+        <div class="save-row"><button id="saveWorkout" class="primary" type="submit">Save workout</button></div>
       </form>
     </section>
     <section id="view-progress" role="tabpanel" aria-labelledby="tab-progress" hidden>
@@ -77,17 +78,22 @@
       <section class="panel"><h2>All exercises</h2><div class="table-scroll"><table><thead><tr><th>Exercise</th><th>Sessions</th><th>First lb</th><th>Latest lb</th><th>Change lb</th><th>Resistance / variation</th></tr></thead><tbody id="exerciseSummary"></tbody></table></div></section>
     </section>
     <section id="view-weight" role="tabpanel" aria-labelledby="tab-weight" hidden>
-      <section class="panel checkin">
-        <form id="weightForm">
-          <label for="weightInput">Body weight (lb)</label>
-          <div class="weight-input"><input id="weightInput" type="number" step="0.1" min="0.1" max="1000" inputmode="decimal" placeholder="Enter weight" required><span>lb</span></div>
-          <div class="actions"><button id="saveWeight" class="primary" type="submit">Save</button><button id="deleteWeight" class="plain" type="button" hidden>Remove entry</button></div>
-        </form>
-      </section>
+      <div class="weight-report-heading"><h2>Weight history</h2><label class="weight-year-label"><span class="sr-only">History year</span><select id="weightYear" aria-label="History year"></select></label></div>
       <div class="stats"><div><span>First logged</span><strong id="firstWeight">—</strong></div><div><span>Latest</span><strong id="latestWeight">—</strong></div><div><span>Change (lb)</span><strong id="weightChange">—</strong></div></div>
-      <section class="panel"><h2>Weight history</h2><div id="weightChart" class="chart"></div><div id="weightHistory" class="history"></div></section>
+      <section class="panel weight-report"><div id="weightChart" class="chart"></div><div id="weightHistory" class="history"></div></section>
     </section>
   </div>
+  <dialog id="weightDialog" class="weight-dialog" aria-labelledby="weightTitle">
+    <form id="weightForm">
+      <div class="weight-dialog-heading"><h2 id="weightTitle">Log weight</h2><button id="weightClose" class="plain" type="button">Cancel</button></div>
+      <p id="weightDate" class="muted"></p>
+      <label class="sr-only" for="weightInput">Body weight (lb)</label>
+      <div class="weight-input"><input id="weightInput" type="number" step="0.1" min="0.1" max="1000" inputmode="decimal" placeholder="Weight" required><span>lb</span></div>
+      <p id="weightError" class="weight-error" role="alert" hidden></p>
+      <button id="saveWeight" class="primary" type="submit">Save</button>
+      <button id="deleteWeight" class="plain weight-remove" type="button" hidden>Remove entry</button>
+    </form>
+  </dialog>
   <dialog id="photoDialog" class="photo-dialog" aria-labelledby="photoTitle">
     <div class="photo-dialog-head"><h2 id="photoTitle"></h2><button type="button" id="photoClose" class="plain" aria-label="Close demonstration">Close</button></div>
     <div id="photoStart" class="photo-frame" role="img"></div>
