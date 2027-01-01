@@ -5,15 +5,16 @@ import {readFileSync} from 'node:fs';
 test('Workout has sized Home Screen icons and a scoped standalone app manifest',()=>{
   const html=readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
   const manifest=JSON.parse(readFileSync(new URL('../public/static/workout/manifest.webmanifest',import.meta.url),'utf8'));
-  assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\/workout\/workout-icon-180.png"/);
-  assert.match(html,/rel="manifest" href="\/workout\/manifest.webmanifest"/);
+  assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\/workout\/workout-brand-180.png"/);
+  assert.match(html,/rel="manifest" href="\/workout\/manifest\.webmanifest\?v=gb"/);
+  assert.match(html,/<div class="login-brand">[\s\S]*workout-brand-512\.png[\s\S]*<h1>Workout<span>\.<\/span><\/h1>/);
   assert.equal(manifest.name,'Workout');
   assert.equal(manifest.short_name,'Workout');
   assert.equal(manifest.start_url,'/workout');
   assert.equal(manifest.scope,'/workout');
   assert.equal(manifest.display,'standalone');
   for(const n of [48,180,192,512]){
-    const icon=readFileSync(new URL(`../public/static/workout/workout-icon-${n}.png`,import.meta.url));
+    const icon=readFileSync(new URL(`../public/static/workout/workout-brand-${n}.png`,import.meta.url));
     assert.equal(icon.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
     assert.equal(icon.readUInt32BE(16),n);
     assert.equal(icon.readUInt32BE(20),n);
