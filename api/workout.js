@@ -3,8 +3,26 @@ import {normalizeWorkout,normalizeBodyWeight,validDay} from '../public/workout/p
 
 // Use the same owner and Supabase account as the existing private journal.
 const owner='b8edeee8-06f8-4a93-be63-03f4fb5a7f56';
-const workoutFields='day,entries,notes,updated_at';
+const workoutFields='day,entries,notes,pushup_reps,pushup_variation,updated_at';
 const weightFields='day,weight_lb,updated_at';
+const cookieName='__Secure-gb_workout_refresh';
+const cookieAttributes='Path=/api/workout; HttpOnly; Secure; SameSite=Strict';
+const cookieValue=(req)=>{
+  const item=String(req.headers.cookie||'').split(';').map(v=>v.trim()).find(v=>v.startsWith(cookieName+'='));
+  try{return item?decodeURIComponent(item.slice(cookieName.length+1)):'';}catch{return '';}
+};
+function remember(res,refreshToken){
+  res.setHeader('Set-Cookie',cookieName+'='+encodeURIComponent(refreshToken)+'; '+cookieAttributes+'; Max-Age=2592000');
+}
+function forget(res){
+  res.setHeader('Set-Cookie',cookieName+'=; '+cookieAttributes+'; Max-Age=0');
+}
+function validOrigin(req){
+  if(['cross-site','same-site'].includes(req.headers['sec-fetch-site']))return false;
+  const origin=req.headers.origin;
+  if(!origin)return true;
+  try{const u=new URL(origin);return (u.protocol==='https:'&&['www.goodbusinesshq.com','goodbusinesshq.com'].includes(u.hostname))||u.host===req.headers.host;}catch{return false;}
+}
 export function createWorkoutHandler({makeClient=createClient,env=process.env}={}) {
   return async function workout(req,res) {
     res.setHeader('Cache-Control','private, no-store');
@@ -12,6 +30,7 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
     res.setHeader('X-Content-Type-Options','nosniff');
     const reply=(status,data)=>res.status(status).json(data);
     if(!['GET','POST'].includes(req.method))return reply(405,{error:'Method not allowed.'});
+    if(req.method==='POST'&&!validOrigin(req))return reply(403,{error:'Cross-origin requests are not allowed.'});
     if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return reply(503,{error:'Workout service is not configured.'});
     try {
       let b={};
@@ -21,11 +40,29 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
       }
       const db=makeClient(env.SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
       if(req.method==='POST'&&['login','refresh'].includes(b.action)){
+        const stored=cookieValue(req);
+        if(b.action==='refresh'&&!stored){forget(res);return reply(401,{error:'Sign in required.'});}
         const result=b.action==='login'
           ? await db.auth.signInWithPassword({email:typeof b.email==='string'?b.email.trim().slice(0,254):'',password:typeof b.password==='string'?b.password:''})
-          : await db.auth.refreshSession({refresh_token:typeof b.refresh_token==='string'?b.refresh_token:''});
-        if(result.error||result.data?.user?.id!==owner||!result.data?.session)return reply(401,{error:'Invalid credentials or expired session.'});
-        return reply(200,{token:result.data.session.access_token,refresh_token:result.data.session.refresh_token});
+          : await db.auth.refreshSession({refresh_token:stored});
+        if(result.error&&(result.error.status===429||result.error.status>=500))return reply(503,{error:'Sign-in service is temporarily unavailable. Please retry.'});
+        if(result.error||result.data?.user?.id!==owner||!result.data?.session){
+          if(b.action==='refresh')forget(res);
+          return reply(401,{error:'Invalid credentials or expired session.'});
+        }
+        remember(res,result.data.session.refresh_token);
+        return reply(200,{token:result.data.session.access_token});
+      }
+      if(req.method==='POST'&&b.action==='logout'){
+        // The cookie is scoped to this workout and logout revokes only this browser's session.
+        const stored=cookieValue(req);
+        if(stored){
+          const result=await db.auth.refreshSession({refresh_token:stored});
+          if(!result.error&&result.data?.user?.id===owner&&result.data?.session?.access_token)
+            await db.auth.admin.signOut(result.data.session.access_token,'local');
+        }
+        forget(res);
+        return reply(200,{signedOut:true});
       }
       const token=String(req.headers.authorization||'').replace(/^Bearer /,'');
       if(!token)return reply(401,{error:'Sign in required.'});
@@ -46,7 +83,7 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
       if(!(b.revision===null||typeof b.revision==='string'&&b.revision.length<=80&&Number.isFinite(Date.parse(b.revision))))return reply(400,{error:'Missing or invalid revision.'});
       let patch,table,fields;
       if(b.action==='saveWorkout'){
-        try{patch=normalizeWorkout(b.day,b.entries,b.notes);}catch(e){return reply(400,{error:e.message});}
+        try{patch=normalizeWorkout(b.day,b.entries,b.notes,b.pushup_reps??null,b.pushup_variation??'');}catch(e){return reply(400,{error:e.message});}
         table='gb_workout_sessions';fields=workoutFields;
       }else{
         table='gb_weight_checkins';fields=weightFields;

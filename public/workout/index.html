@@ -10,7 +10,8 @@
 </head>
 <body>
 <main class="shell">
-  <section id="login" class="login">
+  <p id="authLoading" class="auth-loading" role="status">Checking sign-in…</p>
+  <section id="login" class="login" hidden>
     <h1>Sign in</h1>
     <form id="loginForm">
       <label>Email<input type="email" name="email" autocomplete="username" required></label>
@@ -40,6 +41,17 @@
     <section id="view-workout" role="tabpanel" aria-labelledby="tab-workout">
       <form id="workoutForm">
         <div id="exerciseList"></div>
+        <section id="pushupFinisher" class="finisher">
+          <div class="exercise-head">
+            <div><h3>Daily push-ups</h3><p class="cue">One comfortable set. Stop 2–3 reps before failure; use an incline or rest on recovery days.</p></div>
+          </div>
+          <button id="pushupPhoto" type="button" class="exercise-picture" aria-label="Enlarge start and finish photos for push-ups" hidden></button>
+          <div class="finisher-fields">
+            <label class="field">Push-ups completed<input id="pushupReps" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="—"></label>
+            <label class="field">Variation<select id="pushupVariation"><option>Standard</option><option>Incline</option><option>Knees</option></select></label>
+          </div>
+          <p id="pushupLast" class="last" hidden></p>
+        </section>
         <label class="note-label">Workout notes <textarea id="notes" maxlength="1000" rows="2" placeholder="Optional"></textarea></label>
         <div class="save-row"><span id="workoutState" class="muted"></span><button id="saveWorkout" class="primary" type="submit">Save workout</button></div>
       </form>
