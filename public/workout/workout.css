@@ -187,8 +187,6 @@ html:has(#workspace:not([hidden])){scroll-padding-bottom:calc(84px + env(safe-ar
 .app-footer .footer-button:focus-visible{outline-offset:-4px;border-radius:8px}
 .save-row{justify-content:flex-end}
 .save-row .primary{width:100%}
-.progress-period{display:flex;justify-content:flex-end;margin:0 0 16px}
-.progress-period select{min-height:40px;font-size:16px}
 .weight-progress{margin:22px 0 0}
 #weightHistory{max-height:300px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
 .weight-progress h2{font-size:24px;letter-spacing:-.7px;line-height:1.2;margin:0 0 14px}

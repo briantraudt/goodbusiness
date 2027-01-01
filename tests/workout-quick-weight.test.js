@@ -44,7 +44,9 @@ test('quick weight preserves the workout draft and only the final Save workout s
   assert.match(bottomNav,/id="tab-workout"[\s\S]*<span>Workout<\/span>[\s\S]*id="tab-progress"[\s\S]*<span>Progress<\/span>[\s\S]*id="quickWeight"[^>]*aria-label="Log today's weight"[^>]*aria-haspopup="dialog"[\s\S]*<span>Weight<\/span>/);
   assert.equal([...bottomNav.matchAll(/<span>Weight<\/span>/g)].length,1);
   assert.match(css,/\.app-header \.nav-icon\{[^}]*width:44px[^}]*height:44px[^}]*border:0/);
-  assert.match(html,/<section id="view-progress"[\s\S]*id="progressYear"[\s\S]*id="weightChart"[\s\S]*id="weightHistory"[\s\S]*id="exerciseProgress"/);
+  assert.match(html,/<section id="view-progress"[\s\S]*id="weightChart"[\s\S]*id="weightHistory"[\s\S]*id="exerciseProgress"/);
+  assert.doesNotMatch(html,/id="progressYear"|class="progress-period"/);
+  assert.doesNotMatch(css,/\.progress-period/);
   assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="weightHistory"'));
   const weightModal=html.match(/<dialog id="weightDialog"[\s\S]*?<\/dialog>/)[0];
   assert.doesNotMatch(weightModal,/weightDate|deleteWeight|Remove entry|Edit weight|Log weight|Cancel/);
@@ -80,14 +82,14 @@ test('quick weight preserves the workout draft and only the final Save workout s
   };
   globalThis.window={addEventListener(){},setInterval(){return 1;},clearInterval(){},confirm(){throw Error('Native browser confirmation should not be used');}};
   const day=todayCentral()<'2027-01-01'?'2027-01-01':todayCentral(),other=addDays(day,day.endsWith('-12-31')?-1:1);
-  let weights=[],sessions=[],requests=[],fail=false,clearFail=false,saveFail=false;
+  let weights=[],sessions=[],requests=[],requestedYears=[],fail=false,clearFail=false,saveFail=false;
   const nativeFetch=globalThis.fetch;
   globalThis.fetch=async (url,options)=>{
     const body=options.body?JSON.parse(options.body):null;
     if(body)requests.push(body);
     let data={},status=200;
     if(body?.action==='refresh')data={token:'mock'};
-    else if(!body)data={sessions,weights};
+    else if(!body){const y=new URL(url,'https://example.invalid').searchParams.get('year');requestedYears.push(y);data={sessions:sessions.filter(s=>s.day.slice(0,4)===y),weights:weights.filter(w=>w.day.slice(0,4)===y)};}
     else if(body.action==='saveWeight'){
       if(fail){status=409;data={error:'This entry changed on another device.'};}
       else {
@@ -333,7 +335,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
     ids['tab-progress'].onclick();
     assert.equal(ids['view-progress'].hidden,false);
     assert.equal(ids['view-workout'].hidden,true);
-    assert.equal(ids.progressYear.value,day.slice(0,4));
+    assert.equal(ids.progressYear,undefined);
     ids.exerciseSelect.value='situps';ids.exerciseSelect.onchange();
     assert.match(ids.exerciseHistory.children[0].children[1].textContent,/18 reps/);
     assert.equal(ids.datebar.hidden,true);
@@ -394,6 +396,44 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(ids.date.value,other);assert.equal(ids.workoutRecap.hidden,false);assert.equal(ids.workoutForm.hidden,true);
     assert.equal(ids.recapFinishers.children[0].children[1].children[0].textContent,'24 reps');
     assert.equal(ids.workoutSavedDialog.open,false);
+    // Another year's workout can still be viewed, but never leaks into current-year Progress.
+    const currentYear=day.slice(0,4),differentYear=String(Number(currentYear)<2100?Number(currentYear)+1:Number(currentYear)-1),differentDay=differentYear+'-01-01';
+    sessions.push({...structuredClone(sessions[0]),day:differentDay,updated_at:'other-year-workout'});
+    weights.push({day:differentDay,weight_lb:299.9,updated_at:'other-year-weight'});
+    await ids.date.onchange({target:{value:differentDay}});
+    assert.equal(ids.date.value,differentDay);
+    assert.equal(requestedYears.at(-1),differentYear);
+    assert.equal(ids.workoutRecap.hidden,false);
+    await ids['tab-progress'].onclick();
+    assert.equal(ids['view-progress'].hidden,false);
+    assert.equal(ids.latestWeight.textContent,'211.8 lb');
+    assert.equal(ids.weightHistory.children.length,1);
+    assert.equal(ids.daysLogged.textContent,'1');
+    assert.equal(requestedYears.at(-1),currentYear);
+    await ids['tab-workout'].onclick();
+    assert.equal(ids.date.value,differentDay);
+    assert.equal(ids.workoutRecap.hidden,false);
+    assert.equal(requestedYears.at(-1),differentYear);
+    assert.equal(weights.length,2);
+    assert.equal(sessions.length,2);
+    // A suspended Home Screen app waking up in a new empty year starts fresh.
+    // Keep records from both earlier years in the backing mock store.
+    const NativeDate=globalThis.Date,emptyYear=String(Math.max(Number(currentYear),Number(differentYear))+1),newDay=emptyYear+'-01-01';
+    if(Number(emptyYear)<=2100){
+      try{
+        const timestamp=new NativeDate(newDay+'T18:00:00Z').getTime();
+        globalThis.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[timestamp]));}};
+        documentEvents.visibilitychange();
+        await tick();await tick();
+        assert.equal(ids.date.value,newDay);
+        assert.equal(requestedYears.at(-1),emptyYear);
+        await ids['tab-progress'].onclick();
+        assert.equal(ids.daysLogged.textContent,'0');
+        assert.equal(ids.latestWeight.textContent,'—');
+        assert.equal(weights.length,2);
+        assert.equal(sessions.length,2);
+      }finally{globalThis.Date=NativeDate;}
+    }
     ids.accountToggle.onclick();
     assert.equal(ids.accountMenu.hidden,false);
     await ids.logout.onclick();

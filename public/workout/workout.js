@@ -41,7 +41,7 @@ function syncDateControls(){
   $('dateText').parentElement.classList.toggle('is-current',selected===today());
   $('date').disabled=busy||plankTimer.running;
 }
-function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','progressYear','recapEdit','recapBack'])$(id).disabled=value;document.querySelectorAll('.app-header button,.app-footer button,.exercise select,.set-toggle,#pushupReps,#situpReps,.exercise-help').forEach(x=>x.disabled=value);syncNumberKeys();syncDateControls();syncPlankControls();}
+function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','recapEdit','recapBack'])$(id).disabled=value;document.querySelectorAll('.app-header button,.app-footer button,.exercise select,.set-toggle,#pushupReps,#situpReps,.exercise-help').forEach(x=>x.disabled=value);syncNumberKeys();syncDateControls();syncPlankControls();}
 async function raw(body,requestedYear=year){
   const res=await fetch('/api/workout'+(body?'':'?year='+encodeURIComponent(requestedYear)),{
     method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{}),...(body?.action==='clearPlank'?{keepalive:true}:{})
@@ -141,11 +141,27 @@ const dayRollover=watchWorkoutDay({
     return true;
   }
 });
-function selectTab(t){setAccountMenu(false);if(busy||t===tab)return;return confirmDiscard(()=>{tab=t;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();window.scrollTo?.(0,0);});}
+function selectTab(t){
+  setAccountMenu(false);
+  if(busy||t===tab)return;
+  return confirmDiscard(()=>{
+    // Progress is always the current Central-calendar year. Returning to Workout
+    // reloads the year of the previously selected date without changing that date.
+    const requestedYear=(t==='progress'?today():selected).slice(0,4);
+    const showTab=()=>{tab=t;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();window.scrollTo?.(0,0);return true;};
+    if(requestedYear===year)return showTab();
+    return (async()=>{
+      setBusy(true);
+      try{await loadYear(requestedYear);return showTab();}
+      catch(err){showError(err.message);return false;}
+      finally{setBusy(false);}
+    })();
+  });
+}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function changeDate(day){
   if(!validDay(day)||busy||pendingDiscard){syncDateControls();return false;}
-  if(day===selected){syncDateControls();return true;}
+  if(day===selected&&day.slice(0,4)===year){syncDateControls();return true;}
   // The date picker may already show the requested date; keep showing the
   // actual selected day until the user confirms leaving the current draft.
   syncDateControls();
@@ -446,15 +462,11 @@ function renderExercise(){
   if(!h.length)body.append(el('p','Log your first workout to see your history.','muted'));
   for(const r of [...h].reverse()){
     const rec=el('div',undefined,'record');
-    const b=el('button',dateLabel(r.day,true),'plain');b.type='button';b.onclick=async()=>{await changeDate(r.day);if(!hasUnsavedChanges()){tab='workout';render();}};
+    const b=el('button',dateLabel(r.day,true),'plain');b.type='button';b.onclick=async()=>{if(await changeDate(r.day)){tab='workout';render();window.scrollTo?.(0,0);}};
     rec.append(b,el('span',[r.weight!==null?numeric(r.weight)+' lb':null,r.variation||null,id==='dailyplank'?formatPlankTime(r.total):(['pushups','situps'].includes(id)?r.total:r.reps.map(x=>x??'—').join(' / '))+(usesSeconds(id)?' sec':' reps')].filter(Boolean).join(' · ')));body.append(rec);
   }
 }
 function renderWeight(){
-  const picker=$('progressYear'),lastYear=Math.max(Number(today().slice(0,4)),Number(year));
-  picker.replaceChildren();
-  for(let y=2027;y<=lastYear;y++){const option=el('option',String(y));option.value=String(y);picker.append(option);}
-  picker.value=year;
   const first=weights[0]?.weight_lb??null,last=weights.at(-1)?.weight_lb??null;
   $('firstWeight').textContent=first===null?'—':numeric(first)+' lb';$('latestWeight').textContent=last===null?'—':numeric(last)+' lb';
   $('weightChange').textContent=first===null?'—':delta(Math.round((last-first)*10)/10);
@@ -465,12 +477,6 @@ function renderWeight(){
     const item=el('div',undefined,'record'),b=el('button',dateLabel(w.day,true),'plain');b.type='button';b.setAttribute('aria-label','Edit weight for '+dateLabel(w.day));b.onclick=()=>openWeight(w.day);item.append(b,el('span',numeric(w.weight_lb)+' lb'));list.append(item);
   }
 }
-$('progressYear').onchange=async e=>{
-  const requested=e.target.value;
-  if(requested===year)return;
-  await changeDate(requested+'-01-01');
-  if(token&&tab==='progress')renderProgress();
-};
 function weightError(message=''){
   $('weightError').textContent=message;
   $('weightError').hidden=!message;
