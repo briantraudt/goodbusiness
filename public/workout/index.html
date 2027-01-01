@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/workout/workout-brand-180.png?v=d12431">
   <link rel="icon" type="image/png" sizes="48x48" href="/workout/workout-brand-48.png?v=d12431">
   <link rel="manifest" href="/workout/manifest.webmanifest?v=gb-d12431">
-  <link rel="stylesheet" href="./workout.css?v=save-confirmation">
+  <link rel="stylesheet" href="./workout.css?v=daily-recap">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="workout-brand-crimson" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.89 0.11 0 0 0 -0.023 1.023 0 0 0 0.017 -0.017 1 0 0 0 0 0 0 1 0"/></filter></defs></svg>
@@ -58,7 +58,17 @@
       </div>
     </div>
     <section id="view-workout" role="tabpanel" aria-labelledby="tab-workout">
+      <section id="workoutRecap" class="workout-recap" aria-labelledby="recapTitle" hidden>
+        <div class="recap-heading">
+          <h2 id="recapTitle" tabindex="-1">Workout saved</h2>
+          <button id="recapEdit" class="plain" type="button">Edit</button>
+        </div>
+        <p id="recapError" class="inline-error" role="alert" hidden></p>
+        <dl id="recapExercises" class="recap-list"></dl>
+        <dl id="recapFinishers" class="recap-list recap-finishers"></dl>
+      </section>
       <form id="workoutForm">
+        <button id="recapBack" class="plain recap-back" type="button" hidden>Back to recap</button>
         <div id="exerciseList"></div>
         <section id="pushupFinisher" class="finisher">
           <div class="exercise-head">
@@ -146,9 +156,9 @@
     </form>
   </dialog>
   <dialog id="workoutSavedDialog" class="workout-saved-dialog" aria-labelledby="workoutSavedTitle" aria-describedby="workoutSavedMessage">
-    <h2 id="workoutSavedTitle">Great job.</h2>
-    <p id="workoutSavedMessage">See you tomorrow.</p>
-    <button id="workoutSavedClose" class="primary" type="button" autofocus>Done</button>
+    <h2 id="workoutSavedTitle">Great job!</h2>
+    <p id="workoutSavedMessage">See you tomorrow. 😊</p>
+    <button id="workoutSavedClose" class="primary" type="button" autofocus>OK</button>
   </dialog>
   <dialog id="exerciseInfoDialog" class="exercise-info-dialog" aria-labelledby="exerciseInfoTitle" aria-describedby="exerciseInfoDescription exerciseInfoMuscles">
     <div class="photo-dialog-head"><h2 id="exerciseInfoTitle"></h2><button id="exerciseInfoClose" class="plain" type="button" aria-label="Close exercise information">Close</button></div>
@@ -162,6 +172,6 @@
     <div id="photoFinish" class="photo-frame" role="img"></div>
   </dialog>
 </main>
-<script type="module" src="./workout.js?v=save-confirmation"></script>
+<script type="module" src="./workout.js?v=daily-recap"></script>
 </body>
 </html>

@@ -14,20 +14,20 @@ const numeric=(v,empty='—')=>typeof v==='number'?v.toLocaleString('en-US',{max
 const delta=v=>typeof v==='number'?(v>0?'+':'')+numeric(v):'—';
 const today=()=>{const d=todayCentral();return d<'2027-01-01'?'2027-01-01':d;};
 let token='',refreshing=null;
-let selected=today(),year=selected.slice(0,4),sessions=[],weights=[],tab='workout',dirty=false,plankDirty=false,busy=false;
+let selected=today(),year=selected.slice(0,4),sessions=[],weights=[],tab='workout',dirty=false,plankDirty=false,busy=false,editingWorkout=false;
 const plankTimer=createPlankTimer();let plankTicker=null;
 const exercisesOrder=[...new Set([1,2,3,4,5,6,0].flatMap(d=>week[d].ids)),'pushups','situps','dailyplank'];
 const currentSession=()=>sessions.find(s=>s.day===selected);
 let entryDraft=null;
 const weightForDay=day=>weights.find(w=>w.day===day);
 const byDay=(a,b)=>a.day.localeCompare(b.day);
-const errorIds=['loginError','workoutError','progressError','weightError'];
+const errorIds=['loginError','workoutError','progressError','weightError','recapError'];
 function clearError(){
   for(const id of errorIds){const node=$(id);node.hidden=true;node.textContent='';}
 }
 function showError(message){
   clearError();
-  const id=$('workspace').hidden?'loginError':$('weightDialog').open?'weightError':tab+'Error';
+  const id=$('workspace').hidden?'loginError':$('weightDialog').open?'weightError':tab==='workout'&&!$('workoutRecap').hidden?'recapError':tab+'Error';
   const node=$(id);node.textContent=message;node.hidden=false;
 }
 function syncDateControls(){
@@ -38,7 +38,7 @@ function syncDateControls(){
   $('dateText').parentElement.classList.toggle('is-current',selected===today());
   $('date').disabled=busy||plankTimer.running;
 }
-function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','progressYear'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps,#situpReps,.exercise-help').forEach(x=>x.disabled=value);syncNumberKeys();syncDateControls();syncPlankControls();}
+function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','progressYear','recapEdit','recapBack'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps,#situpReps,.exercise-help').forEach(x=>x.disabled=value);syncNumberKeys();syncDateControls();syncPlankControls();}
 async function raw(body,requestedYear=year){
   const res=await fetch('/api/workout'+(body?'':'?year='+encodeURIComponent(requestedYear)),{
     method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{}),...(body?.action==='clearPlank'?{keepalive:true}:{})
@@ -61,15 +61,15 @@ async function loadYear(y){
   syncExerciseOptions();
 }
 function signOut(){
-  token='';sessions=[];weights=[];dirty=false;entryDraft=null;setAccountMenu(false);if($('weightDialog').open)$('weightDialog').close();if($('exerciseInfoDialog').open)$('exerciseInfoDialog').close();if($('workoutSavedDialog').open)$('workoutSavedDialog').close();
-  $('exerciseList').replaceChildren();$('exerciseHistory').replaceChildren();$('exerciseSummary').replaceChildren();$('weightHistory').replaceChildren();
+  token='';sessions=[];weights=[];dirty=false;editingWorkout=false;entryDraft=null;setAccountMenu(false);if($('weightDialog').open)$('weightDialog').close();if($('exerciseInfoDialog').open)$('exerciseInfoDialog').close();if($('workoutSavedDialog').open)$('workoutSavedDialog').close();
+  $('recapExercises').replaceChildren();$('recapFinishers').replaceChildren();$('workoutRecap').hidden=true;$('exerciseList').replaceChildren();$('exerciseHistory').replaceChildren();$('exerciseSummary').replaceChildren();$('weightHistory').replaceChildren();
   $('exerciseChart').replaceChildren();$('weightChart').replaceChildren();$('weightInput').value='';setPushupCount('');setSitupCount('');$('pushupLast').hidden=true;$('situpLast').hidden=true;resetPlank(null);$('plankLast').hidden=true;
   $('workspace').hidden=true;$('logout').hidden=true;$('authLoading').hidden=true;$('login').hidden=false;$('loginForm').reset();clearError();
 }
 async function showWorkspace(data){
   token=data.token;selected=today();await loadYear(selected.slice(0,4));dayRollover.reset(selected);
   $('loginForm').reset();$('authLoading').hidden=true;$('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;
-  setAccountMenu(false);tab='workout';render();
+  setAccountMenu(false);tab='workout';editingWorkout=false;render();
 }
 async function restoreSession(){
   try{await showWorkspace(await raw({action:'refresh'}));}
@@ -110,14 +110,14 @@ const dayRollover=watchWorkoutDay({
     return true;
   }
 });
-function selectTab(t){setAccountMenu(false);if(busy||t===tab||!discardOK())return;tab=t;dirty=false;plankDirty=false;clearError();render();}
+function selectTab(t){setAccountMenu(false);if(busy||t===tab||!discardOK())return;tab=t;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function changeDate(day){
   if(!validDay(day)||busy){syncDateControls();return false;}
   if(day===selected){syncDateControls();return true;}
   if(!discardOK()){syncDateControls();return false;}
   setBusy(true);
-  try{if(day.slice(0,4)!==year)await loadYear(day.slice(0,4));selected=day;dirty=false;plankDirty=false;clearError();render();return true;}
+  try{if(day.slice(0,4)!==year)await loadYear(day.slice(0,4));selected=day;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();return true;}
   catch(err){syncDateControls();showError(err.message);return false;}finally{setBusy(false);}
 }
 $('date').onchange=e=>changeDate(e.target.value);
@@ -130,9 +130,54 @@ function render(){
     $('tab-'+t).setAttribute('aria-selected',String(t===tab));
   }
   $('datebar').hidden=tab==='progress';
-  if(tab==='workout')renderWorkout();
+  if(tab==='workout')renderWorkoutView();
   else renderProgress();
 }
+// Only a saved session with all three finishers recorded is shown as a recap.
+function hasSavedFinishers(session){
+  const count=n=>Number.isInteger(n)&&n>=0&&n<=999;
+  return Boolean(session&&count(session.pushup_reps)&&count(session.situp_reps)&&Number.isInteger(session.plank_seconds)&&session.plank_seconds>0);
+}
+function recapRow(name,value,detail=''){
+  const row=el('div',undefined,'recap-row'),numbers=el('dd');
+  numbers.append(el('span',value));
+  if(detail)numbers.append(el('span',detail,'recap-detail'));
+  row.append(el('dt',name),numbers);return row;
+}
+function renderRecap(saved){
+  $('recapExercises').replaceChildren(...saved.entries.map(entry=>{
+    const sets=entry.reps.filter(r=>typeof r==='number'&&r>0).length;
+    const unit=usesSeconds(entry.id)?'sec':'reps';
+    const detail=sets?[numeric(repsTotal(entry))+' '+unit,entry.weight!==null?numeric(entry.weight)+' lb':null].filter(Boolean).join(' · '):'';
+    return recapRow(exercises[entry.id].name,sets+'/3 sets',detail);
+  }));
+  $('recapFinishers').replaceChildren(
+    recapRow('Push-ups',numeric(saved.pushup_reps)+' reps'),
+    recapRow('Sit-ups',numeric(saved.situp_reps)+' reps'),
+    recapRow('Plank',formatPlankTime(saved.plank_seconds))
+  );
+}
+function renderWorkoutView(){
+  const saved=currentSession(),recap=hasSavedFinishers(saved)&&!editingWorkout;
+  $('workoutRecap').hidden=!recap;
+  $('workoutForm').hidden=recap;
+  $('recapBack').hidden=recap||!hasSavedFinishers(saved);
+  if(recap){renderRecap(saved);resetPlank(saved.plank_seconds);}
+  else renderWorkout();
+}
+function returnToRecap(){
+  if(!token||tab!=='workout'||!hasSavedFinishers(currentSession()))return;
+  editingWorkout=false;dirty=false;plankDirty=false;clearError();renderWorkoutView();
+  $('recapTitle').focus({preventScroll:true});window.scrollTo?.({top:0,left:0,behavior:'auto'});
+}
+$('recapEdit').onclick=()=>{
+  if(busy||!hasSavedFinishers(currentSession()))return;
+  editingWorkout=true;clearError();renderWorkoutView();
+};
+$('recapBack').onclick=()=>{
+  if(busy||!hasSavedFinishers(currentSession())||!discardOK())return;
+  returnToRecap();
+};
 function weightField(value){
   const field=el('label',undefined,'field weight');
   const select=el('select');select.dataset.field='weight';select.setAttribute('aria-label','Weight per dumbbell in pounds');
@@ -262,6 +307,8 @@ function syncSaveWorkout(){
   button.classList.toggle('is-saved',saved);
   button.hidden=!ready;
   button.disabled=busy||!ready||saved;
+  $('recapBack').hidden=!editingWorkout||!hasSavedFinishers(currentSession());
+  $('recapBack').disabled=busy||plankTimer.running;
 }
 function syncPlankControls(){
   $('plankTime').textContent=formatPlankTime(plankTimer.elapsed());
@@ -311,10 +358,11 @@ $('plankClear').onclick=async()=>{
   }catch(err){showError(err.message);}finally{setBusy(false);}
 };
 $('workoutSavedClose').onclick=()=>$('workoutSavedDialog').close();
+$('workoutSavedDialog').addEventListener('close',returnToRecap);
 $('workoutSavedDialog').addEventListener('click',e=>{if(e.target===$('workoutSavedDialog'))$('workoutSavedDialog').close();});
 $('workoutForm').onsubmit=e=>{e.preventDefault();void saveWorkout();};
 async function saveWorkout(){
-  if(busy||!workoutReady()||(currentSession()&&!hasUnsavedChanges()))return;
+  if(busy||$('workoutForm').hidden||!workoutReady()||(currentSession()&&!hasUnsavedChanges()))return;
   clearError();
   let normalized;try{normalized=normalizeWorkout(selected,currentFields(),currentSession()?.notes??'', $('pushupReps').value===''?null:Number($('pushupReps').value),currentSession()?.pushup_variation||'Standard',currentSession()?.entries,plankTimer.recorded,Number($('situpReps').value));}catch(err){showError(err.message);return;}
   if(!normalized.entries.some(x=>x.reps.some(r=>r!==null))&&!normalized.notes&&normalized.pushup_reps===null&&normalized.plank_seconds===null&&!currentSession()){showError('Enter your workout before saving.');return;}
