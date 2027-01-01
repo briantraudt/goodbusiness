@@ -148,18 +148,24 @@ input[type=date]{min-width:0}
 #plankToggle.running{background:#a23c31}
 #plankToggle.running:hover{background:#8d332b}
 
-/* Two tabs and a global quick weight check-in. */
-.tabs{display:flex;align-items:center;gap:12px;min-width:0}
-.tabs .nav-tabs{display:flex;align-items:stretch;gap:22px;flex:1;min-width:0}
-.tabs .nav-tabs button{flex:0 0 auto;min-width:0;white-space:nowrap;margin:0}
-.tabs #quickWeight{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;min-height:44px;margin:0;padding:0 4px;border:0;border-radius:8px;background:transparent;color:var(--green);font-size:12px;font-weight:600;white-space:nowrap;line-height:1}
-.tabs #quickWeight .weight-plus{font-size:17px;font-weight:500;line-height:1}
-.tabs #quickWeight:hover{background:var(--soft)}
-.tabs .signout{flex:0 0 auto;white-space:nowrap;margin:0;padding:12px 2px;min-height:44px}
+/* Primary tabs and quiet, consistently sized utility actions. */
+.tabs{display:flex;align-items:stretch;gap:12px;min-width:0;min-height:50px}
+.tabs .nav-tabs{display:flex;align-items:stretch;gap:24px;flex:1;min-width:0}
+.tabs .nav-tabs button{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:0;min-height:48px;white-space:nowrap;margin:0;padding:0 8px}
+.nav-tools{display:flex;align-items:center;flex:0 0 auto;gap:2px}
+.nav-tools::before{content:'';width:1px;height:22px;background:var(--line);margin-right:4px}
+.tabs .nav-icon{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;margin:0;border:0;border-radius:9px;background:transparent;color:var(--muted)}
+.tabs .nav-icon svg{display:block;width:23px;height:23px}
+.tabs #quickWeight{color:var(--green)}
+.tabs .nav-icon:hover,.tabs .nav-icon[aria-expanded=true]{background:var(--soft);color:var(--green)}
+.account-control{position:relative;flex:0 0 auto}
+.account-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:144px;max-width:calc(100vw - 24px);padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--white);box-shadow:0 7px 24px #182a271c}
+.tabs .account-menu .signout{display:block;width:100%;min-height:44px;padding:10px 14px;margin:0;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:14px;font-weight:550;text-align:left;white-space:nowrap}
+.tabs .account-menu .signout:hover{background:var(--soft)}
 @media(max-width:620px){
  .tabs{gap:8px}
- .tabs .nav-tabs{gap:4px}
- .tabs .nav-tabs button{flex:1;padding:13px 1px}
+ .tabs .nav-tabs{gap:0}
+ .tabs .nav-tabs button{flex:1;padding:0 4px}
 }
 .save-row{justify-content:flex-end}
 .save-row .primary{width:100%}

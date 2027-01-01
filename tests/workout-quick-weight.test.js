@@ -15,6 +15,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
     showModal(){this.open=true;}
     close(){this.open=false;this.events.close?.();}
     focus(){}
+    contains(node){return this===node||this.descendants().includes(node);}
     select(){}
     reset(){}
     get parentElement(){return this;}
@@ -35,15 +36,19 @@ test('quick weight preserves the workout draft and only the final Save workout s
   const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
   assert.match(css,/\.save-row\{[^}]*position:static/);
   assert.doesNotMatch(css,/\.save-row\{[^}]*position:sticky/);
-  assert.match(html,/<nav[\s\S]*id="tab-progress"[\s\S]*id="quickWeight"[^>]*><span[^>]*>\+<\/span><span>Weight<\/span><\/button>\s*<button id="logout"/);
+  assert.match(html,/<nav[\s\S]*id="tab-progress"[\s\S]*id="quickWeight"[^>]*aria-label="Log today's weight"[^>]*>\s*<svg[\s\S]*<\/svg>\s*<\/button>[\s\S]*id="accountToggle"[^>]*aria-expanded="false"[^>]*>[\s\S]*id="accountMenu"[^>]*hidden[\s\S]*id="logout"/);
+  assert.doesNotMatch(html,/<span>Weight<\/span>/);
+  assert.match(css,/\.tabs \.nav-icon\{[^}]*width:44px[^}]*height:44px[^}]*border:0/);
   assert.match(html,/<section id="view-progress"[\s\S]*id="progressYear"[\s\S]*id="weightChart"[\s\S]*id="weightHistory"[\s\S]*id="exerciseProgress"/);
   assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="weightHistory"'));
   const tabs=['workout','progress'].map(t=>Object.assign(ids['tab-'+t],{dataset:{tab:t}}));
+  const documentEvents={};
+  ids.accountControl.append(ids.accountToggle,ids.accountMenu);ids.accountMenu.append(ids.logout);
   globalThis.document={
     getElementById:id=>{assert.ok(ids[id],'Missing DOM id '+id);return ids[id];},
     createElement:()=>new Element(),createElementNS:()=>new Element(),
     querySelectorAll(sel){if(sel==='[data-tab]')return tabs;if(sel==='.exercise')return ids.exerciseList.children;return [];},
-    addEventListener(){},visibilityState:'visible'
+    addEventListener(k,fn){documentEvents[k]=fn;},visibilityState:'visible'
   };
   globalThis.window={addEventListener(){},confirm(){return true;}};
   const day=todayCentral()<'2027-01-01'?'2027-01-01':todayCentral(),other=addDays(day,day.endsWith('-12-31')?-1:1);
@@ -76,6 +81,18 @@ test('quick weight preserves the workout draft and only the final Save workout s
     await import('../public/workout/workout.js');
     await tick();
     assert.equal(ids.workspace.hidden,false);
+    assert.equal(ids.accountMenu.hidden,true);
+    ids.accountToggle.onclick();
+    assert.equal(ids.accountMenu.hidden,false);
+    assert.equal(ids.accountToggle.getAttribute('aria-expanded'),'true');
+    documentEvents.click({target:ids.date});
+    assert.equal(ids.accountMenu.hidden,true);
+    ids.accountToggle.onclick();
+    documentEvents.keydown({key:'Escape',preventDefault(){}});
+    assert.equal(ids.accountToggle.getAttribute('aria-expanded'),'false');
+    assert.equal(ids.accountMenu.hidden,true);
+    ids.accountToggle.onclick();ids.accountToggle.onclick();
+    assert.equal(ids.accountMenu.hidden,true);
     assert.equal(ids.saveWorkout.hidden,true);
     assert.equal(ids.saveWorkout.disabled,true);
     ids[other<day?'prev':'next'].onclick();await tick();
@@ -162,5 +179,11 @@ test('quick weight preserves the workout draft and only the final Save workout s
     ids['tab-workout'].onclick();
     assert.equal(ids.datebar.hidden,false);
     assert.equal(ids.date.value,other);
+    ids.accountToggle.onclick();
+    assert.equal(ids.accountMenu.hidden,false);
+    await ids.logout.onclick();
+    assert.equal(ids.workspace.hidden,true);
+    assert.equal(ids.accountMenu.hidden,true);
+    assert.equal(requests.filter(b=>b.action==='logout').length,1);
   }finally{globalThis.setInterval=nativeInterval;Date.now=nativeNow;globalThis.fetch=nativeFetch;delete globalThis.document;delete globalThis.window;}
 });

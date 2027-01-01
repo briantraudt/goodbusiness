@@ -26,8 +26,19 @@
         <button id="tab-workout" role="tab" aria-controls="view-workout" aria-selected="true" data-tab="workout">Workout</button>
         <button id="tab-progress" role="tab" aria-controls="view-progress" aria-selected="false" data-tab="progress">Progress</button>
       </div>
-      <button id="quickWeight" type="button" aria-label="Log today's weight" title="Log weight"><span aria-hidden="true" class="weight-plus">+</span><span>Weight</span></button>
-      <button id="logout" class="plain signout" type="button" hidden>Sign out</button>
+      <div class="nav-tools">
+        <button id="quickWeight" class="nav-icon" type="button" aria-label="Log today's weight" title="Log weight">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div id="accountControl" class="account-control">
+          <button id="accountToggle" class="nav-icon" type="button" aria-label="Account" aria-expanded="false" aria-controls="accountMenu" title="Account">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.7"/><path d="M5.9 18.5a6.3 6.3 0 0 1 12.2 0"/></svg>
+          </button>
+          <div id="accountMenu" class="account-menu" hidden>
+            <button id="logout" class="signout" type="button" hidden>Sign out</button>
+          </div>
+        </div>
+      </div>
     </nav>
     <div id="datebar" class="datebar">
       <div class="date-stepper">
