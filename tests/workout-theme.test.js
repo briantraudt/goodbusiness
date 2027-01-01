@@ -9,7 +9,7 @@ test('Workout uses the accessible black and red palette for screens, controls, c
   const manifest=JSON.parse(readFileSync(new URL('../public/static/workout/manifest.webmanifest',import.meta.url),'utf8'));
   const colors=Object.fromEntries([...css.matchAll(/--([\w-]+):(#[0-9a-f]{6})\b/gi)].map(x=>[x[1],x[2]]));
   assert.equal(colors.paper,'#10100f');
-  assert.equal(colors.accent,'#ea3d46');
+  assert.equal(colors.accent,'#d9203a');
   assert.equal(manifest.theme_color,colors.paper);
   assert.equal(manifest.background_color,colors.paper);
   assert.match(html,/name="theme-color" content="#10100f"/);
