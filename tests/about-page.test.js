@@ -88,3 +88,14 @@ test("public links use color-only hover and press; portfolio names sit below ico
   assert.match(portfolio, /@media\(hover:none\),\(pointer:coarse\)/);
   assert.match(portfolio, /position:static;transform:none;opacity:1;white-space:normal/);
 });
+
+test("two-tone public links swap the label and accent colors on hover, press and keyboard focus", () => {
+  const css=read("public/brand-accent.css");
+  assert.ok(css.includes('a[aria-label="Good Business home"]:is(:hover,:active,:focus-visible)'));
+  assert.ok(css.includes('a[aria-label="Good Business home"]:is(:hover,:active,:focus-visible)>:is(b,span)'));
+  assert.ok(css.includes('a.build-link:is(:hover,:active,:focus-visible)>span'));
+  assert.ok(css.includes('.profile-copy h1 a:is(:hover,:active,:focus-visible)+b{color:var(--gb-white)}'));
+  for (const page of ["public/index.html","public/about/index.html","public/portfolio/index.html"]) {
+    assert.match(read(page), /<header>[\s\S]*?<a[^>]*aria-label="Good Business home">Good Business<b>\.<\/b><\/a>/);
+  }
+});

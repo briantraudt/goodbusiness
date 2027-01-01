@@ -2,3 +2,6 @@
 :root{--gb-accent:#e50026;--gb-on-accent:#fafafa;--gb-black:#101010;--gb-white:#fafafa;--gb-light-muted:#626262;--gb-light-line:#d9d9d9;--gb-light-soft:#f0f0f0;--gb-dark-surface:#1d1d1d;--gb-dark-field:#282828;--gb-dark-muted:#b5b5b5;--gb-dark-line:#3e3e3e}
 /* Shared public-page contact control. */
 .contact-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin-right:-8px;color:var(--gb-white);transition:color .15s ease}.contact-icon svg{width:clamp(21px,2vw,26px);height:auto;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.contact-icon:is(:hover,:active){color:var(--gb-accent)}
+/* Two-tone links: swap the existing accent with the label on interaction. */
+a[aria-label="Good Business home"]:is(:hover,:active,:focus-visible),a.build-link:is(:hover,:active,:focus-visible), .profile-copy h1 a:is(:hover,:active,:focus-visible){color:var(--gb-accent);text-decoration:none}
+a[aria-label="Good Business home"]:is(:hover,:active,:focus-visible)>:is(b,span),a.build-link:is(:hover,:active,:focus-visible)>span,.profile-copy h1 a:is(:hover,:active,:focus-visible)+b{color:var(--gb-white)}
