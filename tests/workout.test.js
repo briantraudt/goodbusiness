@@ -210,3 +210,12 @@ test('weight selector starts at 15 lb, uses 5 lb increments, and preserves a sav
   assert.ok(weightChoices(null).every(w=>w%5===0));
   assert.ok(weightChoices(12.5).includes(12.5));
 });
+
+test('daily push-ups are required for a full workout, but partial logs remain valid',()=>{
+  const day='2027-01-04',entries=planForDay(day).ids.map(emptyEntry);
+  for(const e of entries)e.reps=[10,10,10];
+  for(const reps of [null,0,1,10]){
+    const result=normalizeWorkout(day,entries,'',reps,'Standard');
+    assert.equal(summarizeYear([{day,...result}]).completed,reps>0?1:0);
+  }
+});
