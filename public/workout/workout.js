@@ -224,9 +224,8 @@ function syncPlankControls(){
   $('plankToggle').textContent=plankTimer.running?'Stop':'Start';
   $('plankToggle').classList.toggle('running',plankTimer.running);
   $('plankToggle').disabled=busy;
-  const showClear=plankTimer.running||plankTimer.recorded!==null;
+  const showClear=!plankTimer.running&&plankTimer.recorded!==null;
   $('plankClear').hidden=!showClear;$('plankClear').disabled=busy;
-  $('plankControls').classList.toggle('has-clear',showClear);
   $('quickWeight').disabled=busy||plankTimer.running;
   $('accountToggle').disabled=busy||plankTimer.running;
   if(plankTimer.running||busy)setAccountMenu(false);
@@ -251,10 +250,9 @@ $('plankToggle').onclick=()=>{
   },200);
 };
 $('plankClear').onclick=()=>{
-  if(busy)return;
-  const wasRunning=plankTimer.running,hadDuration=plankTimer.recorded!==null;
+  if(busy||plankTimer.running||plankTimer.recorded===null)return;
   plankTimer.clear();clearPlankTick();syncPlankControls();syncDateControls();clearError();
-  if(!wasRunning&&hadDuration)markDirty();
+  markDirty();
 };
 $('workoutForm').onsubmit=e=>{e.preventDefault();void saveWorkout();};
 async function saveWorkout(){

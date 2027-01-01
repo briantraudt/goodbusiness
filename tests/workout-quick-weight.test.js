@@ -33,6 +33,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
   assert.doesNotMatch(html,/id="workoutState"|id="notice"/);
   assert.doesNotMatch(html,/id="tab-weight"|id="view-weight"/);
   assert.match(html,/id="saveWorkout"[^>]*hidden disabled/);
+  assert.match(html,/id="plankFinisher"[\s\S]*class="exercise-head"[\s\S]*<h3>Daily plank<\/h3>[\s\S]*id="plankClear"[^>]*hidden[\s\S]*id="plankControls"/);
   const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
   assert.match(css,/\.save-row\{[^}]*position:static/);
   assert.doesNotMatch(css,/\.save-row\{[^}]*position:sticky/);
@@ -129,11 +130,18 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(ids.plankClear.hidden,true);
     assert.equal(ids.saveWorkout.hidden,true);
     ids.plankToggle.onclick();clock+=8000;
-    assert.equal(ids.plankClear.hidden,false);
+    assert.equal(ids.plankClear.hidden,true);
     assert.equal(ids.saveWorkout.hidden,true);
+    ids.plankClear.onclick(); // hidden Clear cannot cancel a running hold
+    assert.equal(ids.plankToggle.textContent,'Stop');
+    ids.plankToggle.onclick();
+    assert.equal(ids.plankTime.textContent,'0:08');
+    assert.equal(ids.plankClear.hidden,false);
     ids.plankClear.onclick();
     assert.equal(saves().length,0);assert.equal(ids.plankTime.textContent,'0:00');
+    assert.equal(ids.plankClear.hidden,true);
     ids.plankToggle.onclick();ids.plankToggle.onclick();await tick();
+    assert.equal(ids.plankClear.hidden,false);
     assert.equal(ids.saveWorkout.hidden,true); // zero seconds is not a hold
     ids.plankClear.onclick();
     ids.plankToggle.onclick();clock+=25000;ids.plankToggle.onclick();await tick();
@@ -143,8 +151,13 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(ids.saveWorkout.hidden,true);
     ids.pushupReps.value='23';ids.pushupReps.oninput();
     assert.equal(ids.saveWorkout.hidden,false);
-    ids.plankToggle.onclick();clock+=2000;ids.plankClear.onclick();
-    assert.equal(ids.plankTime.textContent,'0:25');assert.equal(saves().length,0);
+    ids.plankToggle.onclick();clock+=2000;
+    assert.equal(ids.plankClear.hidden,true);ids.plankClear.onclick();
+    assert.equal(ids.saveWorkout.hidden,true);
+    assert.equal(ids.plankToggle.textContent,'Stop');
+    ids.plankToggle.onclick();
+    assert.equal(ids.plankTime.textContent,'0:02');assert.equal(saves().length,0);
+    assert.equal(ids.plankClear.hidden,false);
     assert.equal(ids.saveWorkout.hidden,false);
     ids.plankClear.onclick();
     assert.equal(ids.plankTime.textContent,'0:00');assert.equal(ids.saveWorkout.hidden,true);
