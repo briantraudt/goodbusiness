@@ -70,6 +70,7 @@ nav:has(a:hover) a:focus-visible:not(:hover) span{opacity:0;pointer-events:none}
         <h2 tabindex="-1">What do you want to build?</h2>
         <label class="visually-hidden" for="idea">Describe your idea</label>
         <textarea id="idea" name="idea" rows="5" minlength="10" maxlength="2000" required placeholder="I've always wanted an app that…"></textarea>
+        <p class="field-error" id="idea-error" role="alert" hidden></p>
         <div class="actions"><button type="button" data-next>Let's go <span aria-hidden="true">→</span></button></div>
       </div>
       <div class="step" data-step="1" hidden>
@@ -84,6 +85,7 @@ nav:has(a:hover) a:focus-visible:not(:hover) span{opacity:0;pointer-events:none}
         </fieldset>
         <label for="features">Anything it needs to do? <span class="optional">(optional)</span></label>
         <textarea id="features" name="features" rows="3" maxlength="1200" placeholder="Save my progress, send reminders…"></textarea>
+        <p class="field-error" id="audience-error" role="alert" hidden></p>
         <div class="actions"><button type="button" class="back" data-back>Back</button><button type="button" data-next>Next <span aria-hidden="true">→</span></button></div>
       </div>
       <div class="step" data-step="2" hidden>
@@ -104,20 +106,21 @@ nav:has(a:hover) a:focus-visible:not(:hover) span{opacity:0;pointer-events:none}
         <h2 tabindex="-1">Where should we send your quote?</h2>
         <div class="fields">
           <label for="name">Your name</label>
-          <input id="name" name="name" autocomplete="name" maxlength="100" required placeholder="Name">
+          <input id="name" name="name" autocomplete="name" maxlength="100" required placeholder="Your name">
           <label for="email">Your email</label>
           <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com">
         </div>
         <p class="note">No payment until you're happy with the quote.</p>
-        <div class="actions"><button type="button" class="back" data-back>Back</button><button type="submit" id="submit">Send my idea</button></div>
+        <p class="field-error" id="contact-error" role="alert" hidden></p>
         <p class="error" id="error" role="alert" hidden></p>
+        <div class="actions"><button type="button" class="back" data-back>Back</button><button type="submit" id="submit">Send my idea</button></div>
       </div>
       <div class="hp" aria-hidden="true"><label for="website">Leave this blank</label><input id="website" name="website" autocomplete="off" tabindex="-1"></div>
     </form>
   </div>
   <section class="confirmation" id="confirmation" hidden>
-    <h2 tabindex="-1">We got it<b>.</b></h2>
-    <p>We'll be in touch about your idea.</p>
+    <h2 tabindex="-1">Thanks<b>!</b></h2>
+    <p>We've got your idea. We'll get back to you within 24 hours.</p>
     <button type="button" data-close>Done</button>
   </section>
 </dialog>
