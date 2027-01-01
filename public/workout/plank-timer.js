@@ -15,5 +15,8 @@ export function createPlankTimer(now=Date.now){
     reset(value=null){started=null;recorded=value;},
     start(){if(started===null)started=now();},
     stop(){if(started!==null){recorded=elapsed();started=null;}return recorded;},
+    // Cancel an in-progress attempt without erasing the already recorded hold.
+    // When stopped, Clear removes the recorded duration.
+    clear(){if(started!==null)started=null;else recorded=null;return recorded;},
   };
 }

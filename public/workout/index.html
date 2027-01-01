@@ -16,6 +16,7 @@
     <form id="loginForm">
       <label>Email<input type="email" name="email" autocomplete="username" required></label>
       <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <p id="loginError" class="inline-error" role="alert" hidden></p>
       <button class="primary" type="submit">Sign in</button>
     </form>
   </section>
@@ -54,16 +55,18 @@
         <section id="plankFinisher" class="finisher">
           <div class="exercise-head"><div><h3>Daily plank</h3></div></div>
           <button id="plankPhoto" type="button" class="exercise-picture" aria-label="Enlarge plank demonstration" hidden></button>
-          <div class="plank-controls">
+          <div id="plankControls" class="plank-controls">
             <output id="plankTime" role="timer" aria-label="Plank duration" aria-live="off">0:00</output>
             <button id="plankToggle" class="primary" type="button">Start</button>
+            <button id="plankClear" class="plain" type="button" aria-label="Clear plank timer" hidden>Clear</button>
           </div>
           <p id="plankLast" class="last" hidden></p>
         </section>
-        <div class="save-row"><button id="saveWorkout" class="primary" type="submit">Save workout</button></div>
+        <div class="save-row"><p id="workoutError" class="inline-error" role="alert" hidden></p><button id="saveWorkout" class="primary" type="submit">Save workout</button></div>
       </form>
     </section>
     <section id="view-progress" role="tabpanel" aria-labelledby="tab-progress" hidden>
+      <p id="progressError" class="inline-error" role="alert" hidden></p>
       <div class="stats">
         <div><span>Days logged</span><strong id="daysLogged">0</strong></div>
         <div><span>Full workouts</span><strong id="daysComplete">0</strong></div>
@@ -78,6 +81,7 @@
       <section class="panel"><h2>All exercises</h2><div class="table-scroll"><table><thead><tr><th>Exercise</th><th>Sessions</th><th>First lb</th><th>Latest lb</th><th>Change lb</th><th>Resistance / variation</th></tr></thead><tbody id="exerciseSummary"></tbody></table></div></section>
     </section>
     <section id="view-weight" role="tabpanel" aria-labelledby="tab-weight" hidden>
+      <p id="weightReportError" class="inline-error" role="alert" hidden></p>
       <div class="weight-report-heading"><h2>Weight history</h2><label class="weight-year-label"><span class="sr-only">History year</span><select id="weightYear" aria-label="History year"></select></label></div>
       <div class="stats"><div><span>First logged</span><strong id="firstWeight">—</strong></div><div><span>Latest</span><strong id="latestWeight">—</strong></div><div><span>Change (lb)</span><strong id="weightChange">—</strong></div></div>
       <section class="panel weight-report"><div id="weightChart" class="chart"></div><div id="weightHistory" class="history"></div></section>
@@ -99,7 +103,6 @@
     <div id="photoStart" class="photo-frame" role="img"></div>
     <div id="photoFinish" class="photo-frame" role="img"></div>
   </dialog>
-  <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
 </main>
 <script type="module" src="./workout.js"></script>
 </body>
