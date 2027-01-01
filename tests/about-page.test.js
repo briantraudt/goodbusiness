@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+
+test("the homepage keeps the core experience and links to About", () => {
+  const html = read("public/index.html");
+  assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1>/);
+  assert.match(html, /href="\/about\/">About<\/a>/);
+  assert.match(html, /href="mailto:info@goodbusinesshq\.com">Contact/);
+  assert.match(html, /Custom apps from \$100/);
+  assert.match(html, /id="build-dialog"/);
+  const portfolio = html.match(/<nav aria-label="Portfolio">([\s\S]*?)<\/nav>/)[1];
+  assert.equal((portfolio.match(/<a /g) || []).length, 11);
+  assert.equal((portfolio.match(/<img /g) || []).length, 11);
+});
+
+test("About is a dedicated, discoverable page with a way back home", () => {
+  const html = read("public/about/index.html");
+  assert.match(html, /<h1>I’m Brian Traudt/);
+  assert.match(html, /follower of Jesus/);
+  assert.match(html, /faith, business, leadership and health/);
+  assert.match(html, /href="\/" aria-label="Good Business home"/);
+  assert.match(html, /href="\/about\/" aria-current="page"/);
+  assert.match(html, /rel="canonical" href="https:\/\/www\.goodbusinesshq\.com\/about\/"/);
+  assert.match(read("vite.config.js"), /about: resolve\(publicRoot, "about\/index\.html"\)/);
+  assert.ok(read("public/static/sitemap.xml").includes("https://www.goodbusinesshq.com/about/"));
+});

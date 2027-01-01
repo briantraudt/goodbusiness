@@ -32,8 +32,8 @@ loadEnvFile();
 const server = createServer(async (req, res) => {
   const requestUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
 
-  if (requestUrl.pathname === "/build") {
-    res.writeHead(308, { Location: "/build/" + requestUrl.search });
+  if (requestUrl.pathname === "/build" || requestUrl.pathname === "/about") {
+    res.writeHead(308, { Location: requestUrl.pathname + "/" + requestUrl.search });
     return res.end();
   }
 

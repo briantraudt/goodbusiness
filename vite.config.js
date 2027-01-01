@@ -18,6 +18,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(publicRoot, "index.html"),
+        about: resolve(publicRoot, "about/index.html"),
         agentData: resolve(publicRoot, "agent-data/index.html"),
         ...datasetInputs,
         chicagoFoodInspections: resolve(publicRoot, "agent-data/chicago-food-inspections/index.html"),
