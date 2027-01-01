@@ -25,7 +25,7 @@ function syncDateControls(){
   $('dateText').textContent=headerDate.format(new Date(selected+'T12:00:00Z'));
   $('prev').disabled=busy||selected==='2027-01-01';
   $('next').disabled=busy||selected==='2100-12-31';
-  $('today').disabled=busy;
+  $('dateText').parentElement.classList.toggle('is-current',selected===today());
   $('date').disabled=busy;
 }
 function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','deleteWeight','logout'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps').forEach(x=>x.disabled=value);syncDateControls();}
@@ -97,7 +97,6 @@ async function changeDate(day){
 $('date').onchange=e=>changeDate(e.target.value);
 $('prev').onclick=()=>changeDate(addDays(selected,-1));
 $('next').onclick=()=>changeDate(addDays(selected,1));
-$('today').onclick=()=>changeDate(today());
 function render(){
   syncDateControls();
   for(const t of ['workout','progress','weight']){

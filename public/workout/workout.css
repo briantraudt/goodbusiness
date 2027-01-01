@@ -121,3 +121,7 @@ input[type=date]{min-width:0}
 .exercise-fields .field.weight{grid-column:1/-1}
 .exercise-fields .field.weight select{width:100%;min-height:45px;font-size:16px;padding:10px 12px}
 .finisher-fields{grid-template-columns:minmax(0,1fr)}
+
+/* The date picker itself fills the bar, with current day subtly highlighted. */
+.datebar{grid-template-columns:minmax(0,1fr)}
+.date-stepper .date-label.is-current{background:var(--soft);color:var(--green)}
