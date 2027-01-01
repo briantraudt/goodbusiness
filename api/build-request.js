@@ -1,9 +1,7 @@
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const CONTACT_RECIPIENT = "brian@goodbusinesshq.com";
 const CONTACT_SENDER = "Good Business <hello@goodbusinesshq.com>";
-const audienceOptions = new Set(["Personal","Family or friends","Team or business","Customers or public","Not sure"]);
-const budgetOptions = new Set(["Not sure","$100–249","$250–499","$500–999","$1,000+"]);
-const timingOptions = new Set(["Flexible","Within a week","Within a month","Exploring"]);
+const timingOptions = new Set(["ASAP","Flexible","Within a week","Within a month","Exploring"]);
 
 function clean(value, max) {
   return typeof value === "string" ? value.replace(/\0/g, "").trim().slice(0, max) : "";
@@ -23,15 +21,12 @@ export default async function handler(req, res) {
   }
   if (body.website) return res.status(200).json({ ok: true });
   const idea = clean(body.idea, 2000);
-  const audience = clean(body.audience, 60);
-  const features = clean(body.features, 1200);
-  const budget = clean(body.budget, 30);
   const timing = clean(body.timing, 30);
   const name = clean(body.name, 100).replace(/[\r\n]/g, " ");
   const email = clean(body.email, 254).toLowerCase();
   const requestId = clean(body.requestId, 36);
-  if (!idea || !audienceOptions.has(audience) || !budgetOptions.has(budget) || !timingOptions.has(timing) || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(requestId)) {
-    return res.status(400).json({ error: "Please complete the idea, project details, and contact information." });
+  if (!idea || !timingOptions.has(timing) || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(requestId)) {
+    return res.status(400).json({ error: "Please complete the idea, timing, name, and email." });
   }
   if (!process.env.RESEND_API_KEY) {
     return res.status(503).json({ error: "Email is temporarily unavailable. Please try again or contact brian@goodbusinesshq.com." });
@@ -49,7 +44,7 @@ export default async function handler(req, res) {
         to: [CONTACT_RECIPIENT],
         reply_to: email,
         subject: `Custom build request — ${name}`,
-        text: `New Good Business custom build inquiry\n\nName: ${name}\nEmail: ${email}\nWho it's for: ${audience}\nBudget: ${budget}\nTiming: ${timing}\n\nIdea:\n${idea}\n\nMust-have features:\n${features || "Not specified"}\n\nReply directly to this email to discuss scope and pricing. No payment has been taken.`,
+        text: `New Good Business custom build inquiry\n\nName: ${name}\nEmail: ${email}\nTiming: ${timing}\n\nIdea:\n${idea}\n\nReply directly to follow up within 24 hours.`,
       }),
       signal: AbortSignal.timeout(15000),
     });
