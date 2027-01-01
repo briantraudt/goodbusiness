@@ -1,8 +1,8 @@
 /* Intake styling is intentionally scoped to the dialog. The homepage remains unchanged. */
 .build-dialog{
-  --fg:#f8f7f0;--muted:#c5c1bb;--accent:#ff6b3c;--line:#55514a;
-  color:var(--fg);color-scheme:dark;background:#1b1916;
-  border:1px solid #3b3832;border-radius:12px;
+  --fg:#f8f7f0;--muted:#c5c5c5;--accent:var(--gb-accent,#ff6b3c);--line:#555;
+  color:var(--fg);color-scheme:dark;accent-color:var(--accent);background:#1b1b1b;
+  border:1px solid #3b3b3b;border-radius:12px;
   width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);
   max-height:calc(100dvh - 32px);margin:auto;padding:32px;
   overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 64px #0005;
@@ -17,9 +17,9 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog .optional{color:var(--muted);font-size:12px}
 .build-dialog .choice-grid{border:0;min-width:0;margin:0 0 20px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .build-dialog .choice-grid legend{color:var(--fg);font-size:14px;font-weight:500;margin:0 0 9px;padding:0}
-.build-dialog .choice{margin:0;display:flex;gap:9px;align-items:center;min-height:48px;min-width:0;padding:10px 12px;border-radius:7px;border:1px solid var(--line);background:#14120f;cursor:pointer;font-size:15px;line-height:1.2;transition:background .15s,border-color .15s}
-.build-dialog .choice:hover{border-color:#9a9082}
-.build-dialog .choice:has(input:checked){border-color:var(--accent);background:#2b211b}
+.build-dialog .choice{margin:0;display:flex;gap:9px;align-items:center;min-height:48px;min-width:0;padding:10px 12px;border-radius:7px;border:1px solid var(--line);background:#141414;cursor:pointer;font-size:15px;line-height:1.2;transition:background .15s,border-color .15s}
+.build-dialog .choice:hover{border-color:#909090}
+.build-dialog .choice:has(input:checked){border-color:var(--accent);background:#262626}
 .build-dialog .choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .build-dialog .choice input[type="radio"]{display:inline-block;flex:none;width:16px;min-width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:var(--accent);cursor:pointer}
 .build-dialog .choice input[type="radio"]:focus{outline:none}
@@ -35,12 +35,12 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog input,.build-dialog textarea,.build-dialog select{
   display:block;box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:12px 13px;
   font:400 16px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--fg);
-  border:1px solid var(--line);border-radius:7px;background:#14120f;scroll-margin:12px;
+  border:1px solid var(--line);border-radius:7px;background:#141414;scroll-margin:12px;
 }
 .build-dialog select{padding-right:26px}
 .build-dialog textarea{resize:vertical;min-height:88px}
 .build-dialog #idea{min-height:154px}
-.build-dialog ::placeholder{color:#a19b93;opacity:1}
+.build-dialog ::placeholder{color:#a3a3a3;opacity:1}
 /* Examples are hints, never values. A focused field is a clean canvas. */
 .build-dialog :is(input,textarea):focus::placeholder{color:transparent;opacity:0}
 .build-dialog :is(input,textarea,select):focus{border-color:var(--accent);outline:1px solid var(--accent);outline-offset:1px}
@@ -50,17 +50,19 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog .actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:20px}
 .build-dialog button:not(.dialog-close){
   display:inline-flex;justify-content:center;align-items:center;gap:10px;
-  min-height:44px;border:1px solid var(--fg);border-radius:999px;background:var(--fg);color:#14120f;
+  min-height:44px;border:1px solid var(--fg);border-radius:999px;background:var(--fg);color:#141414;
   font:600 15px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.015em;padding:11px 20px;cursor:pointer
 }
 .build-dialog button:not(.dialog-close):hover{background:#fff}
 .build-dialog button.back{background:transparent;color:var(--muted);border:0;margin-right:auto;padding-left:0}
 .build-dialog button.back:hover{background:transparent;color:var(--fg)}
-.build-dialog button:disabled{opacity:.65;cursor:wait}
+.build-dialog button:disabled{opacity:.38;cursor:default}
+.build-dialog form[aria-busy="true"] button:disabled{opacity:.65;cursor:wait}
+.build-dialog button:not(.dialog-close):not(.back):disabled:hover{background:var(--fg)}
 .build-dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .build-dialog .note,.build-dialog .error,.build-dialog .field-error{font-size:14px;line-height:1.5;margin:12px 0 0;color:var(--muted)}
-.build-dialog .error,.build-dialog .field-error{color:#ffb39a}
-.build-dialog :is(input,textarea)[aria-invalid="true"]{border-color:#ffb39a}
+.build-dialog .error,.build-dialog .field-error{color:var(--accent)}
+.build-dialog :is(input,textarea)[aria-invalid="true"]{border-color:var(--accent)}
 .build-dialog .confirmation h2{font-size:clamp(36px,7vw,48px);margin-bottom:14px}
 .build-dialog .confirmation p{max-width:29ch;line-height:1.5}
 .build-dialog .confirmation p{margin:0 0 24px;color:var(--muted);font-size:16px}
