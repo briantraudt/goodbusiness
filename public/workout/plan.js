@@ -37,19 +37,27 @@ export const exercises = {
   openbook:{name:'Open book rotations',type:'mobility',cue:'Lie on your side; rotate your upper body gently, knees together. 5 per side.',alternating:true},
   kneechest:{name:'Knee-to-chest',type:'mobility',cue:'Bring one knee gently toward your torso, then lower it. Alternate; 5 per side.',alternating:true},
   trunkroll:{name:'Lower trunk rotations',type:'mobility',cue:'Lie on your back; gently rock bent knees side to side. 5 per side.',alternating:true},
+  shoulderpress:{name:'Dumbbell shoulder press',type:'weight',cue:'Stand tall, press comfortably overhead, breathe continuously.'},
+  overheadtriceps:{name:'Overhead triceps extensions',type:'weight',cue:'Hold one light dumbbell securely; keep upper arms steady and avoid arching.'},
+  thighrow:{name:'Single-arm dumbbell rows',type:'weight',cue:'Support your free hand on your own thigh; keep your back neutral. 5 per side.',alternating:true},
+  shrug:{name:'Dumbbell shrugs',type:'weight',cue:'Lift shoulders gently, then lower slowly; do not roll shoulders.'},
+  gobletsquat:{name:'Goblet squats',type:'weight',cue:'Hold one dumbbell at chest height. Feet flat, comfortable squat depth.'},
+  suitcasesquat:{name:'Dumbbell squats',type:'weight',cue:'Hold a dumbbell at each side; squat comfortably with feet flat.'},
+  weightedbridge:{name:'Dumbbell glute bridges',type:'weight',cue:'Hold one dumbbell securely across hips while lifting and lowering hips.'},
+  suitcasemarch:{name:'Dumbbell suitcase march',type:'weight',cue:'Hold one dumbbell at your side, march slowly with a level torso, switch hands after five steps.',alternating:true},
 };
 // All scheduled exercises require only body weight, a mat, or dumbbells.
 // Old exercise definitions remain available exclusively for historical records.
-// Upper body: Monday/Thursday. Lower body: Tuesday/Saturday.
-// The core day is Wednesday; Friday/Sunday are light, unweighted recovery.
+// Six dumbbell-led strength days (push, pull, legs) plus a lighter core day.
+// Primary muscle groups get two intervening days before the next direct session.
 export const week = [
-  {focus:'Light recovery',ids:['bird','catcow','shoulder','heel','trunkroll']},
-  {focus:'Upper body',ids:['chestpress','hingerow','lateral','curl','floortriceps']},
-  {focus:'Legs & glutes',ids:['squatfree','bridge','hamcurl','sideleg','clamshell']},
-  {focus:'Abs & core',ids:['crunch','deadbug','reverse','plank','heel']},
-  {focus:'Upper body',ids:['chestpress','hingerow','reversefly','hammer','floortriceps']},
-  {focus:'Light recovery',ids:['catcow','shoulder','heel','openbook','kneechest']},
-  {focus:'Legs & glutes',ids:['squatfree','dbrdl','bridge','sideleg','clamshell']},
+  {focus:'Abs & core',ids:['crunch','deadbug','reverse','plank','suitcasemarch']},
+  {focus:'Push',ids:['chestpress','shoulderpress','lateral','floortriceps','fly']},
+  {focus:'Pull',ids:['thighrow','reversefly','curl','hammer','shrug']},
+  {focus:'Legs & glutes',ids:['gobletsquat','dbrdl','weightedbridge','hamcurl','sideleg']},
+  {focus:'Push',ids:['chestpress','shoulderpress','lateral','overheadtriceps','fly']},
+  {focus:'Pull',ids:['thighrow','reversefly','curl','hammer','shrug']},
+  {focus:'Legs & glutes',ids:['suitcasesquat','dbrdl','weightedbridge','hamcurl','clamshell']},
 ];
 export const usesSeconds=id=>exercises[id]?.unit==='seconds';
 export function validDay(day) {

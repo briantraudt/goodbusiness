@@ -123,7 +123,7 @@ function renderWorkout(){
   for(const entry of records){
     const ex=exercises[entry.id],card=el('article',undefined,'exercise');card.dataset.exercise=entry.id;card.dataset.originalWeight=entry.weight===null?'':String(entry.weight);card.dataset.originalVariation=entry.variation;
     const illustrated=showIllustrations(selected);
-    const head=el('div',undefined,'exercise-head'),name=el('div');name.append(el('h3',ex.name+(usesSeconds(entry.id)?' (10 sec)':'')));
+    const head=el('div',undefined,'exercise-head'),name=el('div');name.append(el('h3',ex.name+(usesSeconds(entry.id)?' (10 sec)':ex.alternating?' (5/side)':'')));
     head.append(name);card.append(head);
     if(illustrated){
       card.classList.add('illustrated');
@@ -149,7 +149,7 @@ function renderWorkout(){
     }
     $('exerciseList').append(card);
   }
-  $('pushupTitle').textContent=plan.focus==='Upper body'?'Push-ups':'Optional push-ups';
+  $('pushupTitle').textContent=plan.focus==='Push'?'Push-ups':'Optional push-ups';
   $('pushupReps').value=saved?.pushup_reps??'';
   const photo=$('pushupPhoto');photo.hidden=!showIllustrations(selected);
   if(!photo.hidden)applyPhoto(photo,'pushups');

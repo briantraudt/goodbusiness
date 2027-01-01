@@ -6,16 +6,22 @@ import {scryptSync} from 'node:crypto';
 import {exercises,usesSeconds,week,planForDay,validDay,todayCentral,normalizeWorkout,normalizeBodyWeight,emptyEntry,summarizeExercise,summarizeYear,addDays} from '../public/workout/plan.js';
 import {createWorkoutHandler} from '../api/workout.js';
 test('calendar and five exercise rotation',()=>{
-  assert.equal(planForDay('2027-01-01').focus,'Light recovery');
-  assert.equal(planForDay('2027-01-03').focus,'Light recovery');
-  assert.deepEqual(week.map(x=>x.focus),['Light recovery','Upper body','Legs & glutes','Abs & core','Upper body','Light recovery','Legs & glutes']);
-  // Both primary strength splits have a three-day/four-day rest cycle.
-  for(const focus of ['Upper body','Legs & glutes']){
+  assert.equal(planForDay('2027-01-01').focus,'Pull');
+  assert.equal(planForDay('2027-01-03').focus,'Abs & core');
+  assert.deepEqual(week.map(x=>x.focus),['Abs & core','Push','Pull','Legs & glutes','Push','Pull','Legs & glutes']);
+  // All three primary strength splits have a three-day/four-day rest cycle.
+  for(const focus of ['Push','Pull','Legs & glutes']){
     const days=week.flatMap((p,i)=>p.focus===focus?[i]:[]);
     assert.equal(days.length,2);
     assert.ok(days[1]-days[0]>=3&&7-days[1]+days[0]>=3);
   }
-  assert.ok(week.filter(d=>d.focus==='Light recovery').flatMap(d=>d.ids).every(id=>exercises[id].type!=='weight'));
+  assert.equal(week.flatMap(d=>d.ids).filter(id=>exercises[id].type==='weight').length,27);
+  assert.ok(week.filter(d=>d.focus!=='Abs & core').every(d=>d.ids.filter(id=>exercises[id].type==='weight').length>=3));
+  assert.ok(week.flatMap(d=>d.ids).every(id=>!['catcow','shoulder','heel','openbook','kneechest','trunkroll'].includes(id)));
+  assert.ok(week.filter(d=>d.focus==='Push').every(d=>d.ids.includes('shoulderpress')&&d.ids.includes('chestpress')));
+  assert.ok(week.filter(d=>d.focus==='Pull').every(d=>d.ids.includes('thighrow')&&d.ids.includes('shrug')));
+  assert.ok(week.filter(d=>d.focus==='Legs & glutes').every(d=>d.ids.includes('dbrdl')&&d.ids.includes('weightedbridge')));
+
 
   assert.equal(week.every(x=>x.ids.length===5&&new Set(x.ids).size===5&&!x.ids.includes('pushups')),true);
   assert.ok(week.flatMap(x=>x.ids).every(id=>exercises[id].type!=='band'&&!['dbrow','squat','legext','recoveryleg'].includes(id)));
@@ -162,7 +168,7 @@ test('invitation creates only its approved user and scopes two members to their 
 });
 
 test('plank holds use seconds; legacy saved workouts are preserved',()=>{
-  const day='2027-01-06',entries=planForDay(day).ids.map(emptyEntry);
+  const day='2027-01-03',entries=planForDay(day).ids.map(emptyEntry);
   assert.ok(usesSeconds('plank'));
   for(const entry of entries)entry.reps=[10,10,10];
   const result=normalizeWorkout(day,entries,'',5,'Knees');
