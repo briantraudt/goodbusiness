@@ -174,15 +174,24 @@ input[type=date]{min-width:0}
 .weight-progress{margin:22px 0 0}
 #weightHistory{max-height:300px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
 .weight-progress h2{font-size:24px;letter-spacing:-.7px;line-height:1.2;margin:0 0 14px}
-/* A compact, two-row check-in: weight, dismiss, save. */
+/* In-app numeric entry; no editable input means no system keyboard. */
 .weight-dialog{box-sizing:border-box;width:min(330px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--white);color:var(--ink);margin:auto}
 .weight-dialog:not([open]){display:none}
 .weight-dialog::backdrop{background:#14221f99}
 .weight-dialog form{display:grid;gap:12px}
 .weight-entry-row{display:flex;align-items:center;gap:8px;min-width:0}
-.weight-dialog .weight-input{position:relative;display:flex;align-items:center;flex:1;min-width:0}
-.weight-dialog .weight-input input{width:100%;min-width:0;min-height:54px;padding:12px 43px 12px 14px;font-size:22px;font-weight:600}
-.weight-dialog .weight-input span{position:absolute;right:14px;color:var(--muted);pointer-events:none}
+.weight-dialog .weight-input{display:flex;align-items:center;flex:1;min-width:0;min-height:54px;border:1px solid var(--line);border-radius:9px;background:var(--white);padding:10px 14px;gap:8px}
+.weight-dialog #weightInput{flex:1;min-width:0;font-size:22px;font-weight:650;line-height:1.2;outline:none;font-variant-numeric:tabular-nums}
+.weight-dialog #weightInput:empty::before{content:attr(data-placeholder);color:var(--muted);font-size:18px;font-weight:400}
+.weight-dialog .weight-input span{flex:0 0 auto;color:var(--muted)}
+.weight-dialog .number-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.weight-dialog .number-key{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:20px;font-weight:550;font-variant-numeric:tabular-nums;padding:0;touch-action:manipulation}
+.weight-dialog .number-key:hover,.weight-dialog .number-key:active{background:var(--soft)}
+.weight-dialog .number-key svg{width:22px;height:22px}
+#numberDecimal{grid-column:1;grid-row:4}
+#numberZero{grid-column:2;grid-row:4}
+#numberBackspace{grid-column:3;grid-row:4}
+.pushup-entry{display:flex;align-items:center;justify-content:flex-start;min-height:48px;width:100%;min-width:0;border:1px solid #ccd6ce;border-radius:9px;background:#fff;color:var(--ink);font-size:16px;font-weight:650;padding:11px 12px;text-align:left;touch-action:manipulation}
 .weight-dialog .weight-close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:0;border-radius:8px;padding:0;background:transparent;color:var(--muted)}
 .weight-dialog .weight-close svg{width:22px;height:22px}
 .weight-dialog .weight-close:hover{background:var(--soft)}

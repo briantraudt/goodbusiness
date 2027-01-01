@@ -64,7 +64,7 @@
           </div>
           <button id="pushupPhoto" type="button" class="exercise-picture" aria-label="Enlarge start and finish photos for push-ups" hidden></button>
           <div class="finisher-fields">
-            <label class="field">Push-ups completed<input id="pushupReps" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="—"></label>
+            <button id="pushupReps" class="pushup-entry" type="button" value="" aria-label="Enter push-ups completed" aria-haspopup="dialog"></button>
           </div>
           <p id="pushupLast" class="last" hidden></p>
         </section>
@@ -105,11 +105,26 @@
   <dialog id="weightDialog" class="weight-dialog" aria-labelledby="weightTitle">
     <form id="weightForm">
       <h2 id="weightTitle" class="sr-only">Weight</h2>
-      <label class="sr-only" for="weightInput">Body weight (lb)</label>
       <div class="weight-entry-row">
-        <div class="weight-input"><input id="weightInput" type="number" step="0.1" min="0.1" max="1000" inputmode="decimal" placeholder="Weight" required><span>lb</span></div>
-        <button id="weightClose" class="weight-close" type="button" aria-label="Close weight entry" title="Close">
+        <div class="weight-input"><output id="weightInput" tabindex="-1" aria-label="Body weight in pounds" aria-live="polite" data-placeholder="Weight"></output><span id="weightUnit">lb</span></div>
+        <button id="weightClose" class="weight-close" type="button" aria-label="Close entry" title="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="number-pad" role="group" aria-label="Number pad">
+        <button class="number-key" type="button" data-number-key="1">1</button>
+        <button class="number-key" type="button" data-number-key="2">2</button>
+        <button class="number-key" type="button" data-number-key="3">3</button>
+        <button class="number-key" type="button" data-number-key="4">4</button>
+        <button class="number-key" type="button" data-number-key="5">5</button>
+        <button class="number-key" type="button" data-number-key="6">6</button>
+        <button class="number-key" type="button" data-number-key="7">7</button>
+        <button class="number-key" type="button" data-number-key="8">8</button>
+        <button class="number-key" type="button" data-number-key="9">9</button>
+        <button id="numberDecimal" class="number-key" type="button" data-number-key="." aria-label="Decimal point">.</button>
+        <button id="numberZero" class="number-key" type="button" data-number-key="0">0</button>
+        <button id="numberBackspace" class="number-key" type="button" data-number-key="Backspace" aria-label="Backspace">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5h12v14H9l-7-7zM13 9l6 6m0-6-6 6"/></svg>
         </button>
       </div>
       <p id="weightError" class="weight-error" role="alert" hidden></p>

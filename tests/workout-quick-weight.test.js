@@ -45,15 +45,25 @@ test('quick weight preserves the workout draft and only the final Save workout s
   const weightModal=html.match(/<dialog id="weightDialog"[\s\S]*?<\/dialog>/)[0];
   assert.doesNotMatch(weightModal,/weightDate|deleteWeight|Remove entry|Edit weight|Log weight|Cancel/);
   assert.match(weightModal,/id="weightTitle" class="sr-only"/);
-  assert.match(weightModal,/id="weightClose"[^>]*aria-label="Close weight entry"/);
+  assert.match(weightModal,/id="weightClose"[^>]*aria-label="Close entry"/);
+  assert.doesNotMatch(weightModal,/<input\b|<textarea\b|contenteditable/);
+  assert.match(weightModal,/<output id="weightInput"/);
+  assert.match(html,/<button id="pushupReps"[^>]*value=""[^>]*><\/button>/);
+  assert.equal([...weightModal.matchAll(/data-number-key=/g)].length,12);
   assert.match(weightModal,/id="saveWeight"[^>]*>Save<\/button>/);
   const tabs=['workout','progress'].map(t=>Object.assign(ids['tab-'+t],{dataset:{tab:t}}));
   const documentEvents={};
+  const numberKeys=[...html.matchAll(/<button[^>]*data-number-key="([^"]+)"[^>]*>/g)].map(m=>{
+    const key=m[1],id=m[0].match(/id="([^"]+)"/)?.[1];
+    return Object.assign(id?ids[id]:new Element(),{dataset:{numberKey:key}});
+  });
+  const press=key=>numberKeys.find(el=>el.dataset.numberKey===key).onclick();
+  const type=value=>{for(const c of value)press(c);};
   ids.accountControl.append(ids.accountToggle,ids.accountMenu);ids.accountMenu.append(ids.logout);
   globalThis.document={
     getElementById:id=>{assert.ok(ids[id],'Missing DOM id '+id);return ids[id];},
     createElement:()=>new Element(),createElementNS:()=>new Element(),
-    querySelectorAll(sel){if(sel==='[data-tab]')return tabs;if(sel==='.exercise')return ids.exerciseList.children;return [];},
+    querySelectorAll(sel){if(sel==='[data-tab]')return tabs;if(sel==='[data-number-key]')return numberKeys;if(sel==='.exercise')return ids.exerciseList.children;return [];},
     addEventListener(k,fn){documentEvents[k]=fn;},visibilityState:'visible'
   };
   globalThis.window={addEventListener(){},confirm(){return true;}};
@@ -103,11 +113,25 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(ids.saveWorkout.disabled,true);
     ids[other<day?'prev':'next'].onclick();await tick();
     assert.equal(ids.date.value,other);
-    ids.pushupReps.value='23';ids.pushupReps.oninput();
+    assert.equal(ids.pushupReps.textContent,'');
+    ids.pushupReps.onclick();
+    assert.equal(ids.weightDialog.open,true);
+    assert.equal(ids.weightUnit.hidden,true);
+    assert.equal(ids.numberDecimal.hidden,true);
+    assert.equal(ids.saveWeight.textContent,'Done');
+    type('23');press('.');assert.equal(ids.weightInput.value,'23');
+    await ids.weightForm.onsubmit(submit);
+    assert.equal(ids.pushupReps.value,'23');
+    assert.equal(ids.pushupReps.textContent,'23');
     ids.quickWeight.onclick();await tick();
     assert.equal(ids.weightDialog.open,true);
     assert.equal(ids.weightInput.value,'');
-    ids.weightInput.value='213.4';
+    assert.equal(ids.weightUnit.hidden,false);
+    assert.equal(ids.numberDecimal.hidden,false);
+    assert.equal(ids.saveWeight.textContent,'Save');
+    type('213.6');press('Backspace');press('4');
+    assert.equal(ids.weightInput.value,'213.4');
+    press('9');assert.equal(ids.weightInput.value,'213.4');
     await ids.weightForm.onsubmit(submit);
     assert.equal(ids.weightDialog.open,false);
     assert.equal(ids.date.value,other);
@@ -116,7 +140,8 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(requests.filter(b=>b.action==='saveWorkout').length,0);
     ids.quickWeight.onclick();await tick();
     assert.equal(Number(ids.weightInput.value),213.4);
-    ids.weightInput.value='212.9';fail=true;
+    // An editing session replaces the prefilled number on the first digit.
+    type('212.9');assert.equal(ids.weightInput.value,'212.9');fail=true;
     await ids.weightForm.onsubmit(submit);
     assert.equal(ids.weightDialog.open,true);
     assert.match(ids.weightError.textContent,/changed on another device/);
@@ -147,9 +172,10 @@ test('quick weight preserves the workout draft and only the final Save workout s
     ids.plankToggle.onclick();clock+=25000;ids.plankToggle.onclick();await tick();
     assert.equal(saves().length,0);assert.equal(ids.plankTime.textContent,'0:25');
     assert.equal(ids.saveWorkout.hidden,false);assert.equal(ids.saveWorkout.disabled,false);
-    ids.pushupReps.value='';ids.pushupReps.oninput();
+    ids.pushupReps.onclick();press('Backspace');assert.equal(ids.weightInput.value,'');
+    await ids.weightForm.onsubmit(submit);
     assert.equal(ids.saveWorkout.hidden,true);
-    ids.pushupReps.value='23';ids.pushupReps.oninput();
+    ids.pushupReps.onclick();type('23');await ids.weightForm.onsubmit(submit);
     assert.equal(ids.saveWorkout.hidden,false);
     ids.plankToggle.onclick();clock+=2000;
     assert.equal(ids.plankClear.hidden,true);ids.plankClear.onclick();
@@ -186,13 +212,14 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(weights.length,1);
     ids.weightHistory.children[0].children[0].onclick();await tick();
     assert.equal(Number(ids.weightInput.value),212.9);
-    ids.weightInput.value='212.2';await ids.weightForm.onsubmit(submit);
+    type('212.2');await ids.weightForm.onsubmit(submit);
     assert.equal(weights.length,1);
     assert.equal(ids.latestWeight.textContent,'212.2 lb');
     assert.equal(requests.filter(b=>b.action==='deleteWeight').length,0);
     ids.quickWeight.onclick();await tick();
     assert.equal(ids.weightDialog.open,true);
-    ids.weightInput.value='211.8';await ids.weightForm.onsubmit(submit);
+    for(const key of '211.8')ids.weightDialog.events.keydown({key,preventDefault(){}});
+    assert.equal(ids.weightInput.value,'211.8');await ids.weightForm.onsubmit(submit);
     assert.equal(ids.latestWeight.textContent,'211.8 lb');
     assert.equal(ids.weightHistory.children.length,1);
     assert.equal(ids.weightDialog.open,false);
