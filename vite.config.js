@@ -23,6 +23,7 @@ export default defineConfig({
         chicagoFoodInspections: resolve(publicRoot, "agent-data/chicago-food-inspections/index.html"),
         gridbook: resolve(publicRoot, "gridbook/index.html"),
         contact: resolve(publicRoot, "contact/index.html"),
+        customBuild: resolve(publicRoot, "build/index.html"),
         invoice: resolve(publicRoot, "invoice/index.html"),
         expenseReports: resolve(publicRoot, "expensereports/index.html"),
         humanmark: resolve(publicRoot, "humanmark/index.html"),
@@ -39,5 +40,6 @@ export default defineConfig({
     },
   },
 });
+
 
 
