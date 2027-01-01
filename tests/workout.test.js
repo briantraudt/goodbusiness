@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {week,planForDay,validDay,todayCentral,normalizeWorkout,normalizeBodyWeight,emptyEntry,summarizeExercise,summarizeYear,addDays} from '../public/workout/plan.js';
+import {createWorkoutHandler} from '../api/workout.js';
+test('calendar and five exercise rotation',()=>{
+  assert.equal(planForDay('2027-01-01').focus,'Shoulders & chest');
+  assert.equal(planForDay('2027-01-03').focus,'Light recovery');
+  assert.equal(week.every(x=>x.ids.length===5&&new Set(x.ids).size===5),true);
+  assert.equal(validDay('2027-02-29'),false);
+  assert.equal(addDays('2027-12-31',1),'2028-01-01');
+  assert.equal(todayCentral(new Date('2027-01-02T02:00:00Z')),'2027-01-01');
+});
+test('workout validation preserves blanks and zeros, rejects malformed entries',()=>{
+  const day='2027-01-01',entries=planForDay(day).ids.map(emptyEntry);
+  entries[0].weight=0;entries[0].reps=[10,0,null];entries[4].variation='Medium';
+  const result=normalizeWorkout(day,entries,' test ');
+  assert.deepEqual(result.entries[0].reps,[10,0,null]);assert.equal(result.entries[0].weight,0);
+  assert.equal(result.notes,'test');
+  entries[4].weight=10;assert.throws(()=>normalizeWorkout(day,entries,''));
+  assert.equal(normalizeBodyWeight(210.16),210.2);assert.throws(()=>normalizeBodyWeight(0));
+  assert.throws(()=>normalizeBodyWeight(NaN));
+});
+test('progress compares real recorded weights, not blanks',()=>{
+  const a=planForDay('2027-01-01').ids.map(emptyEntry),b=planForDay('2027-01-08').ids.map(emptyEntry);
+  a[0]={...a[0],weight:10,reps:[10,10,9]};b[0]={...b[0],weight:15,reps:[10,10,10]};
+  const sessions=[{day:'2027-01-01',entries:a},{day:'2027-01-08',entries:b}];
+  const s=summarizeExercise(sessions,'lateral');assert.deepEqual([s.count,s.first,s.latest,s.change,s.peak,s.firstReps,s.latestReps],[2,10,15,5,15,29,30]);
+  assert.deepEqual(summarizeYear(sessions),{days:2,completed:0,reps:59});
+  assert.equal(summarizeExercise(sessions,'pushups').first,null);
+});
+const owner='b8edeee8-06f8-4a93-be63-03f4fb5a7f56';
+const response=()=>({code:0,body:null,headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(b){this.body=b;return this;}});
+const env={SUPABASE_URL:'https://example.invalid',SUPABASE_SERVICE_ROLE_KEY:'mock'};
+test('API blocks unauthenticated and other users before touching workout tables',async()=>{
+  const db={auth:{getUser:async()=>({data:{user:{id:'other'}}})},from(){throw Error('must not touch database');}};
+  const handler=createWorkoutHandler({env,makeClient:()=>db});
+  for(const headers of [{},{authorization:'Bearer not-owner'}]){
+    const res=response();await handler({method:'GET',headers,query:{year:'2027'}},res);assert.equal(res.code,401);assert.equal(res.headers['Cache-Control'],'private, no-store');
+  }
+});
+test('API signs in only the existing owner, validates saves and scopes writes',async()=>{
+  let inserted,table;
+  const q={insert(row){inserted=row;return q;},select(){return q;},single:async()=>({data:{day:inserted.day,entries:inserted.entries,updated_at:inserted.updated_at}})};
+  const db={auth:{signInWithPassword:async()=>({data:{user:{id:owner},session:{access_token:'mock-a',refresh_token:'mock-r'}}}),getUser:async()=>({data:{user:{id:owner}}})},
+    from(t){table=t;return q;}};
+  const handler=createWorkoutHandler({env,makeClient:()=>db});
+  let res=response();await handler({method:'POST',headers:{},body:{action:'login',email:'owner@example.invalid',password:'mock'}},res);assert.equal(res.code,200);assert.equal(res.body.token,'mock-a');
+  const headers={authorization:'Bearer mock-a'};
+  res=response();await handler({method:'POST',headers,body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:0}},res);assert.equal(res.code,400);
+  const entries=planForDay('2027-01-01').ids.map(emptyEntry);entries[0].weight=10;entries[0].reps=[10,10,10];
+  res=response();await handler({method:'POST',headers,body:{action:'saveWorkout',day:'2027-01-01',revision:null,entries,notes:'Test'}},res);
+  assert.equal(res.code,200);assert.equal(table,'gb_workout_sessions');assert.equal(inserted.owner_id,owner);assert.equal(inserted.entries[0].weight,10);
+  res=response();await handler({method:'POST',headers,body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:210.1,owner_id:'other'}},res);
+  assert.equal(res.code,200);assert.equal(table,'gb_weight_checkins');assert.equal(inserted.owner_id,owner);assert.equal(inserted.weight_lb,210.1);
+});
