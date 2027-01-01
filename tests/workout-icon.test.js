@@ -45,3 +45,14 @@ test('The sign-in mark has genuine alpha transparency and retains the separate H
   const pixels=inflateSync(Buffer.concat(chunks));
   assert.equal(pixels[4],0); // First scanline's first pixel has zero alpha; no black box.
 });
+
+
+test('Workout header uses its transparent brand mark and clean text navigation',()=>{
+  const html=readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
+  const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
+  assert.match(html,/<nav class="tabs"[^>]*>\s*<div class="nav-brand"><img src="\/workout\/workout-login-mark\.png\?v=mini-dumbbell" alt="Good Business"/);
+  assert.match(css,/\.nav-brand img\{[^}]*background:transparent/);
+  assert.match(css,/\.tabs \.nav-tabs button\{[^}]*border:0/);
+  assert.match(css,/\.tabs \.nav-tabs button\[aria-selected=true\]\{color:var\(--ink\);font-weight:700\}/);
+  assert.doesNotMatch(css,/\.tabs button\[aria-selected=true\]\{[^}]*border-color:var\(--accent\)/);
+});
