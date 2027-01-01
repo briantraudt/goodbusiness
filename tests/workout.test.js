@@ -280,3 +280,23 @@ test('plank duration can be cleared on an existing saved workout without losing 
   assert.deepEqual(cleared.entries,saved.entries);assert.equal(cleared.pushup_reps,10);
   assert.equal(summarizeExercise([{day,...cleared}],'dailyplank').count,0);
 });
+
+
+test('clearPlank persists only the null plank, scoped by member, date and revision',async()=>{
+  const day='2027-01-01',revision='2027-01-01T12:00:00Z',entries=planForDay(day).ids.map(emptyEntry);
+  entries[0].reps=[10,10,10];entries[0].weight=15;
+  const saved={day,entries,notes:'keep',pushup_reps:12,pushup_variation:'Standard',plank_seconds:38,updated_at:revision};
+  let row=structuredClone(saved),patch,scopes=[];
+  const q={select(){return q;},eq(k,v){scopes.push([k,v]);return q;},update(p){patch=p;scopes=[];return q;},
+    maybeSingle:async()=>{if(scopes.find(([k])=>k==='updated_at')?.[1]!==row.updated_at)return {data:null};row={...row,...patch};return {data:row};}};
+  const db={auth:{getUser:async()=>({data:{user:{id:owner}}})},from(t){if(t==='gb_workout_members')return membershipQuery(new Set([owner]));assert.equal(t,'gb_workout_sessions');return q;}};
+  const handler=createWorkoutHandler({env,makeClient:()=>db});
+  const headers={authorization:'Bearer mock'};
+  let res=response();await handler({method:'POST',headers,body:{action:'clearPlank',day,revision:null}},res);assert.equal(res.code,400);
+  res=response();await handler({method:'POST',headers,body:{action:'clearPlank',day,revision,entries:[],pushup_reps:999,owner_id:'other'}},res);
+  assert.equal(res.code,200);assert.deepEqual(Object.keys(patch).sort(),['plank_seconds','updated_at']);
+  assert.deepEqual(scopes,[['owner_id',owner],['day',day],['updated_at',revision]]);
+  assert.equal(row.plank_seconds,null);assert.equal(row.pushup_reps,12);assert.deepEqual(row.entries,entries);assert.equal(row.notes,'keep');assert.equal(res.body.entry.plank_seconds,null);
+  assert.notEqual(row.updated_at,revision);
+  res=response();await handler({method:'POST',headers,body:{action:'clearPlank',day,revision}},res);assert.equal(res.code,409);
+});

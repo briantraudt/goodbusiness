@@ -13,7 +13,7 @@ const numeric=(v,empty='—')=>typeof v==='number'?v.toLocaleString('en-US',{max
 const delta=v=>typeof v==='number'?(v>0?'+':'')+numeric(v):'—';
 const today=()=>{const d=todayCentral();return d<'2027-01-01'?'2027-01-01':d;};
 let token='',refreshing=null;
-let selected=today(),year=selected.slice(0,4),sessions=[],weights=[],tab='workout',dirty=false,busy=false;
+let selected=today(),year=selected.slice(0,4),sessions=[],weights=[],tab='workout',dirty=false,plankDirty=false,busy=false;
 const plankTimer=createPlankTimer();let plankTicker=null;
 const exercisesOrder=[...new Set([1,2,3,4,5,6,0].flatMap(d=>week[d].ids)),'pushups','dailyplank'];
 const currentSession=()=>sessions.find(s=>s.day===selected);
@@ -40,7 +40,7 @@ function syncDateControls(){
 function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','progressYear'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps').forEach(x=>x.disabled=value);syncNumberKeys();syncDateControls();syncPlankControls();}
 async function raw(body,requestedYear=year){
   const res=await fetch('/api/workout'+(body?'':'?year='+encodeURIComponent(requestedYear)),{
-    method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})
+    method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{}),...(body?.action==='clearPlank'?{keepalive:true}:{})
   });
   let data;try{data=await res.json();}catch{data={error:'The workout service did not respond. Please retry.'};}
   if(!res.ok)throw Object.assign(Error(data.error||'Request failed.'),{status:res.status});return data;
@@ -90,7 +90,8 @@ $('accountToggle').onclick=()=>setAccountMenu($('accountMenu').hidden);
 document.addEventListener('click',e=>{if(!$('accountMenu').hidden&&!$('accountControl').contains(e.target))setAccountMenu(false);});
 document.addEventListener('focusin',e=>{if(!$('accountMenu').hidden&&!$('accountControl').contains(e.target))setAccountMenu(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('accountMenu').hidden){e.preventDefault();setAccountMenu(false,true);}});
-function discardOK(){if(plankTimer.running){showError('Stop or clear your plank timer first.');return false;}return !dirty||window.confirm('Discard unsaved changes?');}
+function hasUnsavedChanges(){return dirty||plankDirty;}
+function discardOK(){if(plankTimer.running){showError('Stop or clear your plank timer first.');return false;}return !hasUnsavedChanges()||window.confirm('Discard unsaved changes?');}
 $('logout').onclick=async()=>{
   if(busy||!discardOK())return;
   setAccountMenu(false);setBusy(true);
@@ -98,24 +99,24 @@ $('logout').onclick=async()=>{
   catch(err){showError('Sign out could not be completed. Try again.');}
   finally{setBusy(false);}
 };
-window.addEventListener('beforeunload',e=>{if(dirty||plankTimer.running){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(hasUnsavedChanges()||plankTimer.running){e.preventDefault();e.returnValue='';}});
 const dayRollover=watchWorkoutDay({
   initialDay:selected,getDay:today,document,window,
-  isBlocked:()=>!token||$('workspace').hidden||busy||dirty||plankTimer.running||$('weightDialog').open||$('photoDialog').open,
+  isBlocked:()=>!token||$('workspace').hidden||busy||hasUnsavedChanges()||plankTimer.running||$('weightDialog').open||$('photoDialog').open,
   goToDay:async day=>{
     if(!await changeDate(day))return false;
     if(tab!=='workout'){tab='workout';render();}
     return true;
   }
 });
-function selectTab(t){setAccountMenu(false);if(busy||t===tab||!discardOK())return;tab=t;dirty=false;clearError();render();}
+function selectTab(t){setAccountMenu(false);if(busy||t===tab||!discardOK())return;tab=t;dirty=false;plankDirty=false;clearError();render();}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function changeDate(day){
   if(!validDay(day)||busy){syncDateControls();return false;}
   if(day===selected){syncDateControls();return true;}
   if(!discardOK()){syncDateControls();return false;}
   setBusy(true);
-  try{if(day.slice(0,4)!==year)await loadYear(day.slice(0,4));selected=day;dirty=false;clearError();render();return true;}
+  try{if(day.slice(0,4)!==year)await loadYear(day.slice(0,4));selected=day;dirty=false;plankDirty=false;clearError();render();return true;}
   catch(err){syncDateControls();showError(err.message);return false;}finally{setBusy(false);}
 }
 $('date').onchange=e=>changeDate(e.target.value);
@@ -248,11 +249,12 @@ function syncPlankControls(){
 }
 function clearPlankTick(){if(plankTicker!==null){clearInterval(plankTicker);plankTicker=null;}}
 function resetPlank(value){
-  clearPlankTick();plankTimer.reset(value);syncPlankControls();syncDateControls();
+  clearPlankTick();plankTimer.reset(value);plankDirty=false;syncPlankControls();syncDateControls();
 }
 function finishPlank(){
   if(!plankTimer.running)return;
-  plankTimer.stop();clearPlankTick();syncPlankControls();syncDateControls();markDirty();
+  plankTimer.stop();plankDirty=plankTimer.recorded!==(currentSession()?.plank_seconds??null);
+  clearPlankTick();syncPlankControls();syncDateControls();clearError();updateCompletion();
 }
 $('plankToggle').onclick=()=>{
   if(busy)return;
@@ -264,10 +266,19 @@ $('plankToggle').onclick=()=>{
     if(plankTimer.elapsed()>=MAX_PLANK_SECONDS)void finishPlank();
   },200);
 };
-$('plankClear').onclick=()=>{
+$('plankClear').onclick=async()=>{
   if(busy||plankTimer.running||plankTimer.recorded===null)return;
-  plankTimer.clear();clearPlankTick();syncPlankControls();syncDateControls();clearError();
-  markDirty();
+  clearError();
+  const saved=currentSession();
+  // A not-yet-saved attempt can be cleared locally. For a saved duration,
+  // persist the clear immediately, even though Save workout is now hidden.
+  if(saved?.plank_seconds==null){resetPlank(null);return;}
+  setBusy(true);
+  try{
+    const data=await api({action:'clearPlank',day:saved.day,revision:saved.updated_at});
+    replaceEntry(sessions,data.entry);
+    resetPlank(null);
+  }catch(err){showError(err.message);}finally{setBusy(false);}
 };
 $('workoutForm').onsubmit=e=>{e.preventDefault();void saveWorkout();};
 async function saveWorkout(){
@@ -318,7 +329,7 @@ function renderExercise(){
   if(!h.length)body.append(el('p','Log your first workout to see your history.','muted'));
   for(const r of [...h].reverse()){
     const rec=el('div',undefined,'record');
-    const b=el('button',dateLabel(r.day,true),'plain');b.type='button';b.onclick=async()=>{await changeDate(r.day);if(!dirty){tab='workout';render();}};
+    const b=el('button',dateLabel(r.day,true),'plain');b.type='button';b.onclick=async()=>{await changeDate(r.day);if(!hasUnsavedChanges()){tab='workout';render();}};
     rec.append(b,el('span',[r.weight!==null?numeric(r.weight)+' lb':null,r.variation||null,id==='dailyplank'?formatPlankTime(r.total):(id==='pushups'?r.total:r.reps.map(x=>x??'—').join(' / '))+(usesSeconds(id)?' sec':' reps')].filter(Boolean).join(' · ')));body.append(rec);
   }
 }

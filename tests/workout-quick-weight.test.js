@@ -66,16 +66,16 @@ test('quick weight preserves the workout draft and only the final Save workout s
     querySelectorAll(sel){if(sel==='[data-tab]')return tabs;if(sel==='[data-number-key]')return numberKeys;if(sel==='.exercise')return ids.exerciseList.children;return [];},
     addEventListener(k,fn){documentEvents[k]=fn;},visibilityState:'visible'
   };
-  globalThis.window={addEventListener(){},confirm(){return true;}};
+  globalThis.window={addEventListener(){},setInterval(){return 1;},clearInterval(){},confirm(){return true;}};
   const day=todayCentral()<'2027-01-01'?'2027-01-01':todayCentral(),other=addDays(day,day.endsWith('-12-31')?-1:1);
-  let weights=[],requests=[],fail=false;
+  let weights=[],sessions=[],requests=[],fail=false,clearFail=false;
   const nativeFetch=globalThis.fetch;
   globalThis.fetch=async (url,options)=>{
     const body=options.body?JSON.parse(options.body):null;
     if(body)requests.push(body);
     let data={},status=200;
     if(body?.action==='refresh')data={token:'mock'};
-    else if(!body)data={sessions:[],weights};
+    else if(!body)data={sessions,weights};
     else if(body.action==='saveWeight'){
       if(fail){status=409;data={error:'This entry changed on another device.'};}
       else {
@@ -84,7 +84,19 @@ test('quick weight preserves the workout draft and only the final Save workout s
         const entry={day:body.day,weight_lb:body.weight_lb,updated_at:'rev-'+requests.length};
         weights=[...weights.filter(w=>w.day!==entry.day),entry];data={entry};
       }
-    }else if(body.action==='saveWorkout')data={entry:{...body,updated_at:'workout-rev'}};
+    }else if(body.action==='saveWorkout'){
+      const existing=sessions.find(s=>s.day===body.day);
+      assert.equal(body.revision,existing?.updated_at??null);
+      const entry={...body,updated_at:'workout-rev-'+requests.length};
+      sessions=[...sessions.filter(s=>s.day!==entry.day),entry];data={entry};
+    }else if(body.action==='clearPlank'){
+      assert.equal(options.keepalive,true);
+      assert.deepEqual(Object.keys(body).sort(),['action','day','revision']);
+      const existing=sessions.find(s=>s.day===body.day);
+      assert.equal(body.revision,existing?.updated_at);
+      if(clearFail){status=409;data={error:'Could not clear the saved time. Try again.'};}
+      else {const entry={...existing,plank_seconds:null,updated_at:'clear-rev-'+requests.length};sessions=[...sessions.filter(s=>s.day!==entry.day),entry];data={entry};}
+    }
     else if(body.action==='deleteWeight'){weights=weights.filter(w=>w.day!==body.day);}
     return {ok:status===200,status,json:async()=>data};
   };
@@ -194,10 +206,31 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(saves().length,1);
     assert.equal(saves()[0].pushup_reps,23);assert.equal(saves()[0].plank_seconds,30);
     assert.equal(ids.plankTime.textContent,'0:30');assert.equal(ids.workoutError.hidden,true);
-    ids.plankClear.onclick();await tick();
+    // A failed write cannot falsely display an empty timer.
+    clearFail=true;await ids.plankClear.onclick();clearFail=false;
+    assert.equal(ids.plankTime.textContent,'0:30');
+    assert.equal(ids.plankClear.hidden,false);
+    assert.equal(ids.workoutError.hidden,false);
+    // Clearing a saved plank is its own write, preserving any other draft fields.
+    ids.pushupReps.onclick();type('24');await ids.weightForm.onsubmit(submit);
+    const savedEntries=structuredClone(sessions[0].entries);
+    await ids.plankClear.onclick();
+    assert.equal(ids.plankTime.textContent,'0:00');assert.equal(ids.plankClear.hidden,true);
     assert.equal(saves().length,1);assert.equal(ids.saveWorkout.hidden,true);
+    assert.equal(ids.workoutError.hidden,true);
+    assert.equal(ids.pushupReps.value,'24');assert.equal(sessions[0].pushup_reps,23);
+    assert.equal(sessions[0].plank_seconds,null);
+    assert.deepEqual(sessions[0].entries,savedEntries);
     ids.workoutForm.onsubmit(submit);await tick();
-    assert.equal(saves().length,1); // clearing doesn't overwrite a saved session
+    assert.equal(saves().length,1); // clearing doesn't save the rest of the draft
+    // Fresh app instance reads the persisted clear, not its old local stopwatch.
+    await import('../public/workout/workout.js?test-refresh-after-clear');await tick();
+    ids[other<day?'prev':'next'].onclick();await tick();
+    assert.equal(ids.date.value,other);assert.equal(ids.plankTime.textContent,'0:00');
+    assert.equal(ids.plankClear.hidden,true);assert.equal(ids.pushupReps.value,'23');
+    ids.plankToggle.onclick();clock+=11000;ids.plankToggle.onclick();await tick();
+    ids.workoutForm.onsubmit(submit);await tick();
+    assert.equal(saves().length,2);assert.equal(sessions[0].plank_seconds,11);
     ids['tab-progress'].onclick();
     assert.equal(ids['view-progress'].hidden,false);
     assert.equal(ids['view-workout'].hidden,true);

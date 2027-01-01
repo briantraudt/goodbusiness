@@ -120,7 +120,7 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
         if(w.error||m.error)throw Error('Read failed');
         return reply(200,{sessions:w.data,weights:m.data});
       }
-      if(!['saveWorkout','saveWeight','deleteWeight'].includes(b.action)||!validDay(b.day))return reply(400,{error:'Choose a valid action and date.'});
+      if(!['saveWorkout','clearPlank','saveWeight','deleteWeight'].includes(b.action)||!validDay(b.day))return reply(400,{error:'Choose a valid action and date.'});
       if(!(b.revision===null||typeof b.revision==='string'&&b.revision.length<=80&&Number.isFinite(Date.parse(b.revision))))return reply(400,{error:'Missing or invalid revision.'});
       let patch,table,fields;
       if(b.action==='saveWorkout'){
@@ -133,6 +133,10 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
         }
         try{patch=normalizeWorkout(b.day,b.entries,b.notes,b.pushup_reps??null,b.pushup_variation??'',savedEntries,Object.hasOwn(b,'plank_seconds')?b.plank_seconds:previousPlank);}catch(e){return reply(400,{error:e.message});}
         table='gb_workout_sessions';fields=workoutFields;
+      }else if(b.action==='clearPlank'){
+        // Update only the stored plank, never unsaved exercise or push-up fields.
+        if(!b.revision)return reply(400,{error:'A saved workout is required.'});
+        patch={plank_seconds:null};table='gb_workout_sessions';fields=workoutFields;
       }else{
         table='gb_weight_checkins';fields=weightFields;
         if(b.action==='saveWeight')try{patch={weight_lb:normalizeBodyWeight(b.weight_lb)};}catch(e){return reply(400,{error:e.message});}
