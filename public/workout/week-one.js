@@ -15,6 +15,7 @@ const groups = [
 export const illustrationIds=groups.flatMap(group=>group.ids);
 export const showIllustrations=day=>typeof day==='string'&&day>='2027-01-01'&&day<='2027-01-07';
 export function demonstration(id) {
+  if(id==='dailyplank')id='plank'; // Same demonstrated knee-forearm variation; a separate timed log.
   const group=groups.find(g=>g.ids.includes(id));
   if(!group)throw new Error('No photo for '+id);
   const i=group.ids.indexOf(id), top=group.rows[i],height=group.rows[i+1]-top,total=group.rows.at(-1);
