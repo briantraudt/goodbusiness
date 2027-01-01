@@ -109,10 +109,9 @@ function render(){
 }
 function weightField(value){
   const field=el('label',undefined,'field weight');
-  field.append(el('span','Weight (lb each)'));
-  const select=el('select');select.dataset.field='weight';
+  const select=el('select');select.dataset.field='weight';select.setAttribute('aria-label','Weight per dumbbell in pounds');
   if(value===null){const option=el('option','—');option.value='';select.append(option);}
-  for(const weight of weightChoices(value)){const option=el('option',String(weight));option.value=String(weight);select.append(option);}
+  for(const weight of weightChoices(value)){const option=el('option',weight+' lb');option.value=String(weight);select.append(option);}
   select.value=value===null?'':String(value);field.append(select);
   select.onchange=markDirty;
   return field;
@@ -136,7 +135,7 @@ function renderWorkout(){
       card.append(picture);
     }
     const prev=exerciseHistory(sessions,entry.id).filter(x=>x.day<selected).at(-1);
-    const fields=el('div',undefined,'exercise-fields');
+    const fields=el('div',undefined,'exercise-fields'+(ex.type==='weight'?' with-weight':''));
     if(ex.type==='weight')fields.append(weightField(saved?entry.weight:prev?.weight??defaultWeight));
     const sets=el('div',undefined,'set-controls');
     sets.setAttribute('role','group');
