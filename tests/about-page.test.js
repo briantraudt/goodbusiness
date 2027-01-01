@@ -39,3 +39,13 @@ test("About is a dedicated, discoverable page with a way back home", () => {
   assert.match(read("vite.config.js"), /about: resolve\(publicRoot, "about\/index\.html"\)/);
   assert.ok(read("public/static/sitemap.xml").includes("https://www.goodbusinesshq.com/about/"));
 });
+
+test("the public brand uses the owner-approved red accent", () => {
+  for (const path of ["public/index.html", "public/about/index.html", "public/build/build.css", "public/contact/index.html"]) {
+    assert.ok(read(path).includes("#f04f53"), path);
+  }
+  const home = read("public/index.html");
+  assert.match(home, /filter:url\(#portfolio-accent\)/);
+  assert.match(home, /id="portfolio-accent"/);
+  assert.match(read("public/static/brand/gb-favicon.svg"), /<circle[^>]*fill="#f04f53"/);
+});
