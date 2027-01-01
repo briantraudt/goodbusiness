@@ -74,8 +74,8 @@ test('API signs in only the existing owner, validates saves and scopes writes',a
   const headers={authorization:'Bearer mock-a'};
   res=response();await handler({method:'POST',headers,body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:0}},res);assert.equal(res.code,400);
   const entries=planForDay('2027-01-04').ids.map(emptyEntry);entries[0].weight=10;entries[0].reps=[10,10,10];
-  res=response();await handler({method:'POST',headers,body:{action:'saveWorkout',day:'2027-01-04',revision:null,entries,notes:'Test',pushup_reps:12,pushup_variation:'Incline'}},res);
-  assert.equal(res.code,200);assert.equal(table,'gb_workout_sessions');assert.equal(inserted.owner_id,owner);assert.equal(inserted.entries[0].weight,10);assert.equal(inserted.pushup_reps,12);assert.equal(inserted.pushup_variation,'Incline');
+  res=response();await handler({method:'POST',headers,body:{action:'saveWorkout',day:'2027-01-04',revision:null,entries,notes:'Test',pushup_reps:12,pushup_variation:'Incline',plank_seconds:47}},res);
+  assert.equal(res.code,200);assert.equal(table,'gb_workout_sessions');assert.equal(inserted.owner_id,owner);assert.equal(inserted.entries[0].weight,10);assert.equal(inserted.pushup_reps,12);assert.equal(inserted.pushup_variation,'Incline');assert.equal(inserted.plank_seconds,47);
   res=response();await handler({method:'POST',headers,body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:210.1,owner_id:'other'}},res);
   assert.equal(res.code,200);assert.equal(table,'gb_weight_checkins');assert.equal(inserted.owner_id,owner);assert.equal(inserted.weight_lb,210.1);
 });
@@ -168,11 +168,13 @@ test('invitation creates only its approved user and scopes two members to their 
 });
 
 test('plank holds use seconds; legacy saved workouts are preserved',()=>{
-  const day='2027-01-03',entries=planForDay(day).ids.map(emptyEntry);
+  const day='2027-01-03',entries=['crunch','deadbug','reverse','plank','suitcasemarch'].map(emptyEntry);
   assert.ok(usesSeconds('plank'));
+  assert.ok(!week.flatMap(d=>d.ids).includes('plank'));
   for(const entry of entries)entry.reps=[10,10,10];
-  const result=normalizeWorkout(day,entries,'',5,'Knees');
+  const result=normalizeWorkout(day,entries,'',5,'Knees',entries,45);
   assert.deepEqual(summarizeYear([{day,...result}]),{days:1,completed:1,reps:125});
+  assert.equal(result.plank_seconds,45);
   const legacy=['lateral','chestpress','rotation','front','pullapart'].map(emptyEntry);
   assert.deepEqual(planForDay('2027-01-01',legacy).ids,legacy.map(e=>e.id));
   assert.throws(()=>normalizeWorkout('2027-01-01',legacy));
@@ -217,5 +219,44 @@ test('daily push-ups are required for a full workout, but partial logs remain va
   for(const reps of [null,0,1,10]){
     const result=normalizeWorkout(day,entries,'',reps,'Standard');
     assert.equal(summarizeYear([{day,...result}]).completed,reps>0?1:0);
+  }
+});
+
+test('daily plank timer tracks elapsed time across background pauses and resets per saved day',async()=>{
+  const {createPlankTimer,formatPlankTime,MAX_PLANK_SECONDS}=await import('../public/workout/plank-timer.js');
+  let clock=1000;
+  const timer=createPlankTimer(()=>clock);
+  assert.equal(timer.recorded,null);assert.equal(timer.elapsed(),0);assert.equal(timer.running,false);
+  timer.start();clock+=67550;assert.equal(timer.elapsed(),67);assert.equal(timer.stop(),67);assert.equal(formatPlankTime(timer.recorded),'1:07');
+  clock+=43000;assert.equal(timer.elapsed(),67);
+  timer.reset(31);assert.equal(timer.elapsed(),31);assert.equal(timer.running,false);
+  timer.start();clock+=12000;assert.equal(timer.stop(),12);assert.equal(timer.recorded,12);
+  timer.reset(null);timer.start();clock+=MAX_PLANK_SECONDS*1000+10000;assert.equal(timer.stop(),MAX_PLANK_SECONDS);
+  assert.equal(formatPlankTime(0),'0:00');
+});
+test('plank duration validates, records independently and charts in seconds rather than reps',async()=>{
+  const {demonstration}=await import('../public/workout/week-one.js');
+  assert.deepEqual(demonstration('dailyplank'),demonstration('plank'));
+  assert.equal(usesSeconds('dailyplank'),true);
+  const day='2027-01-01',entries=planForDay(day).ids.map(emptyEntry);
+  for(const seconds of [-1,1.5,'20',3601])assert.throws(()=>normalizeWorkout(day,entries,'',null,'',null,seconds));
+  const a={day,...normalizeWorkout(day,entries,'',null,'',null,30)};
+  const b={day:'2027-01-08',...normalizeWorkout('2027-01-08',entries,'',5,'Standard',null,57)};
+  assert.deepEqual(summarizeYear([a,b]),{days:2,completed:0,reps:5});
+  const summary=summarizeExercise([a,b],'dailyplank');assert.deepEqual([summary.count,summary.firstReps,summary.latestReps,summary.bestReps],[2,30,57,57]);
+});
+test('workout update scopes the logged plank to the owner and keeps it for an older client',async()=>{
+  const day='2027-01-01',revision='2027-01-01T12:00:00Z',entries=planForDay(day).ids.map(emptyEntry);
+  let patch,operation='read';const scopes=[];
+  const q={select(){return q;},eq(k,v){scopes.push([k,v]);return q;},update(p){patch=p;operation='update';return q;},maybeSingle:async()=>({data:operation==='read'?{entries,updated_at:revision,plank_seconds:38}:{day,entries,updated_at:revision,...patch}})};
+  const db={auth:{getUser:async()=>({data:{user:{id:owner}}})},from(t){return t==='gb_workout_members'?membershipQuery(new Set([owner])):q;}};
+  const handler=createWorkoutHandler({env,makeClient:()=>db});
+  for(const elapsed of [undefined,55]){
+    operation='read';scopes.length=0;
+    const res=response(),body={action:'saveWorkout',day,revision,entries,notes:'',pushup_reps:5};
+    if(elapsed!==undefined)body.plank_seconds=elapsed;
+    await handler({method:'POST',headers:{authorization:'Bearer mock'},body},res);
+    assert.equal(res.code,200);assert.equal(patch.plank_seconds,elapsed??38);
+    assert.deepEqual(scopes.filter(([k])=>k==='owner_id'),[['owner_id',owner],['owner_id',owner]]);
   }
 });
