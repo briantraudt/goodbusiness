@@ -51,6 +51,12 @@ test('quick weight preserves the workout draft and only the final Save workout s
   assert.match(html,/<button id="pushupReps"[^>]*value=""[^>]*><\/button>/);
   assert.equal([...weightModal.matchAll(/data-number-key=/g)].length,12);
   assert.match(weightModal,/id="saveWeight"[^>]*>Save<\/button>/);
+  const discardModal=html.match(/<dialog id="discardDialog"[\s\S]*?<\/dialog>/)[0];
+  assert.match(discardModal,/Discard unsaved changes\?/);
+  assert.match(discardModal,/id="discardCancel"[^>]*autofocus>Cancel/);
+  assert.match(discardModal,/id="discardConfirm" class="primary"[^>]*>Discard/);
+  assert.match(css,/\.discard-dialog\{[^}]*background:var\(--surface\)/);
+
   const tabs=['workout','progress'].map(t=>Object.assign(ids['tab-'+t],{dataset:{tab:t}}));
   const documentEvents={};
   const numberKeys=[...html.matchAll(/<button[^>]*data-number-key="([^"]+)"[^>]*>/g)].map(m=>{
@@ -66,7 +72,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
     querySelectorAll(sel){if(sel==='[data-tab]')return tabs;if(sel==='[data-number-key]')return numberKeys;if(sel==='.exercise')return ids.exerciseList.children;return [];},
     addEventListener(k,fn){documentEvents[k]=fn;},visibilityState:'visible'
   };
-  globalThis.window={addEventListener(){},setInterval(){return 1;},clearInterval(){},confirm(){return true;}};
+  globalThis.window={addEventListener(){},setInterval(){return 1;},clearInterval(){},confirm(){throw Error('Native browser confirmation should not be used');}};
   const day=todayCentral()<'2027-01-01'?'2027-01-01':todayCentral(),other=addDays(day,day.endsWith('-12-31')?-1:1);
   let weights=[],sessions=[],requests=[],fail=false,clearFail=false,saveFail=false;
   const nativeFetch=globalThis.fetch;
@@ -148,6 +154,45 @@ test('quick weight preserves the workout draft and only the final Save workout s
     await ids.weightForm.onsubmit(submit);
     assert.equal(ids.pushupReps.value,'23');
     assert.equal(ids.pushupReps.textContent,'23');
+    // Every navigation uses the branded modal, and cancel/Escape preserve the draft.
+    let discardRequest=ids.date.onchange({target:{value:day}});
+    assert.equal(ids.discardDialog.open,true);
+    assert.equal(ids.date.value,other);
+    ids.discardCancel.onclick();
+    assert.equal(await discardRequest,false);
+    assert.equal(ids.discardDialog.open,false);
+    assert.equal(ids.pushupReps.value,'23');
+    discardRequest=ids['tab-progress'].onclick();
+    assert.equal(ids.discardDialog.open,true);
+    assert.equal(ids['view-workout'].hidden,false);
+    ids.discardDialog.events.cancel({preventDefault(){}});
+    assert.equal(await discardRequest,false);
+    assert.equal(ids['view-workout'].hidden,false);
+    assert.equal(ids.pushupReps.value,'23');
+    ids.accountToggle.onclick();
+    discardRequest=ids.logout.onclick();
+    assert.equal(ids.discardDialog.open,true);
+    ids.discardDialog.events.click({target:ids.discardDialog});
+    assert.equal(await discardRequest,false);
+    assert.equal(ids.workspace.hidden,false);
+    assert.equal(requests.filter(b=>b.action==='logout').length,0);
+    // Confirming actually leaves the workout, and never silently saves the draft.
+    discardRequest=ids['tab-progress'].onclick();
+    ids.discardConfirm.onclick();await discardRequest;
+    assert.equal(ids['view-progress'].hidden,false);
+    assert.equal(ids.discardDialog.open,false);
+    ids['tab-workout'].onclick();
+    assert.equal(ids.pushupReps.value,'');
+    assert.equal(requests.filter(b=>b.action==='saveWorkout').length,0);
+    ids.pushupReps.onclick();type('23');await ids.weightForm.onsubmit(submit);
+    // Confirming a date change navigates only after approval.
+    discardRequest=ids.date.onchange({target:{value:day}});
+    assert.equal(ids.date.value,other);
+    ids.discardConfirm.onclick();assert.equal(await discardRequest,true);
+    assert.equal(ids.date.value,day);
+    await ids[other<day?'prev':'next'].onclick();
+    assert.equal(ids.date.value,other);
+    ids.pushupReps.onclick();type('23');await ids.weightForm.onsubmit(submit);
     ids.quickWeight.onclick();await tick();
     assert.equal(ids.weightDialog.open,true);
     assert.equal(ids.weightInput.value,'');
@@ -310,6 +355,14 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(ids.saveWorkout.textContent,'Saved');
     ids.pushupReps.onclick();type('24');await ids.weightForm.onsubmit(submit);
     assert.equal(ids.saveWorkout.textContent,'Save workout');assert.equal(ids.saveWorkout.disabled,false);
+    // A saved day's edit can be discarded back to the recap or safely canceled.
+    const recapRequest=ids.recapBack.onclick();assert.equal(ids.discardDialog.open,true);
+    ids.discardCancel.onclick();assert.equal(await recapRequest,false);
+    assert.equal(ids.workoutForm.hidden,false);assert.equal(ids.pushupReps.value,'24');
+    const recapConfirm=ids.recapBack.onclick();ids.discardConfirm.onclick();await recapConfirm;
+    assert.equal(ids.workoutRecap.hidden,false);
+    assert.equal(ids.recapFinishers.children[0].children[1].children[0].textContent,'23 reps');
+    ids.recapEdit.onclick();ids.pushupReps.onclick();type('24');await ids.weightForm.onsubmit(submit);
     saveFail=true;
     ids.workoutForm.onsubmit(submit);await tick();
     assert.equal(ids.workoutSavedDialog.open,false);

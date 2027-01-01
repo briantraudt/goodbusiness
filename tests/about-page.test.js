@@ -73,3 +73,15 @@ test("the first custom-app question uses a responsive single-line heading", () =
   assert.match(css, /\.step\[data-step="0"\]\{container-type:inline-size\}/);
   assert.match(css, /\.step\[data-step="0"\] h2\{[^}]*font-size:clamp\(18px,8\.1cqi,34px\)[^}]*white-space:nowrap/);
 });
+
+test("public links use color-only hover and press; portfolio names sit below icons", () => {
+  for (const path of ["public/index.html", "public/about/index.html", "public/portfolio/index.html"]) {
+    const html=read(path);
+    assert.doesNotMatch(html, /text-decoration:underline/);
+    assert.match(html, /:is\(:hover,:active\)\{color:var\(--gb-accent\);text-decoration:none\}/);
+  }
+  const portfolio=read("public/portfolio/index.html");
+  assert.match(portfolio, /nav\[aria-label="Portfolio"\] span\{position:absolute;top:calc/);
+  assert.match(portfolio, /@media\(hover:none\),\(pointer:coarse\)/);
+  assert.match(portfolio, /position:static;transform:none;opacity:1;white-space:normal/);
+});

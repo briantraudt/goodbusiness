@@ -259,3 +259,13 @@ body:has(#login:not([hidden])) .shell{display:grid;align-items:center;min-height
 .recap-finishers .recap-row{padding:13px 0}
 .recap-back{display:block;margin:0 0 10px auto;min-height:44px}
 @media(max-width:360px){.recap-list{padding:0 12px}.recap-row{gap:8px}.recap-row dt,.recap-row dd{font-size:14px}}
+
+/* Native modal behavior with Good Business styling instead of a browser alert. */
+.discard-dialog{box-sizing:border-box;width:min(360px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:24px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);text-align:center}
+.discard-dialog:not([open]){display:none}
+.discard-dialog::backdrop{background:var(--backdrop)}
+.discard-dialog h2{margin:0;font-size:clamp(20px,5.5vw,23px);line-height:1.25;letter-spacing:-.5px}
+.discard-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.discard-actions button{min-width:0;min-height:48px;padding:12px 8px;font-size:15px;font-weight:650;border-radius:10px}
+.discard-actions .secondary{background:var(--field);color:var(--ink);border:1px solid var(--field-border)}
+.discard-actions .secondary:hover{background:var(--soft);border-color:var(--ink)}

@@ -18,7 +18,7 @@ let selected=today(),year=selected.slice(0,4),sessions=[],weights=[],tab='workou
 const plankTimer=createPlankTimer();let plankTicker=null;
 const exercisesOrder=[...new Set([1,2,3,4,5,6,0].flatMap(d=>week[d].ids)),'pushups','situps','dailyplank'];
 const currentSession=()=>sessions.find(s=>s.day===selected);
-let entryDraft=null;
+let entryDraft=null,pendingDiscard=null;
 const weightForDay=day=>weights.find(w=>w.day===day);
 const byDay=(a,b)=>a.day.localeCompare(b.day);
 const errorIds=['loginError','workoutError','progressError','weightError','recapError'];
@@ -61,6 +61,7 @@ async function loadYear(y){
   syncExerciseOptions();
 }
 function signOut(){
+  finishDiscard(false);
   token='';sessions=[];weights=[];dirty=false;editingWorkout=false;entryDraft=null;setAccountMenu(false);if($('weightDialog').open)$('weightDialog').close();if($('exerciseInfoDialog').open)$('exerciseInfoDialog').close();if($('workoutSavedDialog').open)$('workoutSavedDialog').close();
   $('recapExercises').replaceChildren();$('recapFinishers').replaceChildren();$('workoutRecap').hidden=true;$('exerciseList').replaceChildren();$('exerciseHistory').replaceChildren();$('exerciseSummary').replaceChildren();$('weightHistory').replaceChildren();
   $('exerciseChart').replaceChildren();$('weightChart').replaceChildren();$('weightInput').value='';setPushupCount('');setSitupCount('');$('pushupLast').hidden=true;$('situpLast').hidden=true;resetPlank(null);$('plankLast').hidden=true;
@@ -92,33 +93,64 @@ document.addEventListener('click',e=>{if(!$('accountMenu').hidden&&!$('accountCo
 document.addEventListener('focusin',e=>{if(!$('accountMenu').hidden&&!$('accountControl').contains(e.target))setAccountMenu(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('accountMenu').hidden){e.preventDefault();setAccountMenu(false,true);}});
 function hasUnsavedChanges(){return dirty||plankDirty;}
-function discardOK(){if(plankTimer.running){showError('Stop or clear your plank timer first.');return false;}return !hasUnsavedChanges()||window.confirm('Discard unsaved changes?');}
-$('logout').onclick=async()=>{
-  if(busy||!discardOK())return;
-  setAccountMenu(false);setBusy(true);
-  try{await raw({action:'logout'});signOut();}
-  catch(err){showError('Sign out could not be completed. Try again.');}
-  finally{setBusy(false);}
+// Preserve the current draft until the user explicitly chooses Discard.
+function confirmDiscard(continueAction){
+  if(pendingDiscard||busy)return false;
+  if(plankTimer.running){showError('Stop or clear your plank timer first.');return false;}
+  if(!hasUnsavedChanges())return continueAction();
+  const dialog=$('discardDialog');
+  return new Promise((resolve,reject)=>{
+    pendingDiscard={continueAction,resolve,reject};
+    try{dialog.showModal();$('discardCancel').focus();}
+    catch(err){pendingDiscard=null;reject(err);}
+  });
+}
+function finishDiscard(confirmed){
+  const pending=pendingDiscard;
+  pendingDiscard=null;
+  if($('discardDialog').open)$('discardDialog').close();
+  if(!pending)return;
+  if(!confirmed){pending.resolve(false);return;}
+  try{pending.resolve(pending.continueAction());}catch(err){pending.reject(err);}
+}
+$('discardCancel').onclick=()=>finishDiscard(false);
+$('discardConfirm').onclick=()=>finishDiscard(true);
+$('discardDialog').addEventListener('cancel',e=>{e.preventDefault();finishDiscard(false);});
+$('discardDialog').addEventListener('click',e=>{if(e.target===$('discardDialog'))finishDiscard(false);});
+$('discardDialog').addEventListener('close',()=>{if(!$('discardDialog').open)finishDiscard(false);});
+$('logout').onclick=()=>{
+  if(busy||pendingDiscard)return;
+  setAccountMenu(false,true);
+  return confirmDiscard(async()=>{
+    setBusy(true);
+    try{await raw({action:'logout'});signOut();}
+    catch(err){showError('Sign out could not be completed. Try again.');}
+    finally{setBusy(false);}
+  });
 };
 window.addEventListener('beforeunload',e=>{if(hasUnsavedChanges()||plankTimer.running){e.preventDefault();e.returnValue='';}});
 const dayRollover=watchWorkoutDay({
   initialDay:selected,getDay:today,document,window,
-  isBlocked:()=>!token||$('workspace').hidden||busy||hasUnsavedChanges()||plankTimer.running||$('weightDialog').open||$('photoDialog').open||$('exerciseInfoDialog').open||$('workoutSavedDialog').open,
+  isBlocked:()=>!token||$('workspace').hidden||busy||hasUnsavedChanges()||plankTimer.running||$('weightDialog').open||$('photoDialog').open||$('exerciseInfoDialog').open||$('workoutSavedDialog').open||$('discardDialog').open,
   goToDay:async day=>{
     if(!await changeDate(day))return false;
     if(tab!=='workout'){tab='workout';render();}
     return true;
   }
 });
-function selectTab(t){setAccountMenu(false);if(busy||t===tab||!discardOK())return;tab=t;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();}
+function selectTab(t){setAccountMenu(false);if(busy||t===tab)return;return confirmDiscard(()=>{tab=t;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();});}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function changeDate(day){
-  if(!validDay(day)||busy){syncDateControls();return false;}
+  if(!validDay(day)||busy||pendingDiscard){syncDateControls();return false;}
   if(day===selected){syncDateControls();return true;}
-  if(!discardOK()){syncDateControls();return false;}
-  setBusy(true);
-  try{if(day.slice(0,4)!==year)await loadYear(day.slice(0,4));selected=day;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();return true;}
-  catch(err){syncDateControls();showError(err.message);return false;}finally{setBusy(false);}
+  // The date picker may already show the requested date; keep showing the
+  // actual selected day until the user confirms leaving the current draft.
+  syncDateControls();
+  return confirmDiscard(async()=>{
+    setBusy(true);
+    try{if(day.slice(0,4)!==year)await loadYear(day.slice(0,4));selected=day;dirty=false;plankDirty=false;editingWorkout=false;clearError();render();return true;}
+    catch(err){syncDateControls();showError(err.message);return false;}finally{setBusy(false);}
+  });
 }
 $('date').onchange=e=>changeDate(e.target.value);
 $('prev').onclick=()=>changeDate(addDays(selected,-1));
@@ -175,8 +207,8 @@ $('recapEdit').onclick=()=>{
   editingWorkout=true;clearError();renderWorkoutView();
 };
 $('recapBack').onclick=()=>{
-  if(busy||!hasSavedFinishers(currentSession())||!discardOK())return;
-  returnToRecap();
+  if(busy||!hasSavedFinishers(currentSession()))return;
+  return confirmDiscard(returnToRecap);
 };
 function weightField(value){
   const field=el('label',undefined,'field weight');

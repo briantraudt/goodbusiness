@@ -21,7 +21,7 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog .choice-grid{border:0;min-width:0;margin:0 0 20px;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
 .build-dialog .choice-grid legend{color:var(--fg);font-size:14px;font-weight:500;margin:0 0 9px;padding:0}
 .build-dialog .choice{margin:0;display:flex;gap:9px;align-items:center;min-height:48px;min-width:0;padding:10px 12px;border-radius:7px;border:1px solid var(--line);background:#101010;cursor:pointer;font-size:15px;line-height:1.2;transition:background .15s,border-color .15s}
-.build-dialog .choice:hover{border-color:#909090}
+.build-dialog .choice:is(:hover,:active){border-color:var(--accent)}
 .build-dialog .choice:has(input:checked){border-color:var(--accent);background:#262626}
 .build-dialog .choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .build-dialog .choice input[type="radio"]{display:inline-block;flex:none;width:16px;min-width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:var(--accent);cursor:pointer}
@@ -32,7 +32,7 @@ html:has(.build-dialog[open]){overflow:hidden}
   color:var(--muted);font:400 26px/1 Arial,sans-serif;min-width:44px;min-height:44px;padding:0;
   display:grid;place-items:center;cursor:pointer;
 }
-.build-dialog .dialog-close:hover{color:var(--fg);background:#ffffff0a}
+.build-dialog .dialog-close:is(:hover,:active){color:var(--accent);background:#ffffff0a}
 .build-dialog label{display:block;font-size:14px;line-height:1.3;font-weight:500;margin:0 0 7px;color:var(--fg)}
 .build-dialog input,.build-dialog textarea,.build-dialog select{
   display:block;box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:12px 13px;
@@ -53,9 +53,9 @@ html:has(.build-dialog[open]){overflow:hidden}
   min-height:44px;border:1px solid var(--fg);border-radius:999px;background:var(--fg);color:#101010;
   font:600 15px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.015em;padding:11px 20px;cursor:pointer
 }
-.build-dialog button:not(.dialog-close):hover{background:#fff}
+.build-dialog button:not(.dialog-close):not(.back):not(:disabled):is(:hover,:active){background:var(--accent);border-color:var(--accent);color:var(--gb-on-accent)}
 .build-dialog button.back{background:transparent;color:var(--muted);border:0;margin-right:auto;padding-left:0}
-.build-dialog button.back:hover{background:transparent;color:var(--fg)}
+.build-dialog button.back:is(:hover,:active){background:transparent;color:var(--accent)}
 .build-dialog button:disabled{opacity:.38;cursor:default}
 .build-dialog form[aria-busy="true"] button:disabled{opacity:.65;cursor:wait}
 .build-dialog button:not(.dialog-close):not(.back):disabled:hover{background:var(--fg)}

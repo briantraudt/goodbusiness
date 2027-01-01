@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/workout/workout-brand-180.png?v=e50026">
   <link rel="icon" type="image/png" sizes="48x48" href="/workout/workout-brand-48.png?v=e50026">
   <link rel="manifest" href="/workout/manifest.webmanifest?v=gb-e50026">
-  <link rel="stylesheet" href="./workout.css?v=e50026">
+  <link rel="stylesheet" href="./workout.css?v=discard-dialog">
 </head>
 <body>
 <main class="shell">
@@ -154,6 +154,13 @@
       <button id="saveWeight" class="primary" type="submit">Save</button>
     </form>
   </dialog>
+  <dialog id="discardDialog" class="discard-dialog" aria-labelledby="discardTitle">
+    <h2 id="discardTitle">Discard unsaved changes?</h2>
+    <div class="discard-actions">
+      <button id="discardCancel" class="secondary" type="button" autofocus>Cancel</button>
+      <button id="discardConfirm" class="primary" type="button">Discard</button>
+    </div>
+  </dialog>
   <dialog id="workoutSavedDialog" class="workout-saved-dialog" aria-labelledby="workoutSavedTitle" aria-describedby="workoutSavedMessage">
     <h2 id="workoutSavedTitle">Great job!</h2>
     <p id="workoutSavedMessage">See you tomorrow. 😊</p>
@@ -171,6 +178,6 @@
     <div id="photoFinish" class="photo-frame" role="img"></div>
   </dialog>
 </main>
-<script type="module" src="./workout.js?v=daily-recap"></script>
+<script type="module" src="./workout.js?v=discard-dialog"></script>
 </body>
 </html>
