@@ -7,14 +7,14 @@ test("the homepage keeps the core experience and links to About", () => {
   const html = read("public/index.html");
   assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1>/);
   assert.match(html, /href="\/about\/">About<\/a>/);
-  assert.match(html, /href="mailto:info@goodbusinesshq\.com">Contact/);
+  assert.match(html, /href="mailto:brian@goodbusinesshq\.com">Contact/);
   assert.match(html, /Custom apps from \$100/);
   assert.match(html, /id="build-dialog"/);
   assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1><a class="build-link"[^>]*>Custom apps from \$100[\s\S]*?<\/a><nav aria-label="Portfolio">/);
   const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
   assert.doesNotMatch(header, /href="\/about\/"|mailto:/);
   const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
-  assert.match(footer, /href="\/about\/">About<\/a>.*href="mailto:info@goodbusinesshq\.com">Contact<\/a>/);
+  assert.match(footer, /href="\/about\/">About<\/a>.*href="mailto:brian@goodbusinesshq\.com">Contact<\/a>/);
   assert.doesNotMatch(footer, /Austin, (?:Texas|TX)/);
   const portfolio = html.match(/<nav aria-label="Portfolio">([\s\S]*?)<\/nav>/)[1];
   assert.equal((portfolio.match(/<a /g) || []).length, 11);
@@ -27,7 +27,7 @@ test("About is a dedicated, discoverable page with a way back home", () => {
   const html = read("public/about/index.html");
   assert.match(html, /<h1>I’m Brian Traudt/);
   assert.doesNotMatch(html, /follower of Jesus|See what we build/);
-  assert.match(html, /class="contact-link" href="mailto:info@goodbusinesshq\.com"/);
+  assert.match(html, /class="contact-link" href="mailto:brian@goodbusinesshq\.com"/);
   assert.equal((html.match(/href="mailto:/g) || []).length, 1);
   assert.doesNotMatch(html.match(/<header>[\s\S]*?<\/header>/)[0], /mailto:/);
   assert.match(html, /\.contact-link\{grid-area:contact;justify-self:end;/);

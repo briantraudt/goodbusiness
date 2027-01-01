@@ -4,7 +4,7 @@ Owner direction: Brian Traudt, January 1, 2027 — complete the final master pas
 
 ## Approved homepage and About page
 
-- `public/index.html`: near-black background, warm-white type, orange dot/arrow; wordmark only in header; large **We Build Things.** hero; **Custom apps from $100** directly below; 11 existing portfolio logos centered below; About and Contact only in footer. No location line, hero imagery, additional copy, navigation, or sections.
+- `public/index.html`: near-black background, warm-white type, orange dot/arrow; wordmark only in header; large **We Build Things.** hero; **Custom apps from $100** directly below; 11 existing portfolio logos centered below; About and Contact (brian@goodbusinesshq.com) only in footer. No location line, hero imagery, additional copy, navigation, or sections.
 - `public/about/index.html`: same brand/header; founder's short bio, contact link right-aligned under content, no redundant navigation or location footer. Portrait layout exists but stays hidden until Brian supplies an approved photo. Do not publish the deferred faith/leadership writing or add filler while Brian develops it.
 - `public/build/` and `api/build-request.js`: preserve the four-step custom-app intake, empty-on-focus hints, validation, correct recipient (brian@goodbusinesshq.com), 24-hour confirmation, and no payment requested.
 
