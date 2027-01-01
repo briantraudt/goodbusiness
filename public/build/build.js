@@ -3,6 +3,8 @@ const opener = document.querySelector(".build-link");
 const form = document.querySelector("#intake");
 const flow = document.querySelector("#flow");
 const steps = [...form.querySelectorAll(".step")];
+const idea = form.elements.idea;
+const ideaNext = steps[0].querySelector("[data-next]");
 const stepCount = document.querySelector("#step-count");
 const error = document.querySelector("#error");
 const submit = document.querySelector("#submit");
@@ -50,8 +52,13 @@ window.addEventListener("hashchange", () => {
 });
 if (location.hash === "#build") openDialog();
 
+function syncIdeaNext() {
+  ideaNext.disabled = busy || !idea.value.trim();
+}
+
 function showStep(index) {
   current = index;
+  syncIdeaNext();
   stepCount.textContent = `Step ${index + 1} of ${steps.length}`;
   steps.forEach((step, i) => { step.hidden = i !== index; });
   steps[index].querySelector("h2").focus({ preventScroll: true });
@@ -73,8 +80,10 @@ function validate(index) {
   for (const field of step.querySelectorAll("input, select, textarea")) {
     field.setCustomValidity("");
     let message = "";
-    if (field.name === "idea" && field.value.trim().length < 10) {
-      message = "Tell us a little about your idea (at least 10 characters).";
+    if (field.name === "idea" && !field.value.trim()) {
+      if (current !== index) showStep(index);
+      field.focus();
+      return false;
     } else if (field.name === "audience" && !form.querySelector('[name="audience"]:checked')) {
       message = "Pick who you're building for.";
     } else if (field.name === "name" && !field.value.trim()) {
@@ -102,6 +111,8 @@ function validate(index) {
   }
   return true;
 }
+
+idea.addEventListener("input", syncIdeaNext);
 
 for (const field of form.elements) {
   field.addEventListener("input", () => {
@@ -167,6 +178,7 @@ form.addEventListener("submit", async (event) => {
     form.removeAttribute("aria-busy");
     contactFields.forEach(field => { field.readOnly = false; });
     buttons.forEach(button => { button.disabled = false; });
+    syncIdeaNext();
     submit.textContent = "Send my idea";
   }
 });
