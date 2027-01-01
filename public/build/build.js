@@ -1,8 +1,8 @@
+const dialog = document.querySelector("#build-dialog");
+const opener = document.querySelector(".build-link");
 const form = document.querySelector("#intake");
 const flow = document.querySelector("#flow");
 const steps = [...form.querySelectorAll(".step")];
-const progress = [...document.querySelectorAll(".progress-track i")];
-const label = document.querySelector("#step-label");
 const error = document.querySelector("#error");
 const submit = document.querySelector("#submit");
 const confirmation = document.querySelector("#confirmation");
@@ -11,13 +11,48 @@ let busy = false;
 let requestId = crypto.randomUUID();
 let lastPayload = "";
 
+let completed = false;
+
+function openDialog() {
+  if (dialog.open) return;
+  if (completed) {
+    completed = false;
+    current = 0;
+    lastPayload = "";
+    requestId = crypto.randomUUID();
+    error.hidden = true;
+    flow.hidden = false;
+    confirmation.hidden = true;
+  }
+  dialog.showModal();
+  showStep(current);
+}
+
+opener.addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openDialog();
+});
+dialog.addEventListener("click", event => {
+  if (event.target.closest("[data-close]") && !busy) dialog.close();
+});
+dialog.addEventListener("cancel", event => {
+  if (busy) event.preventDefault();
+});
+dialog.addEventListener("close", () => {
+  if (location.hash === "#build") history.replaceState(null, "", location.pathname + location.search);
+  opener.focus({ preventScroll: true });
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#build") openDialog();
+});
+if (location.hash === "#build") openDialog();
+
 function showStep(index) {
   current = index;
   steps.forEach((step, i) => { step.hidden = i !== index; });
-  progress.forEach((bar, i) => bar.classList.toggle("active", i <= index));
-  label.textContent = `${index + 1} of ${steps.length}`;
   steps[index].querySelector("h2").focus({ preventScroll: true });
-  if (window.matchMedia("(max-width:760px)").matches) flow.scrollIntoView({ block: "start", behavior: "instant" });
+  dialog.scrollTop = 0;
 }
 
 function validate(index) {
@@ -62,7 +97,7 @@ form.addEventListener("submit", async (event) => {
   lastPayload = payload;
   data.requestId = requestId;
   busy = true;
-  const buttons = [...form.querySelectorAll("button")];
+  const buttons = [...dialog.querySelectorAll("button")];
   buttons.forEach(button => { button.disabled = true; });
   submit.textContent = "Sending…";
   error.hidden = true;
@@ -79,8 +114,9 @@ form.addEventListener("submit", async (event) => {
     flow.hidden = true;
     confirmation.hidden = false;
     form.reset();
+    completed = true;
     confirmation.querySelector("h2").focus({ preventScroll: true });
-    if (window.matchMedia("(max-width:760px)").matches) confirmation.scrollIntoView({ block: "start", behavior: "instant" });
+    dialog.scrollTop = 0;
     window.gtag?.("event", "generate_lead", { form_name: "custom_build" });
   } catch (err) {
     error.textContent = err.name === "TimeoutError" ? "The request timed out. Try again; your details are still here." : err.message || "We couldn't send your idea. Please try again.";
@@ -88,6 +124,7 @@ form.addEventListener("submit", async (event) => {
   } finally {
     busy = false;
     buttons.forEach(button => { button.disabled = false; });
-    submit.textContent = "Send my idea →";
+    submit.textContent = "Send request";
   }
 });
+
