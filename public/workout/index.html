@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/workout/workout-brand-180.png?v=mini-dumbbell-v2">
   <link rel="icon" type="image/png" sizes="48x48" href="/workout/workout-brand-48.png?v=mini-dumbbell-v2">
   <link rel="manifest" href="/workout/manifest.webmanifest?v=gb-mini-dumbbell-v2">
-  <link rel="stylesheet" href="./workout.css?v=center-brand">
+  <link rel="stylesheet" href="./workout.css?v=date-header">
 </head>
 <body>
 <main class="shell">
@@ -28,6 +28,17 @@
   <div id="workspace" hidden>
     <header class="app-header">
       <div class="nav-brand"><img src="/workout/workout-login-mark.png?v=mini-dumbbell-v2" alt="Good Business" width="64" height="64"></div>
+      <div id="datebar" class="datebar">
+        <div class="date-stepper">
+          <button id="prev" class="icon-button" type="button" aria-label="Previous day">‹</button>
+          <label class="date-label">
+            <span class="sr-only">Choose workout date</span>
+            <span id="dateText" class="date-text" aria-hidden="true"></span>
+            <input id="date" type="date" min="2027-01-01" max="2100-12-31">
+          </label>
+          <button id="next" class="icon-button" type="button" aria-label="Next day">›</button>
+        </div>
+      </div>
       <div id="accountControl" class="account-control">
         <button id="accountToggle" class="nav-icon" type="button" aria-label="Account" aria-expanded="false" aria-controls="accountMenu" title="Account">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.7"/><path d="M5.9 18.5a6.3 6.3 0 0 1 12.2 0"/></svg>
@@ -37,17 +48,6 @@
         </div>
       </div>
     </header>
-    <div id="datebar" class="datebar">
-      <div class="date-stepper">
-        <button id="prev" class="icon-button" type="button" aria-label="Previous day">‹</button>
-        <label class="date-label">
-          <span class="sr-only">Choose workout date</span>
-          <span id="dateText" class="date-text" aria-hidden="true"></span>
-          <input id="date" type="date" min="2027-01-01" max="2100-12-31">
-        </label>
-        <button id="next" class="icon-button" type="button" aria-label="Next day">›</button>
-      </div>
-    </div>
     <section id="view-workout" role="tabpanel" aria-labelledby="tab-workout">
       <section id="workoutRecap" class="workout-recap" aria-labelledby="recapTitle" hidden>
         <div class="recap-heading">
