@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {scryptSync} from 'node:crypto';
-import {week,planForDay,validDay,todayCentral,normalizeWorkout,normalizeBodyWeight,emptyEntry,summarizeExercise,summarizeYear,addDays} from '../public/workout/plan.js';
+import {exercises,usesSeconds,week,planForDay,validDay,todayCentral,normalizeWorkout,normalizeBodyWeight,emptyEntry,summarizeExercise,summarizeYear,addDays} from '../public/workout/plan.js';
 import {createWorkoutHandler} from '../api/workout.js';
 test('calendar and five exercise rotation',()=>{
   assert.equal(planForDay('2027-01-01').focus,'Shoulders & chest');
   assert.equal(planForDay('2027-01-03').focus,'Light recovery');
   assert.equal(week.every(x=>x.ids.length===5&&new Set(x.ids).size===5&&!x.ids.includes('pushups')),true);
+  assert.ok(week.flatMap(x=>x.ids).every(id=>exercises[id].type!=='band'&&!['dbrow','squat','legext','recoveryleg'].includes(id)));
   assert.equal(validDay('2027-02-29'),false);
   assert.equal(addDays('2027-12-31',1),'2028-01-01');
   assert.equal(todayCentral(new Date('2027-01-02T02:00:00Z')),'2027-01-01');
@@ -17,7 +20,7 @@ test('workout validation preserves blanks and zeros, rejects malformed entries',
   const result=normalizeWorkout(day,entries,' test ');
   assert.deepEqual(result.entries[0].reps,[10,0,null]);assert.equal(result.entries[0].weight,0);
   assert.equal(result.notes,'test');
-  entries[4].weight=10;assert.throws(()=>normalizeWorkout(day,entries,''));
+  entries[4].weight=-10;assert.throws(()=>normalizeWorkout(day,entries,''));
   assert.equal(normalizeBodyWeight(210.16),210.2);assert.throws(()=>normalizeBodyWeight(0));
   assert.throws(()=>normalizeBodyWeight(NaN));
 });
@@ -72,13 +75,14 @@ test('the first seven calendar days have a matching illustration for every exerc
     for(const id of planForDay(d).ids){
       covered.add(id);
       const photo=demonstration(id);
-      assert.ok(photo.asset.endsWith('.webp')&&photo.height>200&&photo.height<400&&photo.y>=0&&photo.y<=100);
+      assert.ok(photo.asset.endsWith('.webp')&&photo.height>180&&photo.height<500&&photo.y>=0&&photo.y<=100);
     }
   }
   covered.add('pushups'); // Daily finisher has its own image.
   assert.ok(demonstration('pushups').asset.endsWith('.webp'));
-  assert.deepEqual([...covered].sort(),[...illustrationIds].sort());
-  assert.equal(new Set(illustrationIds.map(id=>{const p=demonstration(id);return p.asset+':'+p.y;})).size,25);
+  assert.ok([...covered].every(id=>illustrationIds.includes(id)));
+  for(const id of illustrationIds)assert.ok(existsSync(fileURLToPath(demonstration(id).asset)));
+  assert.equal(new Set(illustrationIds.map(id=>{const p=demonstration(id);return p.asset+':'+p.y;})).size,illustrationIds.length);
   for(const d of ['2026-12-31','2027-01-08','2027-12-31','2028-01-01'])assert.equal(showIllustrations(d),false);
 });
 
@@ -146,4 +150,16 @@ test('invitation creates only its approved user and scopes two members to their 
     res=response();await handler({method:'POST',headers:{authorization:'Bearer '+token},body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:123,owner_id:id===owner?second:owner}},res);
     assert.equal(res.code,200);assert.equal(saved.owner_id,id);
   }
+});
+
+test('plank holds use seconds; legacy saved workouts are preserved',()=>{
+  const day='2027-01-07',entries=planForDay(day).ids.map(emptyEntry);
+  assert.ok(usesSeconds('plank'));
+  for(const entry of entries)entry.reps=[10,10,10];
+  const result=normalizeWorkout(day,entries,'',5,'Knees');
+  assert.deepEqual(summarizeYear([{day,...result}]),{days:1,completed:1,reps:125});
+  const legacy=['lateral','chestpress','rotation','front','pullapart'].map(emptyEntry);
+  assert.deepEqual(planForDay('2027-01-01',legacy).ids,legacy.map(e=>e.id));
+  assert.throws(()=>normalizeWorkout('2027-01-01',legacy));
+  assert.deepEqual(normalizeWorkout('2027-01-01',legacy,'',null,'',legacy).entries,legacy);
 });

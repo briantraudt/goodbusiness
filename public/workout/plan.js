@@ -25,16 +25,27 @@ export const exercises = {
   torso:{name:'Seated torso rotations',type:'mobility',cue:'Gentle; 5 per side.',alternating:true},
   shoulder:{name:'Shoulder mobility',type:'mobility',cue:'Slow shoulder rolls.'},
   recoveryleg:{name:'Leg extensions (recovery)',type:'mobility',cue:'Unweighted; 5 per side.',alternating:true},
+  floortriceps:{name:'Dumbbell floor triceps extensions',type:'weight',cue:'Light weights; keep upper arms still.'},
+  hingerow:{name:'Bent-over dumbbell rows',type:'weight',cue:'Soft knees, neutral back; pull elbows toward ribs.'},
+  reversefly:{name:'Dumbbell reverse flies',type:'weight',cue:'Light weights; hinge gently and keep elbows soft.'},
+  squatfree:{name:'Bodyweight squats',type:'body',cue:'Comfortable shallow range, feet flat.'},
+  dbrdl:{name:'Dumbbell Romanian deadlifts',type:'weight',cue:'Light weights, soft knees; hinge at the hips.'},
+  clamshell:{name:'Side-lying clamshells',type:'body',cue:'Keep feet together; 5 per side.',alternating:true},
+  catcow:{name:'Cat-cow',type:'mobility',cue:'Slow, gentle movement; breathe continuously.'},
+  plank:{name:'Knee forearm plank',type:'mobility',unit:'seconds',cue:'Three comfortable 10-second holds. Breathe steadily; skip if uncomfortable.'},
 };
+// All scheduled exercises require only body weight, a mat, or dumbbells.
+// Old exercise definitions remain available exclusively for historical records.
 export const week = [
-  {focus:'Light recovery',ids:['bird','torso','shoulder','recoveryleg','heel']},
-  {focus:'Chest & triceps',ids:['pullapart','chestpress','fly','pushdown','rotation']},
-  {focus:'Back & biceps',ids:['dbrow','bandrow','curl','hammer','pullapart']},
-  {focus:'Legs & glutes',ids:['squat','bridge','legext','sideleg','hipband']},
-  {focus:'Abs & core',ids:['crunch','deadbug','reverse','bird','heel']},
-  {focus:'Shoulders & chest',ids:['lateral','chestpress','rotation','front','pullapart']},
-  {focus:'Legs & arms',ids:['bridge','squat','sideleg','hammer','pushdown']},
+  {focus:'Light recovery',ids:['bird','catcow','shoulder','heel','clamshell']},
+  {focus:'Chest & triceps',ids:['chestpress','fly','floortriceps','lateral','deadbug']},
+  {focus:'Back & biceps',ids:['hingerow','reversefly','curl','hammer','bird']},
+  {focus:'Legs & glutes',ids:['squatfree','bridge','dbrdl','sideleg','clamshell']},
+  {focus:'Abs & core',ids:['crunch','deadbug','reverse','plank','heel']},
+  {focus:'Shoulders & chest',ids:['lateral','chestpress','front','reversefly','floortriceps']},
+  {focus:'Legs & arms',ids:['squatfree','bridge','sideleg','hammer','curl']},
 ];
+export const usesSeconds=id=>exercises[id]?.unit==='seconds';
 export function validDay(day) {
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day<'2027-01-01' || day>'2100-12-31') return false;
   const d=new Date(day+'T12:00:00Z');
@@ -45,9 +56,14 @@ export function todayCentral(now = new Date()) {
   const value=key=>p.find(x=>x.type===key).value;
   return value('year')+'-'+value('month')+'-'+value('day');
 }
-export function planForDay(day) {
+export function planForDay(day,savedEntries=null) {
   if(!validDay(day)) throw Error('Choose a valid workout date.');
   const d=new Date(day+'T12:00:00Z').getUTCDay();
+  // A recorded session retains its original exercises, even after a program change.
+  if(Array.isArray(savedEntries)&&savedEntries.length===5){
+    const ids=savedEntries.map(x=>x?.id);
+    if(new Set(ids).size===5&&ids.every(id=>typeof id==='string'&&Object.hasOwn(exercises,id)))return {...week[d],ids};
+  }
   return week[d];
 }
 export function addDays(day,delta) {
@@ -55,8 +71,8 @@ export function addDays(day,delta) {
 }
 export const emptyEntry=id=>({id,weight:null,variation:'',reps:[null,null,null]});
 const finite=(x,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=max;
-export function normalizeWorkout(day,entries,notes='',pushupReps=null,pushupVariation='') {
-  const ids=planForDay(day).ids;
+export function normalizeWorkout(day,entries,notes='',pushupReps=null,pushupVariation='',savedEntries=null) {
+  const ids=planForDay(day,savedEntries).ids;
   if(!Array.isArray(entries)||entries.length!==5||typeof notes!=='string'||notes.length>1000)throw Error('Check the five exercises and notes.');
   const result=ids.map((id,index)=>{
     const e=entries[index];
@@ -100,5 +116,5 @@ export function summarizeExercise(sessions,id) {
 export function summarizeYear(sessions) {
   return {days:sessions.filter(s=>s.entries.some(loggedEntry)||(s.pushup_reps??0)>0).length,
     completed:sessions.filter(s=>s.entries.length===5&&s.entries.every(completeEntry)).length,
-    reps:sessions.reduce((sum,s)=>sum+s.entries.reduce((total,e)=>total+repsTotal(e),0)+(s.pushup_reps??0),0)};
+    reps:sessions.reduce((sum,s)=>sum+s.entries.reduce((total,e)=>total+(usesSeconds(e.id)?0:repsTotal(e)),0)+(s.pushup_reps??0),0)};
 }

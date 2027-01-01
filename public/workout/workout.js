@@ -1,4 +1,4 @@
-import {exercises,week,todayCentral,validDay,planForDay,addDays,emptyEntry,normalizeWorkout,normalizeBodyWeight,repsTotal,loggedEntry,completeEntry,exerciseHistory,summarizeExercise,summarizeYear} from './plan.js';
+import {exercises,week,todayCentral,validDay,planForDay,addDays,emptyEntry,normalizeWorkout,normalizeBodyWeight,repsTotal,loggedEntry,completeEntry,exerciseHistory,summarizeExercise,summarizeYear,usesSeconds} from './plan.js';
 import {showIllustrations,applyPhoto} from './week-one.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -47,6 +47,7 @@ async function loadYear(y){
   sessions=(data.sessions||[]).sort(byDay);
   weights=(data.weights||[]).map(w=>({...w,weight_lb:Number(w.weight_lb)})).sort(byDay);
   year=y;
+  syncExerciseOptions();
 }
 function signOut(){
   token='';sessions=[];weights=[];dirty=false;
@@ -113,7 +114,7 @@ function inputField(label,cls,type,value,extra={}){
   Object.assign(input,extra);field.append(input);return {field,input};
 }
 function renderWorkout(){
-  const plan=planForDay(selected),saved=currentSession(),records=plan.ids.map(id=>saved?.entries.find(e=>e.id===id)??emptyEntry(id));
+  const saved=currentSession(),plan=planForDay(selected,saved?.entries),records=plan.ids.map(id=>saved?.entries.find(e=>e.id===id)??emptyEntry(id));
   $('notes').value=saved?.notes??'';
   $('workoutState').textContent=saved?'Saved workout':'';
   $('exerciseList').replaceChildren();
@@ -121,8 +122,7 @@ function renderWorkout(){
     const ex=exercises[entry.id],card=el('article',undefined,'exercise');card.dataset.exercise=entry.id;
     const illustrated=showIllustrations(selected);
     const head=el('div',undefined,'exercise-head'),name=el('div');name.append(el('h3',ex.name));
-    if(illustrated||ex.alternating||ex.cue.includes('anchor')||ex.type==='mobility')name.append(el('p',ex.cue,'cue'));
-    const quick=el('button','All 10','quick');quick.type='button';head.append(name,quick);card.append(head);
+    const quick=el('button',usesSeconds(entry.id)?'All 10s':'All 10','quick');quick.type='button';head.append(name,quick);card.append(head);
     if(illustrated){
       card.classList.add('illustrated');
       const picture=el('button',undefined,'exercise-picture');
@@ -141,14 +141,14 @@ function renderWorkout(){
     v.input.dataset.field='variation';fields.append(v.field);
     const repInputs=[];
     entry.reps.forEach((r,i)=>{
-      const f=inputField('Set '+(i+1),'reps','number',r,{min:'0',max:'999',step:'1',inputMode:'numeric',placeholder:'—'});
+      const f=inputField('Set '+(i+1)+(usesSeconds(entry.id)?' (sec)':''),'reps','number',r,{min:'0',max:'999',step:'1',inputMode:'numeric',placeholder:'—'});
       f.input.dataset.field='rep';fields.append(f.field);repInputs.push(f.input);
     });
     quick.onclick=()=>{if(busy)return;repInputs.forEach(x=>x.value='10');markDirty();};
     fields.oninput=markDirty;card.append(fields);
     const prev=exerciseHistory(sessions,entry.id).filter(x=>x.day<selected).at(-1);
     if(prev){
-      const bits=[prev.weight!==null?numeric(prev.weight)+' lb':null,prev.variation||null,prev.reps.map(x=>x??'—').join(' / ')+' reps'].filter(Boolean);
+      const bits=[prev.weight!==null?numeric(prev.weight)+' lb':null,prev.variation||null,prev.reps.map(x=>x??'—').join(' / ')+(usesSeconds(entry.id)?' sec':' reps')].filter(Boolean);
       card.append(el('p','Last: '+dateLabel(prev.day,true)+' · '+bits.join(' · '),'last'));
     }
     $('exerciseList').append(card);
@@ -191,7 +191,7 @@ $('pushupVariation').onchange=markDirty;
 function replaceEntry(list,entry){const i=list.findIndex(s=>s.day===entry.day);if(i<0)list.push(entry);else list[i]=entry;list.sort(byDay);}
 $('workoutForm').onsubmit=async e=>{
   e.preventDefault();if(busy)return;
-  let normalized;try{normalized=normalizeWorkout(selected,currentFields(),$('notes').value,$('pushupReps').value===''?null:Number($('pushupReps').value),$('pushupVariation').value);}catch(err){notice(err.message,true);return;}
+  let normalized;try{normalized=normalizeWorkout(selected,currentFields(),$('notes').value,$('pushupReps').value===''?null:Number($('pushupReps').value),$('pushupVariation').value,currentSession()?.entries);}catch(err){notice(err.message,true);return;}
   if(!normalized.entries.some(x=>x.reps.some(r=>r!==null)||x.weight!==null||x.variation)&&!normalized.notes&&normalized.pushup_reps===null&&!currentSession()){notice('Enter your workout before saving.',true);return;}
   setBusy(true);
   try{
@@ -199,14 +199,23 @@ $('workoutForm').onsubmit=async e=>{
     replaceEntry(sessions,data.entry);dirty=false;renderWorkout();notice('Workout saved.');
   }catch(err){notice(err.message,true);}finally{setBusy(false);}
 };
-for(const id of exercisesOrder){const option=el('option',exercises[id].name);option.value=id;$('exerciseSelect').append(option);}
+function historyExerciseIds(){
+  return [...new Set([...exercisesOrder,...sessions.flatMap(s=>s.entries.map(e=>e.id))])].filter(id=>Object.hasOwn(exercises,id));
+}
+function syncExerciseOptions(){
+  const selector=$('exerciseSelect'),previous=selector.value;
+  selector.replaceChildren();
+  for(const id of historyExerciseIds()){const option=el('option',exercises[id].name);option.value=id;selector.append(option);}
+  if(historyExerciseIds().includes(previous))selector.value=previous;
+}
+syncExerciseOptions();
 $('exerciseSelect').onchange=renderExercise;
 function stat(label,value){const n=el('div');n.append(el('span',label),el('strong',value));return n;}
 function renderProgress(){
   const totals=summarizeYear(sessions);
   $('daysLogged').textContent=numeric(totals.days);$('daysComplete').textContent=numeric(totals.completed);$('totalReps').textContent=numeric(totals.reps);
   renderExercise();$('exerciseSummary').replaceChildren();
-  for(const id of exercisesOrder){
+  for(const id of historyExerciseIds()){
     const s=summarizeExercise(sessions,id),tr=el('tr'),label=el('td'),btn=el('button',exercises[id].name,'plain');btn.type='button';btn.onclick=()=>{$('exerciseSelect').value=id;renderExercise();$('view-progress').scrollIntoView({behavior:'smooth'});};label.append(btn);tr.append(label);
     for(const [label,value] of [['Sessions',numeric(s.count)],['First lb',numeric(s.first)],['Latest lb',numeric(s.latest)],['Change lb',delta(s.change)],['Resistance / variation',s.latestVariation||'—']]){const td=el('td',value);td.dataset.label=label;tr.append(td);}
     $('exerciseSummary').append(tr);
@@ -214,18 +223,19 @@ function renderProgress(){
 }
 function renderExercise(){
   const id=$('exerciseSelect').value||exercisesOrder[0],h=exerciseHistory(sessions,id),s=summarizeExercise(sessions,id);
+  const unit=usesSeconds(id)?'seconds':'reps';
   const values=s.first!==null?
     [['First (lb)',numeric(s.first)],['Latest (lb)',numeric(s.latest)],['Peak (lb)',numeric(s.peak)],['Change (lb)',delta(s.change)]]:
-    [['Sessions',numeric(s.count)],['First reps',numeric(s.firstReps)],['Latest reps',numeric(s.latestReps)],['Best reps',numeric(s.bestReps)]];
+    [['Sessions',numeric(s.count)],['First '+unit,numeric(s.firstReps)],['Latest '+unit,numeric(s.latestReps)],['Best '+unit,numeric(s.bestReps)]];
   $('exerciseStats').replaceChildren(...values.map(([l,v])=>stat(l,v)));
   const weighed=h.filter(x=>x.weight!==null);
-  chart($('exerciseChart'),weighed.length?weighed.map(x=>({day:x.day,value:x.weight})):h.map(x=>({day:x.day,value:x.total})),weighed.length?'Working weight (lb)':id==='pushups'?'Push-ups per finisher':'Total reps per exercise');
+  chart($('exerciseChart'),weighed.length?weighed.map(x=>({day:x.day,value:x.weight})):h.map(x=>({day:x.day,value:x.total})),weighed.length?'Working weight (lb)':id==='pushups'?'Push-ups per finisher':usesSeconds(id)?'Total hold time (seconds)':'Total reps per exercise');
   const body=$('exerciseHistory');body.replaceChildren();
   if(!h.length)body.append(el('p','Log your first workout to see your history.','muted'));
   for(const r of [...h].reverse()){
     const rec=el('div',undefined,'record');
     const b=el('button',dateLabel(r.day,true),'plain');b.type='button';b.onclick=async()=>{await changeDate(r.day);if(!dirty){tab='workout';render();}};
-    rec.append(b,el('span',[r.weight!==null?numeric(r.weight)+' lb':null,r.variation||null,(id==='pushups'?r.total:r.reps.map(x=>x??'—').join(' / '))+' reps'].filter(Boolean).join(' · ')));body.append(rec);
+    rec.append(b,el('span',[r.weight!==null?numeric(r.weight)+' lb':null,r.variation||null,(id==='pushups'?r.total:r.reps.map(x=>x??'—').join(' / '))+(usesSeconds(id)?' sec':' reps')].filter(Boolean).join(' · ')));body.append(rec);
   }
 }
 function renderWeight(){

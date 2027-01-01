@@ -124,7 +124,14 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
       if(!(b.revision===null||typeof b.revision==='string'&&b.revision.length<=80&&Number.isFinite(Date.parse(b.revision))))return reply(400,{error:'Missing or invalid revision.'});
       let patch,table,fields;
       if(b.action==='saveWorkout'){
-        try{patch=normalizeWorkout(b.day,b.entries,b.notes,b.pushup_reps??null,b.pushup_variation??'');}catch(e){return reply(400,{error:e.message});}
+        let savedEntries=null;
+        if(b.revision!==null){
+          const previous=await db.from('gb_workout_sessions').select('entries,updated_at').eq('owner_id',owner).eq('day',b.day).maybeSingle();
+          if(previous.error)throw previous.error;
+          if(!previous.data||previous.data.updated_at!==b.revision)return reply(409,{error:'This workout changed. Reload and try again.'});
+          savedEntries=previous.data.entries;
+        }
+        try{patch=normalizeWorkout(b.day,b.entries,b.notes,b.pushup_reps??null,b.pushup_variation??'',savedEntries);}catch(e){return reply(400,{error:e.message});}
         table='gb_workout_sessions';fields=workoutFields;
       }else{
         table='gb_weight_checkins';fields=weightFields;
