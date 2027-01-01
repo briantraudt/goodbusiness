@@ -2,6 +2,7 @@ import {exercises,week,todayCentral,validDay,planForDay,addDays,emptyEntry,norma
 import {showIllustrations,applyPhoto} from './week-one.js';
 import {createSetControl,readSetControl,defaultWeight,weightChoices} from './set-controls.js';
 import {createPlankTimer,formatPlankTime,MAX_PLANK_SECONDS} from './plank-timer.js';
+import {watchWorkoutDay} from './day-rollover.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const dateFormat=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});
@@ -12,7 +13,7 @@ const numeric=(v,empty='—')=>typeof v==='number'?v.toLocaleString('en-US',{max
 const delta=v=>typeof v==='number'?(v>0?'+':'')+numeric(v):'—';
 const today=()=>{const d=todayCentral();return d<'2027-01-01'?'2027-01-01':d;};
 let token='',refreshing=null;
-let selected=today(),year=selected.slice(0,4),sessions=[],weights=[],tab='workout',dirty=false,busy=false,lastToday=selected;
+let selected=today(),year=selected.slice(0,4),sessions=[],weights=[],tab='workout',dirty=false,busy=false;
 const plankTimer=createPlankTimer();let plankTicker=null;
 const exercisesOrder=[...new Set([1,2,3,4,5,6,0].flatMap(d=>week[d].ids)),'pushups','dailyplank'];
 const currentSession=()=>sessions.find(s=>s.day===selected);
@@ -65,7 +66,7 @@ function signOut(){
   $('workspace').hidden=true;$('logout').hidden=true;$('authLoading').hidden=true;$('login').hidden=false;$('loginForm').reset();clearError();
 }
 async function showWorkspace(data){
-  token=data.token;selected=today();lastToday=selected;await loadYear(selected.slice(0,4));
+  token=data.token;selected=today();await loadYear(selected.slice(0,4));dayRollover.reset(selected);
   $('loginForm').reset();$('authLoading').hidden=true;$('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;
   setAccountMenu(false);tab='workout';render();
 }
@@ -98,20 +99,24 @@ $('logout').onclick=async()=>{
   finally{setBusy(false);}
 };
 window.addEventListener('beforeunload',e=>{if(dirty||plankTimer.running){e.preventDefault();e.returnValue='';}});
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible')return;
-  const now=today();
-  if(token&&!busy&&!dirty&&!plankTimer.running&&!$('weightDialog').open&&selected===lastToday&&now!==lastToday)changeDate(now);
-  lastToday=now;
+const dayRollover=watchWorkoutDay({
+  initialDay:selected,getDay:today,document,window,
+  isBlocked:()=>!token||$('workspace').hidden||busy||dirty||plankTimer.running||$('weightDialog').open||$('photoDialog').open,
+  goToDay:async day=>{
+    if(!await changeDate(day))return false;
+    if(tab!=='workout'){tab='workout';render();}
+    return true;
+  }
 });
 function selectTab(t){setAccountMenu(false);if(busy||t===tab||!discardOK())return;tab=t;dirty=false;clearError();render();}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function changeDate(day){
-  if(!validDay(day)||busy||day===selected){syncDateControls();return;}
-  if(!discardOK()){syncDateControls();return;}
+  if(!validDay(day)||busy){syncDateControls();return false;}
+  if(day===selected){syncDateControls();return true;}
+  if(!discardOK()){syncDateControls();return false;}
   setBusy(true);
-  try{if(day.slice(0,4)!==year)await loadYear(day.slice(0,4));selected=day;dirty=false;clearError();render();}
-  catch(err){syncDateControls();showError(err.message);}finally{setBusy(false);}
+  try{if(day.slice(0,4)!==year)await loadYear(day.slice(0,4));selected=day;dirty=false;clearError();render();return true;}
+  catch(err){syncDateControls();showError(err.message);return false;}finally{setBusy(false);}
 }
 $('date').onchange=e=>changeDate(e.target.value);
 $('prev').onclick=()=>changeDate(addDays(selected,-1));
