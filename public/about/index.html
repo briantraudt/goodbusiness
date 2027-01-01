@@ -32,7 +32,7 @@ header a{font-size:clamp(14px,1.5vw,23px);letter-spacing:-.03em}
 header .wordmark{font-size:inherit;letter-spacing:inherit}
 main{align-self:center;width:100%;max-width:850px;margin-inline:auto;padding-block:clamp(44px,8vh,100px)}
 h1{font-size:clamp(45px,7.1vw,100px);font-weight:700;letter-spacing:-.055em;line-height:1.02;margin:0 0 clamp(24px,4vh,40px)}
-.intro{max-width:660px}
+.intro{max-width:660px}.intro p+p{margin-top:1em}
 p{font-size:clamp(18px,1.7vw,25px);line-height:1.55;letter-spacing:-.018em;margin:0;color:#b5b5b5}
 .profile{display:grid;gap:18px;grid-template-areas:"copy" "contact";grid-template-columns:minmax(0,1fr)}
 .profile:has(> .portrait){grid-template-areas:"copy" "portrait" "contact"}
@@ -56,7 +56,8 @@ p{font-size:clamp(18px,1.7vw,25px);line-height:1.55;letter-spacing:-.018em;margi
     <div class="profile-copy">
       <h1>I’m Brian Traudt<b>.</b></h1>
       <div class="intro">
-        <p>Good Business is my independent venture studio in Austin, Texas. I build software, products and businesses that make everyday life a little better.</p>
+        <p>I live in Austin, Texas, and I love building things. Good Business is my independent software studio. We’ve built everything from apps approved for Apple’s App Store to sophisticated business software, websites, games and clever little tools that make life easier and more fun.</p>
+        <p>The exciting part? Custom software is now within reach for a fraction of what it would have cost a few years ago. You don’t need a big budget or even a fully formed idea. If you’ve ever thought, “There should be an app for that,” I’d love to build it with you.</p>
       </div>
     </div>
     <!-- Portrait-ready layout. After adding an approved portrait to public/static/brand/, replace the template with its figure and change data-src to src. -->
