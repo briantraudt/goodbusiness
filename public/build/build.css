@@ -14,8 +14,7 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog h2{font-size:clamp(26px,5vw,34px);line-height:1.12;letter-spacing:-.045em;font-weight:700;margin:0 32px 24px 0}
 .build-dialog h2:focus{outline:none}
 .build-dialog .step-count{font-size:12px;font-weight:500;color:var(--muted);margin:0 0 10px;line-height:1.25;letter-spacing:.005em}
-.build-dialog .optional{color:var(--muted);font-size:12px}
-.build-dialog .choice-grid{border:0;min-width:0;margin:0 0 20px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.build-dialog .choice-grid{border:0;min-width:0;margin:0 0 20px;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
 .build-dialog .choice-grid legend{color:var(--fg);font-size:14px;font-weight:500;margin:0 0 9px;padding:0}
 .build-dialog .choice{margin:0;display:flex;gap:9px;align-items:center;min-height:48px;min-width:0;padding:10px 12px;border-radius:7px;border:1px solid var(--line);background:#141414;cursor:pointer;font-size:15px;line-height:1.2;transition:background .15s,border-color .15s}
 .build-dialog .choice:hover{border-color:#909090}
@@ -23,7 +22,6 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog .choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .build-dialog .choice input[type="radio"]{display:inline-block;flex:none;width:16px;min-width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:var(--accent);cursor:pointer}
 .build-dialog .choice input[type="radio"]:focus{outline:none}
-.build-dialog .choice-grid .choice:last-child{grid-column:1/-1}
 
 .build-dialog .dialog-close{
   position:absolute;top:15px;right:14px;background:transparent;border:0;border-radius:50%;
@@ -37,7 +35,6 @@ html:has(.build-dialog[open]){overflow:hidden}
   font:400 16px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--fg);
   border:1px solid var(--line);border-radius:7px;background:#141414;scroll-margin:12px;
 }
-.build-dialog select{padding-right:26px}
 .build-dialog textarea{resize:vertical;min-height:88px}
 .build-dialog #idea{min-height:154px}
 .build-dialog ::placeholder{color:#a3a3a3;opacity:1}
@@ -46,7 +43,6 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog :is(input,textarea,select):focus{border-color:var(--accent);outline:1px solid var(--accent);outline-offset:1px}
 .build-dialog .fields> :is(input,textarea,select){margin-bottom:16px}
 .build-dialog .fields>:last-child{margin-bottom:0}
-.build-dialog .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .build-dialog .actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:20px}
 .build-dialog button:not(.dialog-close){
   display:inline-flex;justify-content:center;align-items:center;gap:10px;
@@ -60,7 +56,7 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog form[aria-busy="true"] button:disabled{opacity:.65;cursor:wait}
 .build-dialog button:not(.dialog-close):not(.back):disabled:hover{background:var(--fg)}
 .build-dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.build-dialog .note,.build-dialog .error,.build-dialog .field-error{font-size:14px;line-height:1.5;margin:12px 0 0;color:var(--muted)}
+.build-dialog .error,.build-dialog .field-error{font-size:14px;line-height:1.5;margin:12px 0 0;color:var(--muted)}
 .build-dialog .error,.build-dialog .field-error{color:var(--accent)}
 .build-dialog :is(input,textarea)[aria-invalid="true"]{border-color:var(--accent)}
 .build-dialog .confirmation h2{font-size:clamp(36px,7vw,48px);margin-bottom:14px}

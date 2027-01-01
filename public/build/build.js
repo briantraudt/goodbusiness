@@ -5,6 +5,7 @@ const flow = document.querySelector("#flow");
 const steps = [...form.querySelectorAll(".step")];
 const idea = form.elements.idea;
 const ideaNext = steps[0].querySelector("[data-next]");
+const timingNext = steps[1].querySelector("[data-next]");
 const stepCount = document.querySelector("#step-count");
 const error = document.querySelector("#error");
 const submit = document.querySelector("#submit");
@@ -52,13 +53,14 @@ window.addEventListener("hashchange", () => {
 });
 if (location.hash === "#build") openDialog();
 
-function syncIdeaNext() {
+function syncNextButtons() {
   ideaNext.disabled = busy || !idea.value.trim();
+  timingNext.disabled = busy || !form.querySelector('[name="timing"]:checked');
 }
 
 function showStep(index) {
   current = index;
-  syncIdeaNext();
+  syncNextButtons();
   stepCount.textContent = `Step ${index + 1} of ${steps.length}`;
   steps.forEach((step, i) => { step.hidden = i !== index; });
   steps[index].querySelector("h2").focus({ preventScroll: true });
@@ -84,8 +86,10 @@ function validate(index) {
       if (current !== index) showStep(index);
       field.focus();
       return false;
-    } else if (field.name === "audience" && !form.querySelector('[name="audience"]:checked')) {
-      message = "Pick who you're building for.";
+    } else if (field.name === "timing" && !form.querySelector('[name="timing"]:checked')) {
+      if (current !== index) showStep(index);
+      field.focus();
+      return false;
     } else if (field.name === "name" && !field.value.trim()) {
       message = "Please enter your name.";
     } else if (field.name === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim())) {
@@ -112,7 +116,8 @@ function validate(index) {
   return true;
 }
 
-idea.addEventListener("input", syncIdeaNext);
+idea.addEventListener("input", syncNextButtons);
+form.addEventListener("change", syncNextButtons);
 
 for (const field of form.elements) {
   field.addEventListener("input", () => {
@@ -178,7 +183,7 @@ form.addEventListener("submit", async (event) => {
     form.removeAttribute("aria-busy");
     contactFields.forEach(field => { field.readOnly = false; });
     buttons.forEach(button => { button.disabled = false; });
-    syncIdeaNext();
+    syncNextButtons();
     submit.textContent = "Send my idea";
   }
 });

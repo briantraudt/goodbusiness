@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import handler from "../api/build-request.js";
 
 const valid = {
-  idea: "A simple app that tracks my workouts", audience: "Personal",
-  features: "Save progress", budget: "$100–249", timing: "Flexible",
+  idea: "A simple app that tracks my workouts", timing: "ASAP",
   name: "Example User", email: "user@example.com", website: "",
   requestId: "b0a1cc95-2259-43ba-8bad-d3e1593670f8"
 };
@@ -32,7 +31,8 @@ test("valid intake sends a structured email with reply-to and idempotency", asyn
     assert.equal(res.data.ok, true);
     assert.equal(sent.body.reply_to, valid.email);
     assert.deepEqual(sent.body.to, ["brian@goodbusinesshq.com"]);
-    assert.match(sent.body.text, /Budget: \$100–249/);
+    assert.match(sent.body.text, /Timing: ASAP/);
+    assert.doesNotMatch(sent.body.text, /Budget:|Who it's for:|Must-have features:/i);
     assert.match(sent.body.text, /A simple app that tracks my workouts/);
     assert.equal(sent.options.headers["Idempotency-Key"], `custom-build/${valid.requestId}`);
     assert.equal((await invoke({...valid, idea: "CRM"})).code, 200);
@@ -45,8 +45,10 @@ test("valid intake sends a structured email with reply-to and idempotency", asyn
 });
 test("reject invalid data, invalid JSON and non-POST requests", async () => {
   assert.equal((await invoke({...valid, idea: "   "})).code, 400);
-  assert.equal((await invoke({...valid, audience: "?"})).code, 400);
+  assert.equal((await invoke({...valid, timing: "?"})).code, 400);
   assert.equal((await invoke({...valid, email: "invalid"})).code, 400);
+  assert.equal((await invoke({...valid, name: " "})).code, 400);
+  assert.equal((await invoke({...valid, timing: ""})).code, 400);
   assert.equal((await invoke({...valid, requestId: "bad"})).code, 400);
   assert.equal((await invoke("{")).code, 400);
   assert.equal((await invoke(valid,"GET")).code, 405);
