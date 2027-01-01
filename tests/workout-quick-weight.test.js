@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {todayCentral,addDays} from '../public/workout/plan.js';
 
-test('quick weight uses today, preserves the workout draft, and updates its existing history row', async()=>{
+test('quick weight preserves the workout draft and only the final Save workout submits a completed finisher', async()=>{
   // Minimal DOM and authenticated API doubles exercise the actual page handlers.
   class Element {
     constructor(){this.children=[];this.dataset={};this.style={};this.attrs={};this.events={};this.value='';this.textContent='';this.className='';this.hidden=false;this.open=false;this.disabled=false;this.classList={toggle:()=>{},add:()=>{}};}
@@ -31,7 +31,11 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
   const ids=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   assert.doesNotMatch(html,/id="workoutState"|id="notice"/);
   assert.doesNotMatch(html,/id="tab-weight"|id="view-weight"/);
-  assert.match(html,/<nav[\s\S]*id="tab-progress"[\s\S]*id="quickWeight"[^>]*>\+<\/button>\s*<button id="logout"/);
+  assert.match(html,/id="saveWorkout"[^>]*hidden disabled/);
+  const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
+  assert.match(css,/\.save-row\{[^}]*position:static/);
+  assert.doesNotMatch(css,/\.save-row\{[^}]*position:sticky/);
+  assert.match(html,/<nav[\s\S]*id="tab-progress"[\s\S]*id="quickWeight"[^>]*><span[^>]*>\+<\/span><span>Weight<\/span><\/button>\s*<button id="logout"/);
   assert.match(html,/<section id="view-progress"[\s\S]*id="progressYear"[\s\S]*id="weightChart"[\s\S]*id="weightHistory"[\s\S]*id="exerciseProgress"/);
   assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="weightHistory"'));
   const tabs=['workout','progress'].map(t=>Object.assign(ids['tab-'+t],{dataset:{tab:t}}));
@@ -72,6 +76,8 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
     await import('../public/workout/workout.js');
     await tick();
     assert.equal(ids.workspace.hidden,false);
+    assert.equal(ids.saveWorkout.hidden,true);
+    assert.equal(ids.saveWorkout.disabled,true);
     ids[other<day?'prev':'next'].onclick();await tick();
     assert.equal(ids.date.value,other);
     ids.pushupReps.value='23';ids.pushupReps.oninput();
@@ -94,22 +100,43 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
     fail=false;await ids.weightForm.onsubmit(submit);
     assert.equal(weights.length,1);
     assert.equal(weights[0].weight_lb,212.9);
-    ids.workoutForm.onsubmit(submit);await tick();
-    assert.equal(requests.find(b=>b.action==='saveWorkout').pushup_reps,23);
     const saves=()=>requests.filter(b=>b.action==='saveWorkout');
-    const savedBefore=saves().length;
+    // Even an implicit form submit cannot save before the final hold.
+    ids.workoutForm.onsubmit(submit);await tick();
+    assert.equal(saves().length,0);
     assert.equal(ids.plankClear.hidden,true);
+    assert.equal(ids.saveWorkout.hidden,true);
     ids.plankToggle.onclick();clock+=8000;
     assert.equal(ids.plankClear.hidden,false);
-    await ids.plankClear.onclick();
-    assert.equal(saves().length,savedBefore);assert.equal(ids.plankTime.textContent,'0:00');
+    assert.equal(ids.saveWorkout.hidden,true);
+    ids.plankClear.onclick();
+    assert.equal(saves().length,0);assert.equal(ids.plankTime.textContent,'0:00');
+    ids.plankToggle.onclick();ids.plankToggle.onclick();await tick();
+    assert.equal(ids.saveWorkout.hidden,true); // zero seconds is not a hold
+    ids.plankClear.onclick();
     ids.plankToggle.onclick();clock+=25000;ids.plankToggle.onclick();await tick();
-    assert.equal(saves().at(-1).plank_seconds,25);assert.equal(ids.plankTime.textContent,'0:25');
-    ids.plankToggle.onclick();clock+=2000;await ids.plankClear.onclick();
-    assert.equal(ids.plankTime.textContent,'0:25');assert.equal(saves().length,savedBefore+1);
-    await ids.plankClear.onclick();
-    assert.equal(saves().at(-1).plank_seconds,null);assert.equal(saves().at(-1).pushup_reps,23);
-    assert.equal(ids.plankTime.textContent,'0:00');assert.equal(ids.plankClear.hidden,true);assert.equal(ids.workoutError.hidden,true);
+    assert.equal(saves().length,0);assert.equal(ids.plankTime.textContent,'0:25');
+    assert.equal(ids.saveWorkout.hidden,false);assert.equal(ids.saveWorkout.disabled,false);
+    ids.pushupReps.value='';ids.pushupReps.oninput();
+    assert.equal(ids.saveWorkout.hidden,true);
+    ids.pushupReps.value='23';ids.pushupReps.oninput();
+    assert.equal(ids.saveWorkout.hidden,false);
+    ids.plankToggle.onclick();clock+=2000;ids.plankClear.onclick();
+    assert.equal(ids.plankTime.textContent,'0:25');assert.equal(saves().length,0);
+    assert.equal(ids.saveWorkout.hidden,false);
+    ids.plankClear.onclick();
+    assert.equal(ids.plankTime.textContent,'0:00');assert.equal(ids.saveWorkout.hidden,true);
+    assert.equal(saves().length,0);
+    ids.plankToggle.onclick();clock+=30000;ids.plankToggle.onclick();await tick();
+    assert.equal(saves().length,0);assert.equal(ids.saveWorkout.hidden,false);
+    ids.workoutForm.onsubmit(submit);await tick();
+    assert.equal(saves().length,1);
+    assert.equal(saves()[0].pushup_reps,23);assert.equal(saves()[0].plank_seconds,30);
+    assert.equal(ids.plankTime.textContent,'0:30');assert.equal(ids.workoutError.hidden,true);
+    ids.plankClear.onclick();await tick();
+    assert.equal(saves().length,1);assert.equal(ids.saveWorkout.hidden,true);
+    ids.workoutForm.onsubmit(submit);await tick();
+    assert.equal(saves().length,1); // clearing doesn't overwrite a saved session
     ids['tab-progress'].onclick();
     assert.equal(ids['view-progress'].hidden,false);
     assert.equal(ids['view-workout'].hidden,true);

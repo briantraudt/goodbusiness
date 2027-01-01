@@ -192,10 +192,22 @@ function currentFields(){
 function updateCompletion(){
   const records=currentFields();
   [...document.querySelectorAll('.exercise')].forEach((c,i)=>c.classList.toggle('complete',completeEntry(records[i])));
+  syncSaveWorkout();
 }
 function markDirty(){dirty=true;clearError();if(tab==='workout')updateCompletion();}
 $('pushupReps').oninput=markDirty;
 function replaceEntry(list,entry){const i=list.findIndex(s=>s.day===entry.day);if(i<0)list.push(entry);else list[i]=entry;list.sort(byDay);}
+// A stopped, positive hold is the final step. A numeric push-up count is
+// required, but unchecked sets remain a truthful record of a partial session.
+function workoutReady(){
+  const raw=$('pushupReps').value,pushups=Number(raw);
+  return !plankTimer.running&&Number.isInteger(plankTimer.recorded)&&plankTimer.recorded>0&&String(raw).trim()!==''&&Number.isInteger(pushups)&&pushups>=0&&pushups<=999;
+}
+function syncSaveWorkout(){
+  const ready=workoutReady(),button=$('saveWorkout');
+  button.hidden=!ready;
+  button.disabled=busy||!ready;
+}
 function syncPlankControls(){
   $('plankTime').textContent=formatPlankTime(plankTimer.elapsed());
   $('plankToggle').textContent=plankTimer.running?'Stop':'Start';
@@ -205,17 +217,15 @@ function syncPlankControls(){
   $('plankClear').hidden=!showClear;$('plankClear').disabled=busy;
   $('plankControls').classList.toggle('has-clear',showClear);
   $('quickWeight').disabled=busy||plankTimer.running;
-  $('saveWorkout').disabled=busy||plankTimer.running;
+  syncSaveWorkout();
 }
 function clearPlankTick(){if(plankTicker!==null){clearInterval(plankTicker);plankTicker=null;}}
 function resetPlank(value){
   clearPlankTick();plankTimer.reset(value);syncPlankControls();syncDateControls();
 }
-async function finishPlank(){
+function finishPlank(){
   if(!plankTimer.running)return;
   plankTimer.stop();clearPlankTick();syncPlankControls();syncDateControls();markDirty();
-  // Stopping the final exercise records the hold and saves the current workout.
-  await saveWorkout();
 }
 $('plankToggle').onclick=()=>{
   if(busy)return;
@@ -227,19 +237,15 @@ $('plankToggle').onclick=()=>{
     if(plankTimer.elapsed()>=MAX_PLANK_SECONDS)void finishPlank();
   },200);
 };
-$('plankClear').onclick=async()=>{
+$('plankClear').onclick=()=>{
   if(busy)return;
   const wasRunning=plankTimer.running,hadDuration=plankTimer.recorded!==null;
-  const hadSavedDuration=currentSession()?.plank_seconds!=null;
   plankTimer.clear();clearPlankTick();syncPlankControls();syncDateControls();clearError();
-  if(!wasRunning&&hadDuration){
-    markDirty();
-    if(hadSavedDuration)await saveWorkout();
-  }
+  if(!wasRunning&&hadDuration)markDirty();
 };
 $('workoutForm').onsubmit=e=>{e.preventDefault();void saveWorkout();};
 async function saveWorkout(){
-  if(busy||plankTimer.running)return;
+  if(busy||!workoutReady())return;
   clearError();
   let normalized;try{normalized=normalizeWorkout(selected,currentFields(),currentSession()?.notes??'', $('pushupReps').value===''?null:Number($('pushupReps').value),currentSession()?.pushup_variation||'Standard',currentSession()?.entries,plankTimer.recorded);}catch(err){showError(err.message);return;}
   if(!normalized.entries.some(x=>x.reps.some(r=>r!==null))&&!normalized.notes&&normalized.pushup_reps===null&&normalized.plank_seconds===null&&!currentSession()){showError('Enter your workout before saving.');return;}
