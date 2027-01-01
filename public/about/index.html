@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14120f">
 <title>About Brian Traudt — Good Business</title>
-<meta name="description" content="Brian Traudt, founder of Good Business. Building software and sharing what he's learning about faith, business, leadership and health.">
+<meta name="description" content="Brian Traudt, founder of Good Business, an independent venture studio in Austin, Texas.">
 <link rel="canonical" href="https://www.goodbusinesshq.com/about/">
 <meta name="robots" content="index,follow">
 <meta property="og:title" content="About Brian Traudt — Good Business">
-<meta property="og:description" content="Good Business is the home for what Brian Traudt builds and learns about faith, business, leadership and health.">
+<meta property="og:description" content="Brian Traudt, founder of Good Business, an independent venture studio in Austin, Texas.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.goodbusinesshq.com/about/">
 <meta property="og:image" content="https://www.goodbusinesshq.com/brand/gb-icon.png">
@@ -34,11 +34,16 @@ header .wordmark{font-size:inherit;letter-spacing:inherit}
 main{align-self:center;width:100%;max-width:850px;margin-inline:auto;padding-block:clamp(44px,8vh,100px)}
 h1{font-size:clamp(45px,7.1vw,100px);font-weight:700;letter-spacing:-.055em;line-height:1.02;margin:0 0 clamp(24px,4vh,40px)}
 .intro{max-width:660px}
-p{font-size:clamp(18px,1.7vw,25px);line-height:1.55;letter-spacing:-.018em;margin:0 0 1em;color:#c5c1bb}
-p strong{font-weight:500;color:#f8f7f0}
-.projects-link{display:inline-flex;align-items:center;gap:.55em;min-height:44px;font-size:clamp(15px,1.4vw,20px);font-weight:600;letter-spacing:-.02em;margin-top:6px}
-.projects-link span{color:#ff6b3c}
+p{font-size:clamp(18px,1.7vw,25px);line-height:1.55;letter-spacing:-.018em;margin:0;color:#c5c1bb}
+.profile{display:grid;gap:18px;grid-template-areas:"copy" "contact";grid-template-columns:minmax(0,1fr)}
+.profile:has(> .portrait){grid-template-areas:"copy" "portrait" "contact"}
+.profile-copy{grid-area:copy;min-width:0}
+.portrait{grid-area:portrait;margin:0;max-width:340px;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:#211e1a}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.contact-link{grid-area:contact;justify-self:start;display:inline-flex;align-items:center;gap:.55em;min-height:44px;font-size:clamp(15px,1.4vw,20px);font-weight:600;letter-spacing:-.02em;margin-top:0}
+.contact-link span{color:#ff6b3c}
 footer{align-self:end;text-align:center;color:#c5c1bb;font-size:clamp(13px,1vw,16px);line-height:1.5;padding:0 0 max(24px,env(safe-area-inset-bottom))}
+@media(min-width:781px){.profile:has(> .portrait){grid-template-columns:minmax(0,1fr) minmax(220px,300px);grid-template-rows:auto auto;grid-template-areas:"copy portrait" "contact portrait";column-gap:clamp(32px,4vw,60px);align-items:center}.profile:has(> .portrait) h1{font-size:clamp(44px,5vw,76px)}.profile:has(> .portrait) .contact-link{align-self:start}}
 @media(max-width:780px){body{padding-inline:4vw}main{padding-inline:3vw}}
 @media(max-width:560px){header{padding-top:26px;padding-bottom:18px}.header-links{gap:18px}main{padding-block:40px}h1{font-size:clamp(42px,10.5vw,58px);margin-bottom:26px}footer{padding-bottom:max(22px,env(safe-area-inset-bottom))}}
 @media(min-width:660px) and (hover:hover) and (pointer:fine) and (not (any-pointer:coarse)){footer{padding-bottom:clamp(24px,4vh,48px)}}
@@ -50,12 +55,21 @@ footer{align-self:end;text-align:center;color:#c5c1bb;font-size:clamp(13px,1vw,1
   <nav class="header-links" aria-label="Main navigation"><a href="/about/" aria-current="page">About</a><a href="mailto:info@goodbusinesshq.com">Contact</a></nav>
 </header>
 <main>
-  <h1>I’m Brian Traudt<b>.</b></h1>
-  <div class="intro">
-    <p>Good Business is my independent venture studio in Austin, Texas. I build software, products and businesses that make everyday life a little better.</p>
-    <p><strong>I’m a follower of Jesus.</strong> I believe that faith should shape how we live, lead and work. This is also a home for what I’m learning about faith, business, leadership and health.</p>
+  <div class="profile">
+    <div class="profile-copy">
+      <h1>I’m Brian Traudt<b>.</b></h1>
+      <div class="intro">
+        <p>Good Business is my independent venture studio in Austin, Texas. I build software, products and businesses that make everyday life a little better.</p>
+      </div>
+    </div>
+    <!-- Portrait-ready layout. After adding an approved portrait to public/static/brand/, replace the template with its figure and change data-src to src. -->
+    <template id="portrait-slot">
+      <figure class="portrait">
+        <img data-src="/brand/brian-traudt.webp" width="800" height="1000" alt="Brian Traudt">
+      </figure>
+    </template>
+    <a class="contact-link" href="mailto:info@goodbusinesshq.com">Contact <span aria-hidden="true">→</span></a>
   </div>
-  <a class="projects-link" href="/">See what we build <span aria-hidden="true">→</span></a>
 </main>
 <footer>Austin, TX</footer>
 </body>

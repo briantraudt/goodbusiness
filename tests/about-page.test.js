@@ -18,8 +18,9 @@ test("the homepage keeps the core experience and links to About", () => {
 test("About is a dedicated, discoverable page with a way back home", () => {
   const html = read("public/about/index.html");
   assert.match(html, /<h1>I’m Brian Traudt/);
-  assert.match(html, /follower of Jesus/);
-  assert.match(html, /faith, business, leadership and health/);
+  assert.doesNotMatch(html, /follower of Jesus|See what we build/);
+  assert.match(html, /class="contact-link" href="mailto:info@goodbusinesshq\.com"/);
+  assert.match(html, /<template id="portrait-slot">[\s\S]*?<img [^>]*alt="Brian Traudt"[\s\S]*?<\/template>/);
   assert.match(html, /href="\/" aria-label="Good Business home"/);
   assert.match(html, /href="\/about\/" aria-current="page"/);
   assert.match(html, /rel="canonical" href="https:\/\/www\.goodbusinesshq\.com\/about\/"/);
