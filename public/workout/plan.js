@@ -129,6 +129,6 @@ export function summarizeExercise(sessions,id) {
 }
 export function summarizeYear(sessions) {
   return {days:sessions.filter(s=>s.entries.some(loggedEntry)||(s.pushup_reps??0)>0).length,
-    completed:sessions.filter(s=>s.entries.length===5&&s.entries.every(completeEntry)).length,
+    completed:sessions.filter(s=>s.entries.length===5&&s.entries.every(completeEntry)&&Number.isInteger(s.pushup_reps)&&s.pushup_reps>0).length,
     reps:sessions.reduce((sum,s)=>sum+s.entries.reduce((total,e)=>total+(usesSeconds(e.id)?0:repsTotal(e)),0)+(s.pushup_reps??0),0)};
 }
