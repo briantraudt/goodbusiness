@@ -6,9 +6,9 @@ import {inflateSync} from 'node:zlib';
 test('Workout has sized Home Screen icons and a scoped standalone app manifest',()=>{
   const html=readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
   const manifest=JSON.parse(readFileSync(new URL('../public/static/workout/manifest.webmanifest',import.meta.url),'utf8'));
-  assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\/workout\/workout-brand-180\.png\?v=mini-dumbbell"/);
-  assert.match(html,/rel="manifest" href="\/workout\/manifest\.webmanifest\?v=gb-mini-dumbbell"/);
-  assert.match(html,/<h1 class="login-brand"><img src="\/workout\/workout-login-mark\.png\?v=mini-dumbbell" alt="Good Business Workout"[^>]*><\/h1>/);
+  assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\/workout\/workout-brand-180\.png\?v=mini-dumbbell-v2"/);
+  assert.match(html,/rel="manifest" href="\/workout\/manifest\.webmanifest\?v=gb-mini-dumbbell-v2"/);
+  assert.match(html,/<h1 class="login-brand"><img src="\/workout\/workout-login-mark\.png\?v=mini-dumbbell-v2" alt="Good Business Workout"[^>]*><\/h1>/);
   assert.doesNotMatch(html,/<h1>Workout<span>/);
   assert.equal(manifest.name,'Workout');
   assert.equal(manifest.short_name,'Workout');
@@ -22,7 +22,7 @@ test('Workout has sized Home Screen icons and a scoped standalone app manifest',
     assert.equal(icon.readUInt32BE(20),n);
   }
   assert.deepEqual(manifest.icons.map(x=>x.sizes),['192x192','512x512']);
-  assert.deepEqual(manifest.icons.map(x=>x.src),['/workout/workout-brand-192.png?v=mini-dumbbell','/workout/workout-brand-512.png?v=mini-dumbbell']);
+  assert.deepEqual(manifest.icons.map(x=>x.src),['/workout/workout-brand-192.png?v=mini-dumbbell-v2','/workout/workout-brand-512.png?v=mini-dumbbell-v2']);
 });
 
 
@@ -52,8 +52,11 @@ test('Workout separates its transparent header brand and fixed native-style bott
   const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
   const header=html.match(/<header class="app-header">[\s\S]*?<\/header>/)[0];
   const footer=html.match(/<nav class="app-footer"[^>]*>[\s\S]*?<\/nav>/)[0];
-  assert.match(header,/<div class="nav-brand"><img src="\/workout\/workout-login-mark\.png\?v=mini-dumbbell" alt="Good Business"/);
+  assert.match(header,/<div class="nav-brand"><img src="\/workout\/workout-login-mark\.png\?v=mini-dumbbell-v2" alt="Good Business"/);
   assert.match(css,/\.nav-brand img\{[^}]*background:transparent/);
+  assert.match(css,/\.app-header\{display:grid;grid-template-columns:44px minmax\(0,1fr\) 44px/);
+  assert.match(css,/\.nav-brand\{grid-column:2;justify-self:center/);
+  assert.match(css,/\.account-control\{grid-column:3;justify-self:end/);
   assert.doesNotMatch(header,/data-tab=|id="quickWeight"/);
   assert.equal([...footer.matchAll(/class="footer-button"/g)].length,3);
   assert.ok(html.indexOf('<nav class="app-footer"')>html.indexOf('id="view-progress"'));
