@@ -29,7 +29,7 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
   }
   const html=readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
   const ids=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
-  assert.doesNotMatch(html,/id="workoutState"/);
+  assert.doesNotMatch(html,/id="workoutState"|id="notice"/);
   assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="view-weight"'));
   const tabs=['workout','progress','weight'].map(t=>Object.assign(ids['tab-'+t],{dataset:{tab:t}}));
   globalThis.document={
@@ -60,9 +60,9 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
     else if(body.action==='deleteWeight'){weights=weights.filter(w=>w.day!==body.day);}
     return {ok:status===200,status,json:async()=>data};
   };
-  // Toast timeouts are irrelevant to this test and must not delay the runner.
-  const nativeSetTimeout=globalThis.setTimeout;
-  globalThis.setTimeout=(cb,ms,...args)=>nativeSetTimeout(cb,ms,...args).unref();
+  const nativeInterval=globalThis.setInterval,nativeNow=Date.now;
+  let clock=nativeNow();Date.now=()=>clock;
+  globalThis.setInterval=(cb,ms,...args)=>nativeInterval(cb,ms,...args).unref();
   const tick=()=>new Promise(resolve=>setImmediate(resolve));
   const submit={preventDefault(){}};
   try{
@@ -93,6 +93,20 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
     assert.equal(weights[0].weight_lb,212.9);
     ids.workoutForm.onsubmit(submit);await tick();
     assert.equal(requests.find(b=>b.action==='saveWorkout').pushup_reps,23);
+    const saves=()=>requests.filter(b=>b.action==='saveWorkout');
+    const savedBefore=saves().length;
+    assert.equal(ids.plankClear.hidden,true);
+    ids.plankToggle.onclick();clock+=8000;
+    assert.equal(ids.plankClear.hidden,false);
+    await ids.plankClear.onclick();
+    assert.equal(saves().length,savedBefore);assert.equal(ids.plankTime.textContent,'0:00');
+    ids.plankToggle.onclick();clock+=25000;ids.plankToggle.onclick();await tick();
+    assert.equal(saves().at(-1).plank_seconds,25);assert.equal(ids.plankTime.textContent,'0:25');
+    ids.plankToggle.onclick();clock+=2000;await ids.plankClear.onclick();
+    assert.equal(ids.plankTime.textContent,'0:25');assert.equal(saves().length,savedBefore+1);
+    await ids.plankClear.onclick();
+    assert.equal(saves().at(-1).plank_seconds,null);assert.equal(saves().at(-1).pushup_reps,23);
+    assert.equal(ids.plankTime.textContent,'0:00');assert.equal(ids.plankClear.hidden,true);assert.equal(ids.workoutError.hidden,true);
     ids['tab-weight'].onclick();
     assert.equal(ids.datebar.hidden,true);
     assert.equal(ids.latestWeight.textContent,'212.9 lb');
@@ -106,5 +120,5 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
     await ids.deleteWeight.onclick();
     assert.equal(weights.length,0);
     assert.equal(ids.latestWeight.textContent,'—');
-  }finally{globalThis.setTimeout=nativeSetTimeout;globalThis.fetch=nativeFetch;delete globalThis.document;delete globalThis.window;}
+  }finally{globalThis.setInterval=nativeInterval;Date.now=nativeNow;globalThis.fetch=nativeFetch;delete globalThis.document;delete globalThis.window;}
 });

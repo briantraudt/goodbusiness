@@ -260,3 +260,23 @@ test('workout update scopes the logged plank to the owner and keeps it for an ol
     assert.deepEqual(scopes.filter(([k])=>k==='owner_id'),[['owner_id',owner],['owner_id',owner]]);
   }
 });
+
+test('clearing a running plank cancels only the attempt; clearing a stopped plank removes the duration',async()=>{
+  const {createPlankTimer}=await import('../public/workout/plank-timer.js');
+  let clock=0;const timer=createPlankTimer(()=>clock);
+  timer.start();clock=5000;timer.clear();
+  assert.equal(timer.running,false);assert.equal(timer.recorded,null);assert.equal(timer.elapsed(),0);
+  timer.reset(42);timer.start();clock+=2000;timer.clear();
+  assert.equal(timer.running,false);assert.equal(timer.recorded,42);assert.equal(timer.elapsed(),42);
+  timer.clear();assert.equal(timer.recorded,null);assert.equal(timer.elapsed(),0);
+  timer.start();clock+=2000;assert.equal(timer.stop(),2);timer.clear();assert.equal(timer.elapsed(),0);
+});
+test('plank duration can be cleared on an existing saved workout without losing the exercise records',async()=>{
+  const day='2027-01-01',entries=planForDay(day).ids.map(emptyEntry);
+  entries[0].reps=[10,10,10];
+  const saved=normalizeWorkout(day,entries,'',10,'Standard',null,15);
+  const cleared=normalizeWorkout(day,saved.entries,saved.notes,saved.pushup_reps,saved.pushup_variation,saved.entries,null);
+  assert.equal(cleared.plank_seconds,null);
+  assert.deepEqual(cleared.entries,saved.entries);assert.equal(cleared.pushup_reps,10);
+  assert.equal(summarizeExercise([{day,...cleared}],'dailyplank').count,0);
+});
