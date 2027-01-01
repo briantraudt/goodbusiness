@@ -41,6 +41,11 @@ test('quick weight preserves the workout draft and only the final Save workout s
   assert.match(css,/\.tabs \.nav-icon\{[^}]*width:44px[^}]*height:44px[^}]*border:0/);
   assert.match(html,/<section id="view-progress"[\s\S]*id="progressYear"[\s\S]*id="weightChart"[\s\S]*id="weightHistory"[\s\S]*id="exerciseProgress"/);
   assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="weightHistory"'));
+  const weightModal=html.match(/<dialog id="weightDialog"[\s\S]*?<\/dialog>/)[0];
+  assert.doesNotMatch(weightModal,/weightDate|deleteWeight|Remove entry|Edit weight|Log weight|Cancel/);
+  assert.match(weightModal,/id="weightTitle" class="sr-only"/);
+  assert.match(weightModal,/id="weightClose"[^>]*aria-label="Close weight entry"/);
+  assert.match(weightModal,/id="saveWeight"[^>]*>Save<\/button>/);
   const tabs=['workout','progress'].map(t=>Object.assign(ids['tab-'+t],{dataset:{tab:t}}));
   const documentEvents={};
   ids.accountControl.append(ids.accountToggle,ids.accountMenu);ids.accountMenu.append(ids.logout);
@@ -167,9 +172,11 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(ids.weightDialog.open,false);
     assert.equal(weights.length,1);
     ids.weightHistory.children[0].children[0].onclick();await tick();
-    await ids.deleteWeight.onclick();
-    assert.equal(weights.length,0);
-    assert.equal(ids.latestWeight.textContent,'—');
+    assert.equal(Number(ids.weightInput.value),212.9);
+    ids.weightInput.value='212.2';await ids.weightForm.onsubmit(submit);
+    assert.equal(weights.length,1);
+    assert.equal(ids.latestWeight.textContent,'212.2 lb');
+    assert.equal(requests.filter(b=>b.action==='deleteWeight').length,0);
     ids.quickWeight.onclick();await tick();
     assert.equal(ids.weightDialog.open,true);
     ids.weightInput.value='211.8';await ids.weightForm.onsubmit(submit);

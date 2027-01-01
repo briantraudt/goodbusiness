@@ -174,20 +174,20 @@ input[type=date]{min-width:0}
 .weight-progress{margin:22px 0 0}
 #weightHistory{max-height:300px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
 .weight-progress h2{font-size:24px;letter-spacing:-.7px;line-height:1.2;margin:0 0 14px}
-.weight-dialog{box-sizing:border-box;width:min(380px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:var(--white);color:var(--ink);margin:auto}
+/* A compact, two-row check-in: weight, dismiss, save. */
+.weight-dialog{box-sizing:border-box;width:min(330px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--white);color:var(--ink);margin:auto}
 .weight-dialog:not([open]){display:none}
 .weight-dialog::backdrop{background:#14221f99}
-.weight-dialog form{display:grid;gap:14px}
-.weight-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.weight-dialog-heading h2{margin:0;font-size:23px;letter-spacing:-.6px}
-.weight-dialog-heading .plain{margin:-6px -7px -6px 0}
-.weight-dialog #weightDate{margin:-5px 0 1px;font-size:14px}
-.weight-dialog .weight-input{position:relative;display:flex;align-items:center}
-.weight-dialog .weight-input input{width:100%;min-height:56px;padding:14px 45px 14px 14px;font-size:22px;font-weight:600}
-.weight-dialog .weight-input span{position:absolute;right:15px;color:var(--muted);pointer-events:none}
+.weight-dialog form{display:grid;gap:12px}
+.weight-entry-row{display:flex;align-items:center;gap:8px;min-width:0}
+.weight-dialog .weight-input{position:relative;display:flex;align-items:center;flex:1;min-width:0}
+.weight-dialog .weight-input input{width:100%;min-width:0;min-height:54px;padding:12px 43px 12px 14px;font-size:22px;font-weight:600}
+.weight-dialog .weight-input span{position:absolute;right:14px;color:var(--muted);pointer-events:none}
+.weight-dialog .weight-close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:0;border-radius:8px;padding:0;background:transparent;color:var(--muted)}
+.weight-dialog .weight-close svg{width:22px;height:22px}
+.weight-dialog .weight-close:hover{background:var(--soft)}
 .weight-dialog .primary{width:100%;min-height:48px}
 .weight-dialog .weight-error{font-size:13px;color:#a23c31;margin:0}
-.weight-dialog .weight-remove{justify-self:center;color:#a23c31;font-size:13px}
 @media(min-width:621px){.save-row .primary{width:auto;min-width:180px}}
 
 .plank-controls.has-clear{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
