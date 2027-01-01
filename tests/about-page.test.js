@@ -20,6 +20,9 @@ test("About is a dedicated, discoverable page with a way back home", () => {
   assert.match(html, /<h1>I’m Brian Traudt/);
   assert.doesNotMatch(html, /follower of Jesus|See what we build/);
   assert.match(html, /class="contact-link" href="mailto:info@goodbusinesshq\.com"/);
+  assert.equal((html.match(/href="mailto:/g) || []).length, 1);
+  assert.doesNotMatch(html.match(/<header>[\s\S]*?<\/header>/)[0], /mailto:/);
+  assert.match(html, /\.contact-link\{grid-area:contact;justify-self:end;/);
   assert.match(html, /<template id="portrait-slot">[\s\S]*?<img [^>]*alt="Brian Traudt"[\s\S]*?<\/template>/);
   assert.match(html, /href="\/" aria-label="Good Business home"/);
   assert.match(html, /href="\/about\/" aria-current="page"/);

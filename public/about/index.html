@@ -40,7 +40,7 @@ p{font-size:clamp(18px,1.7vw,25px);line-height:1.55;letter-spacing:-.018em;margi
 .profile-copy{grid-area:copy;min-width:0}
 .portrait{grid-area:portrait;margin:0;max-width:340px;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:#211e1a}
 .portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.contact-link{grid-area:contact;justify-self:start;display:inline-flex;align-items:center;gap:.55em;min-height:44px;font-size:clamp(15px,1.4vw,20px);font-weight:600;letter-spacing:-.02em;margin-top:0}
+.contact-link{grid-area:contact;justify-self:end;display:inline-flex;align-items:center;gap:.55em;min-height:44px;font-size:clamp(15px,1.4vw,20px);font-weight:600;letter-spacing:-.02em;margin-top:0}
 .contact-link span{color:#ff6b3c}
 footer{align-self:end;text-align:center;color:#c5c1bb;font-size:clamp(13px,1vw,16px);line-height:1.5;padding:0 0 max(24px,env(safe-area-inset-bottom))}
 @media(min-width:781px){.profile:has(> .portrait){grid-template-columns:minmax(0,1fr) minmax(220px,300px);grid-template-rows:auto auto;grid-template-areas:"copy portrait" "contact portrait";column-gap:clamp(32px,4vw,60px);align-items:center}.profile:has(> .portrait) h1{font-size:clamp(44px,5vw,76px)}.profile:has(> .portrait) .contact-link{align-self:start}}
@@ -52,7 +52,7 @@ footer{align-self:end;text-align:center;color:#c5c1bb;font-size:clamp(13px,1vw,1
 <body>
 <header>
   <a class="wordmark" href="/" aria-label="Good Business home">Good Business<b>.</b></a>
-  <nav class="header-links" aria-label="Main navigation"><a href="/about/" aria-current="page">About</a><a href="mailto:info@goodbusinesshq.com">Contact</a></nav>
+  <nav class="header-links" aria-label="Main navigation"><a href="/about/" aria-current="page">About</a></nav>
 </header>
 <main>
   <div class="profile">
