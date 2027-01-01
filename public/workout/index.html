@@ -21,10 +21,12 @@
     </form>
   </section>
   <div id="workspace" hidden>
-    <nav class="tabs" role="tablist" aria-label="Workout sections">
-      <button id="tab-workout" role="tab" aria-controls="view-workout" aria-selected="true" data-tab="workout">Workout</button>
-      <button id="tab-progress" role="tab" aria-controls="view-progress" aria-selected="false" data-tab="progress">Progress</button>
-      <button id="tab-weight" role="tab" aria-controls="view-weight" aria-selected="false" data-tab="weight">Weight</button>
+    <nav class="tabs" aria-label="Workout navigation">
+      <div class="nav-tabs" role="tablist" aria-label="Workout sections">
+        <button id="tab-workout" role="tab" aria-controls="view-workout" aria-selected="true" data-tab="workout">Workout</button>
+        <button id="tab-progress" role="tab" aria-controls="view-progress" aria-selected="false" data-tab="progress">Progress</button>
+      </div>
+      <button id="quickWeight" type="button" aria-label="Log today's weight" title="Log weight">+</button>
       <button id="logout" class="plain signout" type="button" hidden>Sign out</button>
     </nav>
     <div id="datebar" class="datebar">
@@ -39,7 +41,6 @@
       </div>
     </div>
     <section id="view-workout" role="tabpanel" aria-labelledby="tab-workout">
-      <div class="workout-actions"><button id="quickWeight" class="weight-quick" type="button"><span aria-hidden="true">+</span> Log weight</button></div>
       <form id="workoutForm">
         <div id="exerciseList"></div>
         <section id="pushupFinisher" class="finisher">
@@ -67,24 +68,24 @@
     </section>
     <section id="view-progress" role="tabpanel" aria-labelledby="tab-progress" hidden>
       <p id="progressError" class="inline-error" role="alert" hidden></p>
+      <div class="progress-period"><label><span class="sr-only">Progress year</span><select id="progressYear" aria-label="Progress year"></select></label></div>
       <div class="stats">
         <div><span>Days logged</span><strong id="daysLogged">0</strong></div>
         <div><span>Full workouts</span><strong id="daysComplete">0</strong></div>
         <div><span>Total reps</span><strong id="totalReps">0</strong></div>
       </div>
-      <section class="panel">
+      <section class="weight-progress" aria-labelledby="weightReportTitle">
+        <h2 id="weightReportTitle">Weight history</h2>
+        <div class="stats"><div><span>First logged</span><strong id="firstWeight">—</strong></div><div><span>Latest</span><strong id="latestWeight">—</strong></div><div><span>Change (lb)</span><strong id="weightChange">—</strong></div></div>
+        <section class="panel weight-report"><div id="weightChart" class="chart"></div><div id="weightHistory" class="history"></div></section>
+      </section>
+      <section id="exerciseProgress" class="panel">
         <div class="section-heading"><h2>Exercise progress</h2><label class="selector"><span class="sr-only">Choose an exercise</span><select id="exerciseSelect"></select></label></div>
         <div id="exerciseStats" class="mini-stats"></div>
         <div id="exerciseChart" class="chart"></div>
         <h3>History</h3><div id="exerciseHistory" class="history"></div>
       </section>
       <section class="panel"><h2>All exercises</h2><div class="table-scroll"><table><thead><tr><th>Exercise</th><th>Sessions</th><th>First lb</th><th>Latest lb</th><th>Change lb</th><th>Resistance / variation</th></tr></thead><tbody id="exerciseSummary"></tbody></table></div></section>
-    </section>
-    <section id="view-weight" role="tabpanel" aria-labelledby="tab-weight" hidden>
-      <p id="weightReportError" class="inline-error" role="alert" hidden></p>
-      <div class="weight-report-heading"><h2>Weight history</h2><label class="weight-year-label"><span class="sr-only">History year</span><select id="weightYear" aria-label="History year"></select></label></div>
-      <div class="stats"><div><span>First logged</span><strong id="firstWeight">—</strong></div><div><span>Latest</span><strong id="latestWeight">—</strong></div><div><span>Change (lb)</span><strong id="weightChange">—</strong></div></div>
-      <section class="panel weight-report"><div id="weightChart" class="chart"></div><div id="weightHistory" class="history"></div></section>
     </section>
   </div>
   <dialog id="weightDialog" class="weight-dialog" aria-labelledby="weightTitle">

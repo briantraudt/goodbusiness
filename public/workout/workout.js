@@ -19,13 +19,13 @@ const currentSession=()=>sessions.find(s=>s.day===selected);
 let weightDraft=null;
 const weightForDay=day=>weights.find(w=>w.day===day);
 const byDay=(a,b)=>a.day.localeCompare(b.day);
-const errorIds=['loginError','workoutError','progressError','weightReportError','weightError'];
+const errorIds=['loginError','workoutError','progressError','weightError'];
 function clearError(){
   for(const id of errorIds){const node=$(id);node.hidden=true;node.textContent='';}
 }
 function showError(message){
   clearError();
-  const id=$('workspace').hidden?'loginError':$('weightDialog').open?'weightError':tab==='weight'?'weightReportError':tab+'Error';
+  const id=$('workspace').hidden?'loginError':$('weightDialog').open?'weightError':tab+'Error';
   const node=$(id);node.textContent=message;node.hidden=false;
 }
 function syncDateControls(){
@@ -36,7 +36,7 @@ function syncDateControls(){
   $('dateText').parentElement.classList.toggle('is-current',selected===today());
   $('date').disabled=busy||plankTimer.running;
 }
-function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','deleteWeight','logout','quickWeight','weightClose','weightInput','weightYear'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps').forEach(x=>x.disabled=value);syncDateControls();syncPlankControls();}
+function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','deleteWeight','logout','quickWeight','weightClose','weightInput','progressYear'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps').forEach(x=>x.disabled=value);syncDateControls();syncPlankControls();}
 async function raw(body,requestedYear=year){
   const res=await fetch('/api/workout'+(body?'':'?year='+encodeURIComponent(requestedYear)),{
     method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})
@@ -107,14 +107,13 @@ $('prev').onclick=()=>changeDate(addDays(selected,-1));
 $('next').onclick=()=>changeDate(addDays(selected,1));
 function render(){
   syncDateControls();
-  for(const t of ['workout','progress','weight']){
+  for(const t of ['workout','progress']){
     $('view-'+t).hidden=t!==tab;
     $('tab-'+t).setAttribute('aria-selected',String(t===tab));
   }
-  $('datebar').hidden=tab==='weight';
+  $('datebar').hidden=tab==='progress';
   if(tab==='workout')renderWorkout();
-  else if(tab==='progress')renderProgress();
-  else renderWeight();
+  else renderProgress();
 }
 function weightField(value){
   const field=el('label',undefined,'field weight');
@@ -265,9 +264,9 @@ function stat(label,value){const n=el('div');n.append(el('span',label),el('stron
 function renderProgress(){
   const totals=summarizeYear(sessions);
   $('daysLogged').textContent=numeric(totals.days);$('daysComplete').textContent=numeric(totals.completed);$('totalReps').textContent=numeric(totals.reps);
-  renderExercise();$('exerciseSummary').replaceChildren();
+  renderWeight();renderExercise();$('exerciseSummary').replaceChildren();
   for(const id of historyExerciseIds()){
-    const s=summarizeExercise(sessions,id),tr=el('tr'),label=el('td'),btn=el('button',exercises[id].name,'plain');btn.type='button';btn.onclick=()=>{$('exerciseSelect').value=id;renderExercise();$('view-progress').scrollIntoView({behavior:'smooth'});};label.append(btn);tr.append(label);
+    const s=summarizeExercise(sessions,id),tr=el('tr'),label=el('td'),btn=el('button',exercises[id].name,'plain');btn.type='button';btn.onclick=()=>{$('exerciseSelect').value=id;renderExercise();$('exerciseProgress').scrollIntoView({behavior:'smooth'});};label.append(btn);tr.append(label);
     for(const [label,value] of [['Sessions',numeric(s.count)],['First lb',numeric(s.first)],['Latest lb',numeric(s.latest)],['Change lb',delta(s.change)],['Resistance / variation',s.latestVariation||'—']]){const td=el('td',value);td.dataset.label=label;tr.append(td);}
     $('exerciseSummary').append(tr);
   }
@@ -292,7 +291,7 @@ function renderExercise(){
   }
 }
 function renderWeight(){
-  const picker=$('weightYear'),lastYear=Math.max(Number(today().slice(0,4)),Number(year));
+  const picker=$('progressYear'),lastYear=Math.max(Number(today().slice(0,4)),Number(year));
   picker.replaceChildren();
   for(let y=2027;y<=lastYear;y++){const option=el('option',String(y));option.value=String(y);picker.append(option);}
   picker.value=year;
@@ -306,10 +305,11 @@ function renderWeight(){
     const item=el('div',undefined,'record'),b=el('button',dateLabel(w.day,true),'plain');b.type='button';b.setAttribute('aria-label','Edit weight for '+dateLabel(w.day));b.onclick=()=>openWeight(w.day);item.append(b,el('span',numeric(w.weight_lb)+' lb'));list.append(item);
   }
 }
-$('weightYear').onchange=async e=>{
+$('progressYear').onchange=async e=>{
   const requested=e.target.value;
+  if(requested===year)return;
   await changeDate(requested+'-01-01');
-  if(token&&tab==='weight')renderWeight();
+  if(token&&tab==='progress')renderProgress();
 };
 function weightError(message=''){
   $('weightError').textContent=message;
@@ -350,7 +350,7 @@ $('weightForm').onsubmit=async e=>{
   try{
     const data=await api({action:'saveWeight',day,weight_lb:wt,revision});
     if(day.slice(0,4)===year)replaceEntry(weights,{...data.entry,weight_lb:Number(data.entry.weight_lb)});
-    if(tab==='weight')renderWeight();
+    if(tab==='progress')renderWeight();
     $('weightDialog').close();
   }catch(err){if($('weightDialog').open)weightError(err.message);else showError(err.message);}
   finally{setBusy(false);}
@@ -362,7 +362,7 @@ $('deleteWeight').onclick=async()=>{
   try{
     await api({action:'deleteWeight',day,revision});
     if(day.slice(0,4)===year)weights=weights.filter(x=>x.day!==day);
-    if(tab==='weight')renderWeight();
+    if(tab==='progress')renderWeight();
     $('weightDialog').close();
   }catch(err){if($('weightDialog').open)weightError(err.message);else showError(err.message);}
   finally{setBusy(false);}

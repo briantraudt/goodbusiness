@@ -30,8 +30,11 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
   const html=readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
   const ids=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   assert.doesNotMatch(html,/id="workoutState"|id="notice"/);
-  assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="view-weight"'));
-  const tabs=['workout','progress','weight'].map(t=>Object.assign(ids['tab-'+t],{dataset:{tab:t}}));
+  assert.doesNotMatch(html,/id="tab-weight"|id="view-weight"/);
+  assert.match(html,/<nav[\s\S]*id="tab-progress"[\s\S]*id="quickWeight"[^>]*>\+<\/button>\s*<button id="logout"/);
+  assert.match(html,/<section id="view-progress"[\s\S]*id="progressYear"[\s\S]*id="weightChart"[\s\S]*id="weightHistory"[\s\S]*id="exerciseProgress"/);
+  assert.ok(html.indexOf('id="weightDialog"')>html.indexOf('id="weightHistory"'));
+  const tabs=['workout','progress'].map(t=>Object.assign(ids['tab-'+t],{dataset:{tab:t}}));
   globalThis.document={
     getElementById:id=>{assert.ok(ids[id],'Missing DOM id '+id);return ids[id];},
     createElement:()=>new Element(),createElementNS:()=>new Element(),
@@ -107,7 +110,10 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
     await ids.plankClear.onclick();
     assert.equal(saves().at(-1).plank_seconds,null);assert.equal(saves().at(-1).pushup_reps,23);
     assert.equal(ids.plankTime.textContent,'0:00');assert.equal(ids.plankClear.hidden,true);assert.equal(ids.workoutError.hidden,true);
-    ids['tab-weight'].onclick();
+    ids['tab-progress'].onclick();
+    assert.equal(ids['view-progress'].hidden,false);
+    assert.equal(ids['view-workout'].hidden,true);
+    assert.equal(ids.progressYear.value,day.slice(0,4));
     assert.equal(ids.datebar.hidden,true);
     assert.equal(ids.latestWeight.textContent,'212.9 lb');
     assert.equal(ids.weightHistory.children.length,1);
@@ -120,5 +126,14 @@ test('quick weight uses today, preserves the workout draft, and updates its exis
     await ids.deleteWeight.onclick();
     assert.equal(weights.length,0);
     assert.equal(ids.latestWeight.textContent,'—');
+    ids.quickWeight.onclick();await tick();
+    assert.equal(ids.weightDialog.open,true);
+    ids.weightInput.value='211.8';await ids.weightForm.onsubmit(submit);
+    assert.equal(ids.latestWeight.textContent,'211.8 lb');
+    assert.equal(ids.weightHistory.children.length,1);
+    assert.equal(ids.weightDialog.open,false);
+    ids['tab-workout'].onclick();
+    assert.equal(ids.datebar.hidden,false);
+    assert.equal(ids.date.value,other);
   }finally{globalThis.setInterval=nativeInterval;Date.now=nativeNow;globalThis.fetch=nativeFetch;delete globalThis.document;delete globalThis.window;}
 });
