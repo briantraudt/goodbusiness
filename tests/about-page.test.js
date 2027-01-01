@@ -3,19 +3,30 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("the homepage keeps the core experience and links to About", () => {
+test("the homepage contains only its hero, custom-app offer and footer navigation", () => {
   const html = read("public/index.html");
   assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1>/);
   assert.match(html, /href="\/about\/">About<\/a>/);
   assert.match(html, /href="mailto:brian@goodbusinesshq\.com">Contact/);
   assert.match(html, /Custom apps from \$100/);
   assert.match(html, /id="build-dialog"/);
-  assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1><a class="build-link"[^>]*>Custom apps from \$100[\s\S]*?<\/a><nav aria-label="Portfolio">/);
+  assert.match(html, /<h1>We Build Things<b>\.<\/b><\/h1><a class="build-link"[^>]*>Custom apps from \$100[\s\S]*?<\/a><\/main>/);
   const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
-  assert.doesNotMatch(header, /href="\/about\/"|mailto:/);
+  assert.doesNotMatch(header, /href="\/(?:portfolio|about)\/"|mailto:/);
   const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
-  assert.match(footer, /href="\/about\/">About<\/a>.*href="mailto:brian@goodbusinesshq\.com">Contact<\/a>/);
+  assert.match(footer, /href="\/portfolio\/">Portfolio<\/a>.*href="\/about\/">About<\/a>.*href="mailto:brian@goodbusinesshq\.com">Contact<\/a>/);
   assert.doesNotMatch(footer, /Austin, (?:Texas|TX)/);
+  const main = html.match(/<main>[\s\S]*?<\/main>/)[0];
+  assert.doesNotMatch(main, /<img|<nav|aria-label="Portfolio"/);
+});
+
+test("Portfolio is a dedicated minimal page with all eleven existing linked logos", () => {
+  const html = read("public/portfolio/index.html");
+  assert.match(html, /<h1>Things we've built<b>\.<\/b><\/h1>/);
+  assert.match(html, /href="\/" aria-label="Good Business home"/);
+  assert.match(html, /rel="canonical" href="https:\/\/www\.goodbusinesshq\.com\/portfolio\/"/);
+  assert.match(read("vite.config.js"), /portfolio: resolve\(publicRoot, "portfolio\/index\.html"\)/);
+  assert.ok(read("public/static/sitemap.xml").includes("https://www.goodbusinesshq.com/portfolio/"));
   const portfolio = html.match(/<nav aria-label="Portfolio">([\s\S]*?)<\/nav>/)[1];
   assert.equal((portfolio.match(/<a /g) || []).length, 11);
   assert.equal((portfolio.match(/<img /g) || []).length, 11);
@@ -41,11 +52,19 @@ test("About is a dedicated, discoverable page with a way back home", () => {
 });
 
 test("the public brand uses the owner-approved red accent", () => {
-  for (const path of ["public/index.html", "public/about/index.html", "public/build/build.css", "public/contact/index.html"]) {
-    assert.ok(read(path).includes("#f04f53"), path);
+  for (const path of ["public/index.html", "public/portfolio/index.html", "public/about/index.html", "public/build/build.css", "public/contact/index.html"]) {
+    assert.ok(read(path).includes("#d12431"), path);
   }
-  const home = read("public/index.html");
-  assert.match(home, /filter:url\(#portfolio-accent\)/);
-  assert.match(home, /id="portfolio-accent"/);
-  assert.match(read("public/static/brand/gb-favicon.svg"), /<circle[^>]*fill="#f04f53"/);
+  const portfolio = read("public/portfolio/index.html");
+  assert.match(portfolio, /filter:url\(#portfolio-accent\)/);
+  assert.match(portfolio, /id="portfolio-accent"/);
+  assert.match(read("public/static/brand/gb-favicon.svg"), /<circle[^>]*fill="#d12431"/);
+});
+
+test("the first custom-app question uses a responsive single-line heading", () => {
+  const html = read("public/index.html");
+  const css = read("public/build/build.css");
+  assert.match(html, /<div class="step" data-step="0">\s*<h2 tabindex="-1">What do you want to build\?<\/h2>/);
+  assert.match(css, /\.step\[data-step="0"\]\{container-type:inline-size\}/);
+  assert.match(css, /\.step\[data-step="0"\] h2\{[^}]*font-size:clamp\(18px,8\.1cqi,34px\)[^}]*white-space:nowrap/);
 });

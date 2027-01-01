@@ -19,6 +19,7 @@ export default defineConfig({
       input: {
         main: resolve(publicRoot, "index.html"),
         about: resolve(publicRoot, "about/index.html"),
+        portfolio: resolve(publicRoot, "portfolio/index.html"),
         agentData: resolve(publicRoot, "agent-data/index.html"),
         ...datasetInputs,
         chicagoFoodInspections: resolve(publicRoot, "agent-data/chicago-food-inspections/index.html"),

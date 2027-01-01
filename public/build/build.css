@@ -1,6 +1,6 @@
 /* Intake styling is intentionally scoped to the dialog. The homepage remains unchanged. */
 .build-dialog{
-  --fg:#f8f7f0;--muted:#c5c5c5;--accent:var(--gb-accent,#f04f53);--line:#555;
+  --fg:#f8f7f0;--muted:#c5c5c5;--accent:var(--gb-accent,#d12431);--accent-text:var(--gb-accent-text,#f34141);--line:#555;
   color:var(--fg);color-scheme:dark;accent-color:var(--accent);background:#1b1b1b;
   border:1px solid #3b3b3b;border-radius:12px;
   width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);
@@ -12,6 +12,10 @@
 html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog [hidden]{display:none!important}
 .build-dialog h2{font-size:clamp(26px,5vw,34px);line-height:1.12;letter-spacing:-.045em;font-weight:700;margin:0 32px 24px 0}
+/* Fit the complete first question to the dialog content width, not the viewport. */
+.build-dialog .step[data-step="0"]{container-type:inline-size}
+.build-dialog .step[data-step="0"] h2{font-size:clamp(18px,8.1cqi,34px);margin-right:0;white-space:nowrap}
+@container(max-width:220px){.build-dialog .step[data-step="0"] h2{white-space:normal}}
 .build-dialog h2:focus{outline:none}
 .build-dialog .step-count{font-size:12px;font-weight:500;color:var(--muted);margin:0 0 10px;line-height:1.25;letter-spacing:.005em}
 .build-dialog .choice-grid{border:0;min-width:0;margin:0 0 20px;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
@@ -57,7 +61,7 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog button:not(.dialog-close):not(.back):disabled:hover{background:var(--fg)}
 .build-dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .build-dialog .error,.build-dialog .field-error{font-size:14px;line-height:1.5;margin:12px 0 0;color:var(--muted)}
-.build-dialog .error,.build-dialog .field-error{color:var(--accent)}
+.build-dialog .error,.build-dialog .field-error{color:var(--accent-text)}
 .build-dialog :is(input,textarea)[aria-invalid="true"]{border-color:var(--accent)}
 .build-dialog .confirmation h2{font-size:clamp(36px,7vw,48px);margin-bottom:14px}
 .build-dialog .confirmation p{max-width:29ch;line-height:1.5}
