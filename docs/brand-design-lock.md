@@ -4,10 +4,14 @@ Owner direction: Brian Traudt, January 1, 2027 — complete the final master pas
 
 ## Approved homepage, Portfolio and About pages
 
-- `public/index.html`: near-black background, warm-white type, deep crimson red (#D12431) dot/arrow; wordmark only in header; large **We Build Things.** hero; **Custom apps from $100** directly below; no product logos or hero imagery; Portfolio, About and Contact (brian@goodbusinesshq.com) only in footer. No location line, hero imagery, additional copy, navigation, or sections.
+- `public/index.html`: near-black background, warm-white type, single approved Handstacks red (#E50026) dot/arrow; wordmark only in header; large **We Build Things.** hero; **Custom apps from $100** directly below; no product logos or hero imagery; Portfolio, About and Contact (brian@goodbusinesshq.com) only in footer. No location line, hero imagery, additional copy, navigation, or sections.
 - `public/portfolio/index.html`: heading **Things we've built.**, the 11 existing linked portfolio icons, retained in their original order; no product descriptions or extra marketing copy. Accessible names and hover/focus labels remain.
 - `public/about/index.html`: same brand/header; founder's short bio, contact link right-aligned under content, no redundant navigation or location footer. Portrait layout exists but stays hidden until Brian supplies an approved photo. Do not publish the deferred faith/leadership writing or add filler while Brian develops it.
 - `public/build/` and `api/build-request.js`: preserve the three-step custom-app intake, a single-line first question at normal phone widths, empty-on-focus hints, validation, correct recipient (brian@goodbusinesshq.com), 24-hour confirmation, and no payment requested.
+
+## Accent standard (January 1, 2027)
+
+Use the single Good Business accent `#E50026` from `public/brand-accent.css` for the public website, portfolio hover marks, intake, and `/workout`. Keep text legible with white labels and red indicators or white text on red buttons; do not introduce coral, pink, or another decorative red. Maintain the matching favicon, workout login mark and install icons. Independently branded apps retain their own branding.
 
 ## Maintenance only for these surfaces
 

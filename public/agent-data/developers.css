@@ -1,6 +1,7 @@
+@import url("../brand-accent.css");
 .developer-hero { padding: clamp(38px, 7vh, 80px) 0; max-width: 1100px; }
 .developer-back { display: inline-flex; min-height: 36px; align-items: center; font-size: 16px; }
-.developer-back:hover { color: #b9391e; }
+.developer-back:hover { color: var(--gb-accent); }
 .developer-hero h1 { font-size: clamp(54px, 9vw, 126px); line-height: 1; margin: 23px 0; }
 .developer-hero p { max-width: 760px; margin: 0 0 24px; font-size: clamp(20px, 1.9vw, 27px); line-height: 1.4; letter-spacing: -.025em; }
 .developer-actions { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
@@ -14,7 +15,7 @@
 .developer-copy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; min-height: 0; }
 .developer-copy button { border: 0; padding: 8px 0; background: none; color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
 .developer-copy button[hidden] { display: none; }
-.developer-copy button:hover, .developer-fields a:hover { color: #b9391e; }
+.developer-copy button:hover, .developer-fields a:hover { color: var(--gb-accent); }
 .developer-copy [role="status"] { color: #514c47; font-size: 14px; }
 .developer-fields a { text-decoration: underline; }
 .developer-fields code { font-size: .9em; overflow-wrap: anywhere; }

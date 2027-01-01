@@ -1,6 +1,7 @@
+@import url("../brand-accent.css");
 .industry-hero { padding: clamp(48px, 8vh, 84px) 0 clamp(52px, 8vh, 84px); }
 .back-link { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; line-height: 1.35; min-height: 44px; letter-spacing: -.02em; }
-.back-link:hover { color: #b9391e; }
+.back-link:hover { color: var(--gb-accent); }
 .industry-hero h1 { margin: 30px 0 24px; max-width: 1250px; font-size: clamp(64px, 8.5vw, 124px); line-height: 1.02; letter-spacing: -.065em; overflow-wrap: anywhere; }
 .industry-intro { max-width: 830px; font-size: clamp(20px, 1.85vw, 28px); line-height: 1.42; margin: 0 0 30px; letter-spacing: -.025em; }
 .industry-section { border-top: 1px solid var(--line); padding: 30px 0 40px; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 2.05fr); gap: 4%; }

@@ -54,17 +54,16 @@ test("About is a dedicated, discoverable page with a way back home", () => {
   assert.ok(read("public/static/sitemap.xml").includes("https://www.goodbusinesshq.com/about/"));
 });
 
-test("the homepage and its intake use the deeper crimson without changing other pages", () => {
-  for (const path of ["public/index.html", "public/build/build.css"]) {
-    assert.ok(read(path).includes("#be2034"), path);
-  }
-  for (const path of ["public/portfolio/index.html", "public/about/index.html", "public/contact/index.html"]) {
-    assert.ok(read(path).includes("#d12431"), path);
+test("the public site and intake share the approved Handstacks red", () => {
+  assert.match(read("public/brand-accent.css"), /--gb-accent:#e50026\b/);
+  for (const path of ["public/index.html", "public/portfolio/index.html", "public/about/index.html", "public/contact/index.html", "public/build/build.css", "public/marketing.css"]) {
+    assert.match(read(path), /var\(--gb-accent\)/, path);
+    assert.doesNotMatch(read(path), /#(?:be2034|d12431|ef4650|f34141)\b/i, path);
   }
   const portfolio = read("public/portfolio/index.html");
   assert.match(portfolio, /filter:url\(#portfolio-accent\)/);
-  assert.match(portfolio, /id="portfolio-accent"/);
-  assert.match(read("public/static/brand/gb-favicon.svg"), /<circle[^>]*fill="#d12431"/);
+  assert.match(portfolio, /flood-color:var\(--gb-accent\)/);
+  assert.match(read("public/static/brand/gb-favicon.svg"), /<circle[^>]*fill="#e50026"/);
 });
 
 test("the first custom-app question uses a responsive single-line heading", () => {

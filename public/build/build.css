@@ -1,6 +1,6 @@
 /* Intake styling is intentionally scoped to the dialog. The homepage remains unchanged. */
 .build-dialog{
-  --fg:#f8f7f0;--muted:#c5c5c5;--accent:var(--gb-accent,#be2034);--accent-text:var(--gb-accent-text,#ef4650);--line:#555;
+  --fg:#f8f7f0;--muted:#c5c5c5;--accent:var(--gb-accent);--accent-text:var(--fg);--line:#555;
   color:var(--fg);color-scheme:dark;accent-color:var(--accent);background:#1b1b1b;
   border:1px solid #3b3b3b;border-radius:12px;
   width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);
@@ -61,7 +61,7 @@ html:has(.build-dialog[open]){overflow:hidden}
 .build-dialog button:not(.dialog-close):not(.back):disabled:hover{background:var(--fg)}
 .build-dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .build-dialog .error,.build-dialog .field-error{font-size:14px;line-height:1.5;margin:12px 0 0;color:var(--muted)}
-.build-dialog .error,.build-dialog .field-error{color:var(--accent-text)}
+.build-dialog .error,.build-dialog .field-error{color:var(--accent-text);border-left:2px solid var(--accent);padding-left:8px}
 .build-dialog :is(input,textarea)[aria-invalid="true"]{border-color:var(--accent)}
 .build-dialog .confirmation h2{font-size:clamp(36px,7vw,48px);margin-bottom:14px}
 .build-dialog .confirmation p{max-width:29ch;line-height:1.5}
