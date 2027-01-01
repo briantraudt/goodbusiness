@@ -5,9 +5,9 @@ import {readFileSync} from 'node:fs';
 test('Workout has sized Home Screen icons and a scoped standalone app manifest',()=>{
   const html=readFileSync(new URL('../public/workout/index.html',import.meta.url),'utf8');
   const manifest=JSON.parse(readFileSync(new URL('../public/static/workout/manifest.webmanifest',import.meta.url),'utf8'));
-  assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\/workout\/workout-brand-180.png"/);
-  assert.match(html,/rel="manifest" href="\/workout\/manifest\.webmanifest\?v=gb-crimson"/);
-  assert.match(html,/<h1 class="login-brand"><img src="\/workout\/workout-brand-512\.png" alt="Good Business Workout"[^>]*><\/h1>/);
+  assert.match(html,/rel="apple-touch-icon" sizes="180x180" href="\/workout\/workout-brand-180\.png\?v=f04f53"/);
+  assert.match(html,/rel="manifest" href="\/workout\/manifest\.webmanifest\?v=gb-f04f53"/);
+  assert.match(html,/<h1 class="login-brand"><img src="\/workout\/workout-brand-512\.png\?v=f04f53" alt="Good Business Workout"[^>]*><\/h1>/);
   assert.doesNotMatch(html,/<h1>Workout<span>/);
   assert.equal(manifest.name,'Workout');
   assert.equal(manifest.short_name,'Workout');

@@ -9,7 +9,11 @@ test('Workout uses the accessible black and red palette for screens, controls, c
   const manifest=JSON.parse(readFileSync(new URL('../public/static/workout/manifest.webmanifest',import.meta.url),'utf8'));
   const colors=Object.fromEntries([...css.matchAll(/--([\w-]+):(#[0-9a-f]{6})\b/gi)].map(x=>[x[1],x[2]]));
   assert.equal(colors.paper,'#10100f');
-  assert.equal(colors.accent,'#d9203a');
+  const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+  const brandAccent=home.match(/--gb-accent:\s*(#[0-9a-f]{6})/i)?.[1];
+  assert.equal(brandAccent,'#f04f53');
+  assert.equal(colors.accent,brandAccent);
+  assert.equal(colors['accent-text'],brandAccent);
   assert.equal(manifest.theme_color,colors.paper);
   assert.equal(manifest.background_color,colors.paper);
   assert.match(html,/name="theme-color" content="#10100f"/);
@@ -24,7 +28,7 @@ test('Workout uses the accessible black and red palette for screens, controls, c
     const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
     return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
   }
-  for(const [a,b] of [['ink','surface'],['muted','field'],['accent','on-accent'],['accent-text','soft'],['error','surface'],['ink','stop']]){
+  for(const [a,b] of [['ink','surface'],['muted','field'],['accent','on-accent'],['accent-hover','on-accent'],['accent-text','soft'],['error','surface'],['ink','stop']]){
     const [lo,hi]=[luminance(colors[a]),luminance(colors[b])].sort((a,b)=>a-b);
     assert.ok((hi+.05)/(lo+.05)>=4.5,a+' / '+b+' text contrast');
   }
