@@ -4,10 +4,12 @@ Owner direction: Brian Traudt, January 1, 2027 — complete the final master pas
 
 ## Approved homepage, Portfolio and About pages
 
-- `public/index.html`: near-black background, warm-white type, single approved Handstacks red (#E50026) dot/arrow; wordmark only in header; large **We Build Things.** hero; **Custom apps from $100** directly below; no product logos or hero imagery; Portfolio, About and Contact (brian@goodbusinesshq.com) only in footer. No location line, hero imagery, additional copy, navigation, or sections.
+- `public/index.html`: near-black background, warm-white type, single approved Handstacks red (#E50026) dot/arrow; wordmark and top-right Contact envelope in header; large **We Build Things.** hero; **Custom apps from $100** directly below; no product logos or hero imagery; About and Portfolio only in footer; Contact envelope opens brian@goodbusinesshq.com. No location line, hero imagery, additional copy, navigation, or sections.
 - `public/portfolio/index.html`: heading **Things we've built.**, the 11 existing linked portfolio icons, retained in their original order; no product descriptions or extra marketing copy. Accessible names and hover/focus labels remain.
-- `public/about/index.html`: same brand/header; founder's short bio, contact link right-aligned under content, no redundant navigation or location footer. Portrait layout exists but stays hidden until Brian supplies an approved photo. Do not publish the deferred faith/leadership writing or add filler while Brian develops it.
+- `public/about/index.html`: same brand/header with top-right Contact envelope; founder's short bio, heading “I’m Brian.” with Brian linked to LinkedIn, no redundant navigation or location footer. Portrait layout exists but stays hidden until Brian supplies an approved photo. Do not publish the deferred faith/leadership writing or add filler while Brian develops it.
 - `public/build/` and `api/build-request.js`: preserve the three-step custom-app intake, a single-line first question at normal phone widths, empty-on-focus hints, validation, correct recipient (brian@goodbusinesshq.com), 24-hour confirmation, and no payment requested.
+
+All public Good Business marketing pages use a top-right envelope instead of a textual Contact navigation link. The legacy data catalog and industry pages retain their existing contact-form destination. Private tool workflows are unchanged.
 
 ## Accent standard (January 1, 2027)
 

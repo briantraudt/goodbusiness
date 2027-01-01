@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101010">
-<title>About Brian Traudt — Good Business</title>
+<title>About Brian — Good Business</title>
 <meta name="description" content="Brian Traudt, founder of Good Business, an independent venture studio in Austin, Texas.">
 <link rel="canonical" href="https://www.goodbusinesshq.com/about/">
 <meta name="robots" content="index,follow">
-<meta property="og:title" content="About Brian Traudt — Good Business">
+<meta property="og:title" content="About Brian — Good Business">
 <meta property="og:description" content="Brian Traudt, founder of Good Business, an independent venture studio in Austin, Texas.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.goodbusinesshq.com/about/">
@@ -34,14 +34,12 @@ main{align-self:center;width:100%;max-width:850px;margin-inline:auto;padding-blo
 h1{font-size:clamp(45px,7.1vw,100px);font-weight:700;letter-spacing:-.055em;line-height:1.02;margin:0 0 clamp(24px,4vh,40px)}
 .intro{max-width:660px}.intro p+p{margin-top:1em}
 p{font-size:clamp(18px,1.7vw,25px);line-height:1.55;letter-spacing:-.018em;margin:0;color:#b5b5b5}
-.profile{display:grid;gap:18px;grid-template-areas:"copy" "contact";grid-template-columns:minmax(0,1fr)}
-.profile:has(> .portrait){grid-template-areas:"copy" "portrait" "contact"}
+.profile{display:grid;gap:18px;grid-template-areas:"copy";grid-template-columns:minmax(0,1fr)}
+.profile:has(> .portrait){grid-template-areas:"copy" "portrait"}
 .profile-copy{grid-area:copy;min-width:0}
 .portrait{grid-area:portrait;margin:0;max-width:340px;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:#202020}
 .portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.contact-link{grid-area:contact;justify-self:end;display:inline-flex;align-items:center;gap:.55em;min-height:44px;font-size:clamp(15px,1.4vw,20px);font-weight:600;letter-spacing:-.02em;margin-top:0}
-.contact-link span{color:var(--gb-accent)}
-@media(min-width:781px){.profile:has(> .portrait){grid-template-columns:minmax(0,1fr) minmax(220px,300px);grid-template-rows:auto auto;grid-template-areas:"copy portrait" "contact portrait";column-gap:clamp(32px,4vw,60px);align-items:center}.profile:has(> .portrait) h1{font-size:clamp(44px,5vw,76px)}.profile:has(> .portrait) .contact-link{align-self:start}}
+@media(min-width:781px){.profile:has(> .portrait){grid-template-columns:minmax(0,1fr) minmax(220px,300px);grid-template-rows:auto;grid-template-areas:"copy portrait";column-gap:clamp(32px,4vw,60px);align-items:center}.profile:has(> .portrait) h1{font-size:clamp(44px,5vw,76px)}}
 @media(max-width:780px){body{padding-inline:4vw}main{padding-inline:3vw}}
 @media(max-width:560px){header{padding-top:26px;padding-bottom:18px}main{padding-block:40px}h1{font-size:clamp(42px,10.5vw,58px);margin-bottom:26px}body{padding-bottom:max(22px,env(safe-area-inset-bottom))}}
 @media(min-width:660px) and (hover:hover) and (pointer:fine) and (not (any-pointer:coarse)){body{padding-bottom:clamp(24px,4vh,48px)}}
@@ -50,13 +48,14 @@ p{font-size:clamp(18px,1.7vw,25px);line-height:1.55;letter-spacing:-.018em;margi
 <body>
 <header>
   <a class="wordmark" href="/" aria-label="Good Business home">Good Business<b>.</b></a>
+  <a class="contact-icon" href="mailto:brian@goodbusinesshq.com" aria-label="Contact Good Business" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.8 6 8.2 6 8.2-6"/></svg></a>
 </header>
 <main>
   <div class="profile">
     <div class="profile-copy">
-      <h1>I’m Brian Traudt<b>.</b></h1>
+      <h1>I’m <a href="https://www.linkedin.com/in/briantraudt/" target="_blank" rel="noopener noreferrer" aria-label="Brian on LinkedIn">Brian</a><b>.</b></h1>
       <div class="intro">
-        <p>I live in Austin, TX, and I love building things. Yes, this is actually what I do for fun. At Good Business, we’ve built everything from apps that made it into Apple’s App Store to complex business software, websites, games and little tools that make everyday life easier or just more fun.</p>
+        <p>I live in Austin, TX, and I love building things. At Good Business, we’ve built everything from iPhone apps to complex business software, websites, games and little tools that make everyday life easier or just more fun.</p>
         <p>Custom software used to mean a big checkbook and an alarming number of meetings. Not anymore. We can build something just for you for a fraction of what it would have cost a few years ago. Big idea, small idea, slightly ridiculous idea? Let’s build it.</p>
       </div>
     </div>
@@ -66,7 +65,6 @@ p{font-size:clamp(18px,1.7vw,25px);line-height:1.55;letter-spacing:-.018em;margi
         <img data-src="/brand/brian-traudt.webp" width="800" height="1000" alt="Brian Traudt">
       </figure>
     </template>
-    <a class="contact-link" href="mailto:brian@goodbusinesshq.com">Contact <span aria-hidden="true">→</span></a>
   </div>
 </main>
 </body>

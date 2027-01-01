@@ -30,6 +30,8 @@ test("Portfolio is a dedicated minimal page with all eleven existing linked logo
   assert.match(html, /rel="canonical" href="https:\/\/www\.goodbusinesshq\.com\/portfolio\/"/);
   assert.match(read("vite.config.js"), /portfolio: resolve\(publicRoot, "portfolio\/index\.html"\)/);
   assert.ok(read("public/static/sitemap.xml").includes("https://www.goodbusinesshq.com/portfolio/"));
+  assert.match(html.match(/<header>[\s\S]*?<\/header>/)[0], /class="contact-icon" href="mailto:brian@goodbusinesshq\.com"[^>]*><svg/);
+  assert.doesNotMatch(html.match(/<footer>[\s\S]*?<\/footer>/)[0], /mailto:|>Contact</);
   const portfolio = html.match(/<nav aria-label="Portfolio">([\s\S]*?)<\/nav>/)[1];
   assert.equal((portfolio.match(/<a /g) || []).length, 11);
   assert.equal((portfolio.match(/<img /g) || []).length, 11);
@@ -39,15 +41,16 @@ test("Portfolio is a dedicated minimal page with all eleven existing linked logo
 
 test("About is a dedicated, discoverable page with a way back home", () => {
   const html = read("public/about/index.html");
-  assert.match(html, /<h1>I’m Brian Traudt/);
+  assert.match(html, /<h1>I’m <a href="https:\/\/www\.linkedin\.com\/in\/briantraudt\/"[^>]*>Brian<\/a><b>\.<\/b><\/h1>/);
+  assert.match(html, /iPhone apps/);
+  assert.doesNotMatch(html, /actually what I do for fun|Apple’s App Store/);
   assert.doesNotMatch(html, /follower of Jesus|See what we build/);
-  assert.match(html, /class="contact-link" href="mailto:brian@goodbusinesshq\.com"/);
+  assert.match(html.match(/<header>[\s\S]*?<\/header>/)[0], /class="contact-icon" href="mailto:brian@goodbusinesshq\.com"[^>]*><svg/);
   assert.equal((html.match(/href="mailto:/g) || []).length, 1);
-  assert.doesNotMatch(html.match(/<header>[\s\S]*?<\/header>/)[0], /mailto:/);
-  assert.match(html, /\.contact-link\{grid-area:contact;justify-self:end;/);
+  assert.doesNotMatch(html, /class="contact-link"/);
   assert.match(html, /<template id="portrait-slot">[\s\S]*?<img [^>]*alt="Brian Traudt"[\s\S]*?<\/template>/);
   assert.match(html, /href="\/" aria-label="Good Business home"/);
-  assert.doesNotMatch(html.match(/<header>[\s\S]*?<\/header>/)[0], /href="\/about\/"|mailto:/);
+  assert.doesNotMatch(html.match(/<header>[\s\S]*?<\/header>/)[0], /href="\/about\/"/);
   assert.doesNotMatch(html, /<footer>\s*Austin, (?:TX|Texas)/);
   assert.match(html, /rel="canonical" href="https:\/\/www\.goodbusinesshq\.com\/about\/"/);
   assert.match(read("vite.config.js"), /about: resolve\(publicRoot, "about\/index\.html"\)/);

@@ -9,11 +9,13 @@ const config = read("vite.config.js");
 const catalog = read("public/agent-data/index.html");
 const paths = ["/industries/energy/", "/industries/construction/", "/industries/government-public-records/", "/industries/commercial-real-estate/", "/industries/public-health-safety/", "/industries/environment/"];
 
-test("corporate homepage directs visitors to the dedicated Agent Data product", () => {
+test("corporate homepage links to the portfolio containing the dedicated Agent Data product", () => {
   assert.match(home, /<h1>We Build Things/);
-  assert.match(home, /<nav aria-label="Portfolio">/);
-  assert.match(home, /href="https:\/\/agentdatahq\.com\/" aria-label="Agent Data"/);
-  assert.match(home, /href="mailto:info@goodbusinesshq\.com"/);
+  assert.match(home, /href="\/portfolio\/">Portfolio<\/a>/);
+  const portfolio = read("public/portfolio/index.html");
+  assert.match(portfolio, /<nav aria-label="Portfolio">/);
+  assert.match(portfolio, /href="https:\/\/agentdatahq\.com\/" aria-label="Agent Data"/);
+  assert.match(home, /class="contact-icon" href="mailto:brian@goodbusinesshq\.com"/);
   assert.match(home, /content="width=device-width,initial-scale=1,viewport-fit=cover"/);
 });
 
@@ -118,7 +120,7 @@ test("legacy developer, contact and industry pages retain shared mobile layout a
     assert.match(page, /<nav[^>]*aria-label="Main navigation"/, path);
     assert.ok(page.includes("Data catalog"), path);
     assert.ok(page.includes("API docs"), path);
-    assert.ok(page.includes("Contact us"), path);
+    assert.match(page.match(/<header[^>]*>[\s\S]*?<\/header>/)[0], /class="contact-icon" href="\/contact\/"[^>]*><svg/, path);
   }
   assert.match(mobile, /@media \(max-width: 760px\)/);
   assert.match(mobile, /@media \(max-width: 550px\)/);
