@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/workout/workout-brand-180.png?v=d12431">
   <link rel="icon" type="image/png" sizes="48x48" href="/workout/workout-brand-48.png?v=d12431">
   <link rel="manifest" href="/workout/manifest.webmanifest?v=gb-d12431">
-  <link rel="stylesheet" href="./workout.css?v=be2034-situps">
+  <link rel="stylesheet" href="./workout.css?v=save-confirmation">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="workout-brand-crimson" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.89 0.11 0 0 0 -0.023 1.023 0 0 0 0.017 -0.017 1 0 0 0 0 0 0 1 0"/></filter></defs></svg>
@@ -145,6 +145,11 @@
       <button id="saveWeight" class="primary" type="submit">Save</button>
     </form>
   </dialog>
+  <dialog id="workoutSavedDialog" class="workout-saved-dialog" aria-labelledby="workoutSavedTitle" aria-describedby="workoutSavedMessage">
+    <h2 id="workoutSavedTitle">Great job.</h2>
+    <p id="workoutSavedMessage">See you tomorrow.</p>
+    <button id="workoutSavedClose" class="primary" type="button" autofocus>Done</button>
+  </dialog>
   <dialog id="exerciseInfoDialog" class="exercise-info-dialog" aria-labelledby="exerciseInfoTitle" aria-describedby="exerciseInfoDescription exerciseInfoMuscles">
     <div class="photo-dialog-head"><h2 id="exerciseInfoTitle"></h2><button id="exerciseInfoClose" class="plain" type="button" aria-label="Close exercise information">Close</button></div>
     <p id="exerciseInfoDescription"></p>
@@ -157,6 +162,6 @@
     <div id="photoFinish" class="photo-frame" role="img"></div>
   </dialog>
 </main>
-<script type="module" src="./workout.js?v=daily-situps"></script>
+<script type="module" src="./workout.js?v=save-confirmation"></script>
 </body>
 </html>

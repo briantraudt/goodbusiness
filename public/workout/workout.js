@@ -61,7 +61,7 @@ async function loadYear(y){
   syncExerciseOptions();
 }
 function signOut(){
-  token='';sessions=[];weights=[];dirty=false;entryDraft=null;setAccountMenu(false);if($('weightDialog').open)$('weightDialog').close();if($('exerciseInfoDialog').open)$('exerciseInfoDialog').close();
+  token='';sessions=[];weights=[];dirty=false;entryDraft=null;setAccountMenu(false);if($('weightDialog').open)$('weightDialog').close();if($('exerciseInfoDialog').open)$('exerciseInfoDialog').close();if($('workoutSavedDialog').open)$('workoutSavedDialog').close();
   $('exerciseList').replaceChildren();$('exerciseHistory').replaceChildren();$('exerciseSummary').replaceChildren();$('weightHistory').replaceChildren();
   $('exerciseChart').replaceChildren();$('weightChart').replaceChildren();$('weightInput').value='';setPushupCount('');setSitupCount('');$('pushupLast').hidden=true;$('situpLast').hidden=true;resetPlank(null);$('plankLast').hidden=true;
   $('workspace').hidden=true;$('logout').hidden=true;$('authLoading').hidden=true;$('login').hidden=false;$('loginForm').reset();clearError();
@@ -103,7 +103,7 @@ $('logout').onclick=async()=>{
 window.addEventListener('beforeunload',e=>{if(hasUnsavedChanges()||plankTimer.running){e.preventDefault();e.returnValue='';}});
 const dayRollover=watchWorkoutDay({
   initialDay:selected,getDay:today,document,window,
-  isBlocked:()=>!token||$('workspace').hidden||busy||hasUnsavedChanges()||plankTimer.running||$('weightDialog').open||$('photoDialog').open||$('exerciseInfoDialog').open,
+  isBlocked:()=>!token||$('workspace').hidden||busy||hasUnsavedChanges()||plankTimer.running||$('weightDialog').open||$('photoDialog').open||$('exerciseInfoDialog').open||$('workoutSavedDialog').open,
   goToDay:async day=>{
     if(!await changeDate(day))return false;
     if(tab!=='workout'){tab='workout';render();}
@@ -257,8 +257,11 @@ function workoutReady(){
 }
 function syncSaveWorkout(){
   const ready=workoutReady(),button=$('saveWorkout');
+  const saved=ready&&Boolean(currentSession())&&!hasUnsavedChanges();
+  button.textContent=saved?'Saved':busy&&ready?'Saving…':'Save workout';
+  button.classList.toggle('is-saved',saved);
   button.hidden=!ready;
-  button.disabled=busy||!ready;
+  button.disabled=busy||!ready||saved;
 }
 function syncPlankControls(){
   $('plankTime').textContent=formatPlankTime(plankTimer.elapsed());
@@ -307,17 +310,21 @@ $('plankClear').onclick=async()=>{
     resetPlank(null);
   }catch(err){showError(err.message);}finally{setBusy(false);}
 };
+$('workoutSavedClose').onclick=()=>$('workoutSavedDialog').close();
+$('workoutSavedDialog').addEventListener('click',e=>{if(e.target===$('workoutSavedDialog'))$('workoutSavedDialog').close();});
 $('workoutForm').onsubmit=e=>{e.preventDefault();void saveWorkout();};
 async function saveWorkout(){
-  if(busy||!workoutReady())return;
+  if(busy||!workoutReady()||(currentSession()&&!hasUnsavedChanges()))return;
   clearError();
   let normalized;try{normalized=normalizeWorkout(selected,currentFields(),currentSession()?.notes??'', $('pushupReps').value===''?null:Number($('pushupReps').value),currentSession()?.pushup_variation||'Standard',currentSession()?.entries,plankTimer.recorded,Number($('situpReps').value));}catch(err){showError(err.message);return;}
   if(!normalized.entries.some(x=>x.reps.some(r=>r!==null))&&!normalized.notes&&normalized.pushup_reps===null&&normalized.plank_seconds===null&&!currentSession()){showError('Enter your workout before saving.');return;}
   setBusy(true);
+  let saved=false;
   try{
     const data=await api({action:'saveWorkout',day:selected,revision:currentSession()?.updated_at??null,...normalized});
-    replaceEntry(sessions,data.entry);dirty=false;renderWorkout();
+    replaceEntry(sessions,data.entry);dirty=false;renderWorkout();saved=true;
   }catch(err){showError(err.message);}finally{setBusy(false);}
+  if(saved&&!$('workoutSavedDialog').open)$('workoutSavedDialog').showModal();
 }
 function historyExerciseIds(){
   return [...new Set([...exercisesOrder,...sessions.flatMap(s=>s.entries.map(e=>e.id))])].filter(id=>Object.hasOwn(exercises,id));

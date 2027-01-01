@@ -68,7 +68,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
   };
   globalThis.window={addEventListener(){},setInterval(){return 1;},clearInterval(){},confirm(){return true;}};
   const day=todayCentral()<'2027-01-01'?'2027-01-01':todayCentral(),other=addDays(day,day.endsWith('-12-31')?-1:1);
-  let weights=[],sessions=[],requests=[],fail=false,clearFail=false;
+  let weights=[],sessions=[],requests=[],fail=false,clearFail=false,saveFail=false;
   const nativeFetch=globalThis.fetch;
   globalThis.fetch=async (url,options)=>{
     const body=options.body?JSON.parse(options.body):null;
@@ -85,6 +85,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
         weights=[...weights.filter(w=>w.day!==entry.day),entry];data={entry};
       }
     }else if(body.action==='saveWorkout'){
+      if(saveFail)return {ok:false,status:500,json:async()=>({error:'Workout operation failed. Please try again.'})};
       const existing=sessions.find(s=>s.day===body.day);
       assert.equal(body.revision,existing?.updated_at??null);
       const entry={...body,updated_at:'workout-rev-'+requests.length};
@@ -223,6 +224,16 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(saves().length,1);
     assert.equal(saves()[0].pushup_reps,23);assert.equal(saves()[0].situp_reps,18);assert.equal(saves()[0].plank_seconds,30);
     assert.equal(ids.plankTime.textContent,'0:30');assert.equal(ids.workoutError.hidden,true);
+    assert.equal(ids.workoutSavedDialog.open,true);
+    assert.equal(ids.saveWorkout.textContent,'Saved');assert.equal(ids.saveWorkout.disabled,true);
+    assert.match(html,/<h2 id="workoutSavedTitle">Great job\.<\/h2>/);
+    assert.match(html,/<p id="workoutSavedMessage">See you tomorrow\.<\/p>/);
+    ids.workoutSavedClose.onclick();
+    assert.equal(ids.workoutSavedDialog.open,false);
+    assert.equal(ids.pushupReps.value,'23');assert.equal(ids.situpReps.value,'18');
+    assert.equal(ids.plankTime.textContent,'0:30');
+    ids.workoutForm.onsubmit(submit);await tick();assert.equal(saves().length,1);
+    assert.equal(ids.workoutSavedDialog.open,false);
     // A failed write cannot falsely display an empty timer.
     clearFail=true;await ids.plankClear.onclick();clearFail=false;
     assert.equal(ids.plankTime.textContent,'0:30');
@@ -248,6 +259,8 @@ test('quick weight preserves the workout draft and only the final Save workout s
     ids.plankToggle.onclick();clock+=11000;ids.plankToggle.onclick();await tick();
     ids.workoutForm.onsubmit(submit);await tick();
     assert.equal(saves().length,2);assert.equal(sessions[0].plank_seconds,11);
+    assert.equal(ids.workoutSavedDialog.open,true);ids.workoutSavedClose.onclick();
+    assert.equal(ids.saveWorkout.textContent,'Saved');assert.equal(ids.saveWorkout.disabled,true);
     ids['tab-progress'].onclick();
     assert.equal(ids['view-progress'].hidden,false);
     assert.equal(ids['view-workout'].hidden,true);
@@ -278,6 +291,22 @@ test('quick weight preserves the workout draft and only the final Save workout s
     ids['tab-workout'].onclick();
     assert.equal(ids.datebar.hidden,false);
     assert.equal(ids.date.value,other);
+    assert.equal(ids.saveWorkout.textContent,'Saved');
+    assert.equal(ids.workoutSavedDialog.open,false);
+    ids.pushupReps.onclick();type('24');await ids.weightForm.onsubmit(submit);
+    assert.equal(ids.saveWorkout.textContent,'Save workout');assert.equal(ids.saveWorkout.disabled,false);
+    saveFail=true;
+    ids.workoutForm.onsubmit(submit);await tick();
+    assert.equal(ids.workoutSavedDialog.open,false);
+    assert.equal(ids.workoutError.hidden,false);
+    assert.equal(sessions[0].pushup_reps,23);assert.equal(ids.pushupReps.value,'24');
+    assert.equal(ids.saveWorkout.disabled,false);
+    saveFail=false;
+    ids.workoutForm.onsubmit(submit);await tick();
+    assert.equal(ids.workoutSavedDialog.open,true);
+    assert.equal(sessions[0].pushup_reps,24);
+    ids.workoutSavedClose.onclick();
+    assert.equal(ids.saveWorkout.textContent,'Saved');assert.equal(ids.saveWorkout.disabled,true);
     ids.accountToggle.onclick();
     assert.equal(ids.accountMenu.hidden,false);
     await ids.logout.onclick();

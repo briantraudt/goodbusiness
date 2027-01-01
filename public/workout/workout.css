@@ -232,3 +232,12 @@ body:has(#login:not([hidden])) .shell{display:grid;align-items:center;min-height
 #login .primary:hover{background:var(--accent-hover)}
 #login #loginError{margin:0;color:var(--error);font-size:13px}
 @media(max-height:540px){#login .login-brand img{width:100px;height:100px}#login form{margin-top:24px}}
+
+/* A single, explicit success confirmation, never displayed for a failed write. */
+.workout-saved-dialog{width:min(340px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:28px 24px 24px;text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}
+.workout-saved-dialog:not([open]){display:none}
+.workout-saved-dialog::backdrop{background:var(--backdrop)}
+.workout-saved-dialog h2{font-size:27px;line-height:1.15;letter-spacing:-.7px;margin:0}
+.workout-saved-dialog p{font-size:16px;color:var(--muted);margin:10px 0 24px}
+.workout-saved-dialog .primary{width:100%;min-height:48px}
+#saveWorkout.is-saved{background:var(--field);color:var(--ink);border:1px solid var(--line);opacity:1;cursor:default}
