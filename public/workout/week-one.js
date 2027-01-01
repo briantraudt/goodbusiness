@@ -1,6 +1,7 @@
 // Photos are two-step demonstrations, grouped in compact contact sheets.
 // Crop each row precisely to its photographed panel boundaries, without editing the photos.
 const groups = [
+  {asset:new URL('./photos/situps.webp',import.meta.url).href, ids:['situps'], rows:[0,512,1024],width:1536},
   {asset:new URL('./photos/strength-upper.webp',import.meta.url).href, ids:['shoulderpress','overheadtriceps','thighrow','shrug'], rows:[0,384,768,1152,1536]},
   {asset:new URL('./photos/strength-legs.webp',import.meta.url).href, ids:['gobletsquat','suitcasesquat','weightedbridge','suitcasemarch'], rows:[0,384,768,1152,1536]},
   {asset:new URL('./photos/recovery-mat.webp',import.meta.url).href, ids:['hamcurl','openbook','kneechest','trunkroll'], rows:[0,384,768,1152,1536]},
@@ -19,7 +20,7 @@ export function demonstration(id) {
   const group=groups.find(g=>g.ids.includes(id));
   if(!group)throw new Error('No photo for '+id);
   const i=group.ids.indexOf(id), top=group.rows[i],height=group.rows[i+1]-top,total=group.rows.at(-1);
-  return {asset:group.asset,height,scale:100*total/height,y:100*top/(total-height),width:1024};
+  return {asset:group.asset,height,scale:100*total/height,y:100*top/(total-height),width:group.width??1024};
 }
 export function applyPhoto(node,id,half=null){
   const photo=demonstration(id);

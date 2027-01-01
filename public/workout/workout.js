@@ -1,4 +1,5 @@
 import {exercises,week,todayCentral,validDay,planForDay,addDays,emptyEntry,normalizeWorkout,normalizeBodyWeight,repsTotal,loggedEntry,completeEntry,exerciseHistory,summarizeExercise,summarizeYear,usesSeconds} from './plan.js';
+import {exerciseInfo} from './exercise-info.js';
 import {showIllustrations,applyPhoto} from './week-one.js';
 import {createSetControl,readSetControl,defaultWeight,weightChoices} from './set-controls.js';
 import {createPlankTimer,formatPlankTime,MAX_PLANK_SECONDS} from './plank-timer.js';
@@ -15,7 +16,7 @@ const today=()=>{const d=todayCentral();return d<'2027-01-01'?'2027-01-01':d;};
 let token='',refreshing=null;
 let selected=today(),year=selected.slice(0,4),sessions=[],weights=[],tab='workout',dirty=false,plankDirty=false,busy=false;
 const plankTimer=createPlankTimer();let plankTicker=null;
-const exercisesOrder=[...new Set([1,2,3,4,5,6,0].flatMap(d=>week[d].ids)),'pushups','dailyplank'];
+const exercisesOrder=[...new Set([1,2,3,4,5,6,0].flatMap(d=>week[d].ids)),'pushups','situps','dailyplank'];
 const currentSession=()=>sessions.find(s=>s.day===selected);
 let entryDraft=null;
 const weightForDay=day=>weights.find(w=>w.day===day);
@@ -37,7 +38,7 @@ function syncDateControls(){
   $('dateText').parentElement.classList.toggle('is-current',selected===today());
   $('date').disabled=busy||plankTimer.running;
 }
-function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','progressYear'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps').forEach(x=>x.disabled=value);syncNumberKeys();syncDateControls();syncPlankControls();}
+function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','logout','quickWeight','weightClose','progressYear'])$(id).disabled=value;document.querySelectorAll('.tabs button,.exercise select,.set-toggle,#pushupReps,#situpReps,.exercise-help').forEach(x=>x.disabled=value);syncNumberKeys();syncDateControls();syncPlankControls();}
 async function raw(body,requestedYear=year){
   const res=await fetch('/api/workout'+(body?'':'?year='+encodeURIComponent(requestedYear)),{
     method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{}),...(body?.action==='clearPlank'?{keepalive:true}:{})
@@ -60,9 +61,9 @@ async function loadYear(y){
   syncExerciseOptions();
 }
 function signOut(){
-  token='';sessions=[];weights=[];dirty=false;entryDraft=null;setAccountMenu(false);if($('weightDialog').open)$('weightDialog').close();
+  token='';sessions=[];weights=[];dirty=false;entryDraft=null;setAccountMenu(false);if($('weightDialog').open)$('weightDialog').close();if($('exerciseInfoDialog').open)$('exerciseInfoDialog').close();
   $('exerciseList').replaceChildren();$('exerciseHistory').replaceChildren();$('exerciseSummary').replaceChildren();$('weightHistory').replaceChildren();
-  $('exerciseChart').replaceChildren();$('weightChart').replaceChildren();$('weightInput').value='';setPushupCount('');$('pushupLast').hidden=true;resetPlank(null);$('plankLast').hidden=true;
+  $('exerciseChart').replaceChildren();$('weightChart').replaceChildren();$('weightInput').value='';setPushupCount('');setSitupCount('');$('pushupLast').hidden=true;$('situpLast').hidden=true;resetPlank(null);$('plankLast').hidden=true;
   $('workspace').hidden=true;$('logout').hidden=true;$('authLoading').hidden=true;$('login').hidden=false;$('loginForm').reset();clearError();
 }
 async function showWorkspace(data){
@@ -102,7 +103,7 @@ $('logout').onclick=async()=>{
 window.addEventListener('beforeunload',e=>{if(hasUnsavedChanges()||plankTimer.running){e.preventDefault();e.returnValue='';}});
 const dayRollover=watchWorkoutDay({
   initialDay:selected,getDay:today,document,window,
-  isBlocked:()=>!token||$('workspace').hidden||busy||hasUnsavedChanges()||plankTimer.running||$('weightDialog').open||$('photoDialog').open,
+  isBlocked:()=>!token||$('workspace').hidden||busy||hasUnsavedChanges()||plankTimer.running||$('weightDialog').open||$('photoDialog').open||$('exerciseInfoDialog').open,
   goToDay:async day=>{
     if(!await changeDate(day))return false;
     if(tab!=='workout'){tab='workout';render();}
@@ -148,7 +149,8 @@ function renderWorkout(){
     const ex=exercises[entry.id],card=el('article',undefined,'exercise');card.dataset.exercise=entry.id;card.dataset.originalWeight=entry.weight===null?'':String(entry.weight);card.dataset.originalVariation=entry.variation;
     const illustrated=showIllustrations(selected);
     const head=el('div',undefined,'exercise-head'),name=el('div');name.append(el('h3',ex.name+(usesSeconds(entry.id)?' (10 sec)':ex.alternating?' (5/side)':'')));
-    head.append(name);card.append(head);
+    const help=el('button',undefined,'exercise-help');help.type='button';help.setAttribute('aria-label','About '+ex.name);help.setAttribute('aria-haspopup','dialog');help.setAttribute('aria-controls','exerciseInfoDialog');help.append(el('span','?'));help.onclick=()=>openExerciseInfo(entry.id);
+    head.append(name,help);card.append(head);
     if(illustrated){
       card.classList.add('illustrated');
       const picture=el('button',undefined,'exercise-picture');
@@ -179,6 +181,12 @@ function renderWorkout(){
   const last=exerciseHistory(sessions,'pushups').filter(x=>x.day<selected).at(-1);
   $('pushupLast').hidden=!last;
   $('pushupLast').textContent=last?'Last: '+dateLabel(last.day,true)+' · '+last.total+' reps':'';
+  setSitupCount(saved?.situp_reps??'');
+  const situpPhoto=$('situpPhoto');situpPhoto.hidden=!showIllustrations(selected);
+  if(!situpPhoto.hidden)applyPhoto(situpPhoto,'situps');
+  const lastSitup=exerciseHistory(sessions,'situps').filter(x=>x.day<selected).at(-1);
+  $('situpLast').hidden=!lastSitup;
+  $('situpLast').textContent=lastSitup?'Last: '+dateLabel(lastSitup.day,true)+' · '+lastSitup.total+' reps':'';
   resetPlank(saved?.plank_seconds??null);
   const plankPhoto=$('plankPhoto');plankPhoto.hidden=!showIllustrations(selected);
   if(!plankPhoto.hidden)applyPhoto(plankPhoto,'dailyplank');
@@ -188,6 +196,18 @@ function renderWorkout(){
   updateCompletion();
 }
 $('pushupPhoto').onclick=()=>openDemonstration('pushups');
+$('situpPhoto').onclick=()=>openDemonstration('situps');
+for(const [id,exercise] of [['pushupHelp','pushups'],['situpHelp','situps'],['plankHelp','dailyplank']])$(id).onclick=()=>openExerciseInfo(exercise);
+function openExerciseInfo(id){
+  const info=exerciseInfo[id];
+  if(!info||busy||plankTimer.running||$('exerciseInfoDialog').open)return;
+  $('exerciseInfoTitle').textContent=exercises[id].name;
+  $('exerciseInfoDescription').textContent=info.description;
+  $('exerciseInfoMuscles').textContent=info.muscles;
+  $('exerciseInfoDialog').showModal();
+}
+$('exerciseInfoClose').onclick=()=>$('exerciseInfoDialog').close();
+$('exerciseInfoDialog').addEventListener('click',e=>{if(e.target===$('exerciseInfoDialog'))$('exerciseInfoDialog').close();});
 $('plankPhoto').onclick=()=>openDemonstration('dailyplank');
 function openDemonstration(id){
   const name=exercises[id].name;
@@ -212,22 +232,28 @@ function updateCompletion(){
   syncSaveWorkout();
 }
 function markDirty(){dirty=true;clearError();if(tab==='workout')updateCompletion();}
-function setPushupCount(value){
-  const button=$('pushupReps');
+function setFinisherCount(id,label,value){
+  const button=$(id);
   button.value=String(value??'');
   button.textContent=button.value;
-  button.setAttribute('aria-label',button.value===''?'Enter push-ups completed':'Push-ups completed: '+button.value+'. Edit');
+  button.setAttribute('aria-label',button.value===''?'Enter '+label.toLowerCase()+' completed':label+' completed: '+button.value+'. Edit');
 }
+const setPushupCount=value=>setFinisherCount('pushupReps','Push-ups',value);
+const setSitupCount=value=>setFinisherCount('situpReps','Sit-ups',value);
+$('situpReps').onclick=()=>{
+  if(busy||plankTimer.running||!token||$('weightDialog').open)return;
+  openNumberEntry({kind:'situps'},$('situpReps').value);
+};
 $('pushupReps').onclick=()=>{
   if(busy||plankTimer.running||!token||$('weightDialog').open)return;
   openNumberEntry({kind:'pushups'},$('pushupReps').value);
 };
 function replaceEntry(list,entry){const i=list.findIndex(s=>s.day===entry.day);if(i<0)list.push(entry);else list[i]=entry;list.sort(byDay);}
-// A stopped, positive hold is the final step. A numeric push-up count is
+// A stopped, positive hold is the final step. Both numeric rep counts are
 // required, but unchecked sets remain a truthful record of a partial session.
 function workoutReady(){
-  const raw=$('pushupReps').value,pushups=Number(raw);
-  return !plankTimer.running&&Number.isInteger(plankTimer.recorded)&&plankTimer.recorded>0&&String(raw).trim()!==''&&Number.isInteger(pushups)&&pushups>=0&&pushups<=999;
+  const validCount=id=>{const raw=$(id).value,n=Number(raw);return String(raw).trim()!==''&&Number.isInteger(n)&&n>=0&&n<=999;};
+  return !plankTimer.running&&Number.isInteger(plankTimer.recorded)&&plankTimer.recorded>0&&validCount('pushupReps')&&validCount('situpReps');
 }
 function syncSaveWorkout(){
   const ready=workoutReady(),button=$('saveWorkout');
@@ -243,6 +269,7 @@ function syncPlankControls(){
   $('plankClear').hidden=!showClear;$('plankClear').disabled=busy;
   $('quickWeight').disabled=busy||plankTimer.running;
   $('pushupReps').disabled=busy||plankTimer.running;
+  $('situpReps').disabled=busy||plankTimer.running;
   $('accountToggle').disabled=busy||plankTimer.running;
   if(plankTimer.running||busy)setAccountMenu(false);
   syncSaveWorkout();
@@ -284,7 +311,7 @@ $('workoutForm').onsubmit=e=>{e.preventDefault();void saveWorkout();};
 async function saveWorkout(){
   if(busy||!workoutReady())return;
   clearError();
-  let normalized;try{normalized=normalizeWorkout(selected,currentFields(),currentSession()?.notes??'', $('pushupReps').value===''?null:Number($('pushupReps').value),currentSession()?.pushup_variation||'Standard',currentSession()?.entries,plankTimer.recorded);}catch(err){showError(err.message);return;}
+  let normalized;try{normalized=normalizeWorkout(selected,currentFields(),currentSession()?.notes??'', $('pushupReps').value===''?null:Number($('pushupReps').value),currentSession()?.pushup_variation||'Standard',currentSession()?.entries,plankTimer.recorded,Number($('situpReps').value));}catch(err){showError(err.message);return;}
   if(!normalized.entries.some(x=>x.reps.some(r=>r!==null))&&!normalized.notes&&normalized.pushup_reps===null&&normalized.plank_seconds===null&&!currentSession()){showError('Enter your workout before saving.');return;}
   setBusy(true);
   try{
@@ -324,13 +351,13 @@ function renderExercise(){
     [['Sessions',numeric(s.count)],['First '+unit,numeric(s.firstReps)],['Latest '+unit,numeric(s.latestReps)],['Best '+unit,numeric(s.bestReps)]];
   $('exerciseStats').replaceChildren(...values.map(([l,v])=>stat(l,v)));
   const weighed=h.filter(x=>x.weight!==null);
-  chart($('exerciseChart'),weighed.length?weighed.map(x=>({day:x.day,value:x.weight})):h.map(x=>({day:x.day,value:x.total})),weighed.length?'Working weight (lb)':id==='pushups'?'Push-ups per finisher':id==='dailyplank'?'Plank duration (seconds)':usesSeconds(id)?'Total hold time (seconds)':'Total reps per exercise');
+  chart($('exerciseChart'),weighed.length?weighed.map(x=>({day:x.day,value:x.weight})):h.map(x=>({day:x.day,value:x.total})),weighed.length?'Working weight (lb)':id==='pushups'?'Push-ups per finisher':id==='situps'?'Sit-ups per finisher':id==='dailyplank'?'Plank duration (seconds)':usesSeconds(id)?'Total hold time (seconds)':'Total reps per exercise');
   const body=$('exerciseHistory');body.replaceChildren();
   if(!h.length)body.append(el('p','Log your first workout to see your history.','muted'));
   for(const r of [...h].reverse()){
     const rec=el('div',undefined,'record');
     const b=el('button',dateLabel(r.day,true),'plain');b.type='button';b.onclick=async()=>{await changeDate(r.day);if(!hasUnsavedChanges()){tab='workout';render();}};
-    rec.append(b,el('span',[r.weight!==null?numeric(r.weight)+' lb':null,r.variation||null,id==='dailyplank'?formatPlankTime(r.total):(id==='pushups'?r.total:r.reps.map(x=>x??'—').join(' / '))+(usesSeconds(id)?' sec':' reps')].filter(Boolean).join(' · ')));body.append(rec);
+    rec.append(b,el('span',[r.weight!==null?numeric(r.weight)+' lb':null,r.variation||null,id==='dailyplank'?formatPlankTime(r.total):(['pushups','situps'].includes(id)?r.total:r.reps.map(x=>x??'—').join(' / '))+(usesSeconds(id)?' sec':' reps')].filter(Boolean).join(' · ')));body.append(rec);
   }
 }
 function renderWeight(){
@@ -360,7 +387,7 @@ function weightError(message=''){
 }
 const numberKeys=[...document.querySelectorAll('[data-number-key]')];
 function syncNumberKeys(){
-  for(const key of numberKeys)key.disabled=busy||(entryDraft?.kind==='pushups'&&key.dataset.numberKey==='.');
+  for(const key of numberKeys)key.disabled=busy||(entryDraft&&entryDraft.kind!=='weight'&&key.dataset.numberKey==='.');
 }
 function setNumberValue(value){
   $('weightInput').value=String(value??'');
@@ -368,8 +395,9 @@ function setNumberValue(value){
 function openNumberEntry(draft,value){
   entryDraft={...draft,replaceOnType:String(value??'')!==''};
   const isWeight=draft.kind==='weight';
-  $('weightTitle').textContent=isWeight?'Weight':'Push-ups';
-  $('weightInput').setAttribute('aria-label',isWeight?'Body weight in pounds':'Push-ups completed');
+  const label=draft.kind==='situps'?'Sit-ups':'Push-ups';
+  $('weightTitle').textContent=isWeight?'Weight':label;
+  $('weightInput').setAttribute('aria-label',isWeight?'Body weight in pounds':label+' completed');
   $('weightInput').dataset.placeholder=isWeight?'Weight':'';
   $('weightUnit').hidden=!isWeight;
   $('numberDecimal').hidden=!isWeight;
@@ -428,9 +456,9 @@ $('weightDialog').addEventListener('close',()=>{if($('weightDialog').open)return
 $('weightForm').onsubmit=async e=>{
   e.preventDefault();if(busy||!entryDraft)return;
   const raw=String($('weightInput').value??'');
-  if(entryDraft.kind==='pushups'){
+  if(entryDraft.kind!=='weight'){
     if(raw!==''&&(!/^[0-9]+$/.test(raw)||Number(raw)>999)){weightError('Enter a count from 0 to 999.');return;}
-    setPushupCount(raw);$('weightDialog').close();markDirty();return;
+    (entryDraft.kind==='situps'?setSitupCount:setPushupCount)(raw);$('weightDialog').close();markDirty();return;
   }
   let wt;try{wt=normalizeBodyWeight(Number(raw));}catch(err){weightError(err.message);return;}
   const {day,revision}=entryDraft;

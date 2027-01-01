@@ -125,6 +125,18 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(ids.saveWorkout.disabled,true);
     ids[other<day?'prev':'next'].onclick();await tick();
     assert.equal(ids.date.value,other);
+    const infoButton=ids.exerciseList.children[0].children[0].children[1];
+    assert.equal(infoButton.children[0].textContent,'?');
+    infoButton.onclick();
+    assert.equal(ids.exerciseInfoDialog.open,true);
+    assert.ok(ids.exerciseInfoDescription.textContent.length>20);
+    assert.ok(ids.exerciseInfoMuscles.textContent.length>5);
+    ids.exerciseInfoClose.onclick();
+    assert.equal(ids.exerciseInfoDialog.open,false);
+    ids.situpHelp.onclick();assert.equal(ids.exerciseInfoTitle.textContent,'Sit-ups');
+    ids.exerciseInfoDialog.events.click({target:ids.exerciseInfoDialog});
+    assert.equal(ids.exerciseInfoDialog.open,false);
+    assert.equal(ids.situpReps.textContent,'');
     assert.equal(ids.pushupReps.textContent,'');
     ids.pushupReps.onclick();
     assert.equal(ids.weightDialog.open,true);
@@ -183,6 +195,11 @@ test('quick weight preserves the workout draft and only the final Save workout s
     ids.plankClear.onclick();
     ids.plankToggle.onclick();clock+=25000;ids.plankToggle.onclick();await tick();
     assert.equal(saves().length,0);assert.equal(ids.plankTime.textContent,'0:25');
+    assert.equal(ids.saveWorkout.hidden,true);
+    ids.situpReps.onclick();assert.equal(ids.weightTitle.textContent,'Sit-ups');
+    assert.equal(ids.numberDecimal.hidden,true);
+    type('18');press('.');assert.equal(ids.weightInput.value,'18');
+    await ids.weightForm.onsubmit(submit);assert.equal(ids.situpReps.value,'18');
     assert.equal(ids.saveWorkout.hidden,false);assert.equal(ids.saveWorkout.disabled,false);
     ids.pushupReps.onclick();press('Backspace');assert.equal(ids.weightInput.value,'');
     await ids.weightForm.onsubmit(submit);
@@ -204,7 +221,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(saves().length,0);assert.equal(ids.saveWorkout.hidden,false);
     ids.workoutForm.onsubmit(submit);await tick();
     assert.equal(saves().length,1);
-    assert.equal(saves()[0].pushup_reps,23);assert.equal(saves()[0].plank_seconds,30);
+    assert.equal(saves()[0].pushup_reps,23);assert.equal(saves()[0].situp_reps,18);assert.equal(saves()[0].plank_seconds,30);
     assert.equal(ids.plankTime.textContent,'0:30');assert.equal(ids.workoutError.hidden,true);
     // A failed write cannot falsely display an empty timer.
     clearFail=true;await ids.plankClear.onclick();clearFail=false;
@@ -219,7 +236,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(saves().length,1);assert.equal(ids.saveWorkout.hidden,true);
     assert.equal(ids.workoutError.hidden,true);
     assert.equal(ids.pushupReps.value,'24');assert.equal(sessions[0].pushup_reps,23);
-    assert.equal(sessions[0].plank_seconds,null);
+    assert.equal(sessions[0].plank_seconds,null);assert.equal(sessions[0].situp_reps,18);
     assert.deepEqual(sessions[0].entries,savedEntries);
     ids.workoutForm.onsubmit(submit);await tick();
     assert.equal(saves().length,1); // clearing doesn't save the rest of the draft
@@ -227,7 +244,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
     await import('../public/workout/workout.js?test-refresh-after-clear');await tick();
     ids[other<day?'prev':'next'].onclick();await tick();
     assert.equal(ids.date.value,other);assert.equal(ids.plankTime.textContent,'0:00');
-    assert.equal(ids.plankClear.hidden,true);assert.equal(ids.pushupReps.value,'23');
+    assert.equal(ids.plankClear.hidden,true);assert.equal(ids.pushupReps.value,'23');assert.equal(ids.situpReps.value,'18');
     ids.plankToggle.onclick();clock+=11000;ids.plankToggle.onclick();await tick();
     ids.workoutForm.onsubmit(submit);await tick();
     assert.equal(saves().length,2);assert.equal(sessions[0].plank_seconds,11);
@@ -235,6 +252,8 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(ids['view-progress'].hidden,false);
     assert.equal(ids['view-workout'].hidden,true);
     assert.equal(ids.progressYear.value,day.slice(0,4));
+    ids.exerciseSelect.value='situps';ids.exerciseSelect.onchange();
+    assert.match(ids.exerciseHistory.children[0].children[1].textContent,/18 reps/);
     assert.equal(ids.datebar.hidden,true);
     assert.equal(ids.latestWeight.textContent,'212.9 lb');
     assert.equal(ids.weightHistory.children.length,1);

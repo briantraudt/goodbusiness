@@ -1,6 +1,7 @@
 import {MAX_PLANK_SECONDS} from './plank-timer.js';
 // Shared by the browser and the authenticated API. Dates are calendar days, not UTC timestamps.
 export const exercises = {
+  situps:{name:'Sit-ups',type:'body',cue:'Bend knees, keep feet flat, rise and lower with control.'},
   pushups:{name:'Push-ups',type:'body',cue:'Use a comfortable incline or standard form.'},
   chestpress:{name:'Dumbbell chest press',type:'weight',cue:'Weight per dumbbell.'},
   fly:{name:'Floor chest fly',type:'weight',cue:'Light dumbbells; keep elbows soft.'},
@@ -53,7 +54,7 @@ export const exercises = {
 // Six dumbbell-led strength days (push, pull, legs) plus a lighter core day.
 // Primary muscle groups get two intervening days before the next direct session.
 export const week = [
-  {focus:'Abs & core',ids:['crunch','deadbug','reverse','bird','suitcasemarch']},
+  {focus:'Abs & core',ids:['heel','deadbug','reverse','bird','suitcasemarch']},
   {focus:'Push',ids:['chestpress','shoulderpress','lateral','floortriceps','fly']},
   {focus:'Pull',ids:['thighrow','reversefly','curl','hammer','shrug']},
   {focus:'Legs & glutes',ids:['gobletsquat','dbrdl','weightedbridge','hamcurl','sideleg']},
@@ -87,7 +88,7 @@ export function addDays(day,delta) {
 }
 export const emptyEntry=id=>({id,weight:null,variation:'',reps:[null,null,null]});
 const finite=(x,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=max;
-export function normalizeWorkout(day,entries,notes='',pushupReps=null,pushupVariation='',savedEntries=null,plankSeconds=null) {
+export function normalizeWorkout(day,entries,notes='',pushupReps=null,pushupVariation='',savedEntries=null,plankSeconds=null,situpReps=null) {
   const ids=planForDay(day,savedEntries).ids;
   if(!Array.isArray(entries)||entries.length!==5||typeof notes!=='string'||notes.length>1000)throw Error('Check the five exercises and notes.');
   const result=ids.map((id,index)=>{
@@ -99,10 +100,11 @@ export function normalizeWorkout(day,entries,notes='',pushupReps=null,pushupVari
     if(['band','mobility'].includes(exercises[id].type)&&e.weight!==null)throw Error('Record band or unweighted resistance as a variation, not pounds.');
     return {id,weight:e.weight===null?null:Math.round(e.weight*10)/10,variation:e.variation.trim(),reps:e.reps};
   });
+  if(situpReps!==null&&(!Number.isInteger(situpReps)||situpReps<0||situpReps>999))throw Error('Enter a whole sit-up count between 0 and 999.');
   if(pushupReps!==null&&(!Number.isInteger(pushupReps)||pushupReps<0||pushupReps>999))throw Error('Enter a whole push-up count between 0 and 999.');
   if(!['','Standard','Incline','Knees'].includes(pushupVariation))throw Error('Choose a valid push-up variation.');
   if(plankSeconds!==null&&(!Number.isInteger(plankSeconds)||plankSeconds<0||plankSeconds>MAX_PLANK_SECONDS))throw Error('Enter a valid plank duration.');
-  return {entries:result,notes:notes.trim(),pushup_reps:pushupReps,pushup_variation:pushupReps===null?'':pushupVariation||'Standard',plank_seconds:plankSeconds};
+  return {entries:result,notes:notes.trim(),pushup_reps:pushupReps,pushup_variation:pushupReps===null?'':pushupVariation||'Standard',plank_seconds:plankSeconds,situp_reps:situpReps};
 }
 export function normalizeBodyWeight(value) {
   if(!finite(value,1000)||value<=0)throw Error('Enter a valid body weight in pounds.');
@@ -116,6 +118,9 @@ export const completeEntry=e=>e.reps.every(r=>typeof r==='number'&&r>=10);
 export function exerciseHistory(sessions,id) {
   if(id==='dailyplank')return sessions.filter(s=>Number.isInteger(s.plank_seconds)&&s.plank_seconds>=0)
     .map(s=>({id,day:s.day,total:s.plank_seconds,reps:[s.plank_seconds],weight:null,variation:''}))
+    .sort((a,b)=>a.day.localeCompare(b.day));
+  if(id==='situps')return sessions.filter(s=>Number.isInteger(s.situp_reps)&&s.situp_reps>=0)
+    .map(s=>({id,day:s.day,total:s.situp_reps,reps:[s.situp_reps],weight:null,variation:''}))
     .sort((a,b)=>a.day.localeCompare(b.day));
   if(id==='pushups')return sessions.filter(s=>Number.isInteger(s.pushup_reps)&&s.pushup_reps>=0)
     .map(s=>({id,day:s.day,total:s.pushup_reps,reps:[s.pushup_reps],weight:null,variation:s.pushup_variation||'Standard'}))
@@ -134,7 +139,7 @@ export function summarizeExercise(sessions,id) {
     bestReps:history.length?Math.max(...history.map(e=>e.total)):null};
 }
 export function summarizeYear(sessions) {
-  return {days:sessions.filter(s=>s.entries.some(loggedEntry)||(s.pushup_reps??0)>0||(s.plank_seconds??0)>0).length,
-    completed:sessions.filter(s=>s.entries.length===5&&s.entries.every(completeEntry)&&Number.isInteger(s.pushup_reps)&&s.pushup_reps>0).length,
-    reps:sessions.reduce((sum,s)=>sum+s.entries.reduce((total,e)=>total+(usesSeconds(e.id)?0:repsTotal(e)),0)+(s.pushup_reps??0),0)};
+  return {days:sessions.filter(s=>s.entries.some(loggedEntry)||(s.pushup_reps??0)>0||(s.situp_reps??0)>0||(s.plank_seconds??0)>0).length,
+    completed:sessions.filter(s=>s.entries.length===5&&s.entries.every(completeEntry)&&Number.isInteger(s.pushup_reps)&&s.pushup_reps>0&&(s.situp_reps==null||(Number.isInteger(s.situp_reps)&&s.situp_reps>=0&&s.plank_seconds>0))).length,
+    reps:sessions.reduce((sum,s)=>sum+s.entries.reduce((total,e)=>total+(usesSeconds(e.id)?0:repsTotal(e)),0)+(s.pushup_reps??0)+(s.situp_reps??0),0)};
 }

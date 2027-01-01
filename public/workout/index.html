@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/workout/workout-brand-180.png?v=d12431">
   <link rel="icon" type="image/png" sizes="48x48" href="/workout/workout-brand-48.png?v=d12431">
   <link rel="manifest" href="/workout/manifest.webmanifest?v=gb-d12431">
-  <link rel="stylesheet" href="./workout.css?v=be2034">
+  <link rel="stylesheet" href="./workout.css?v=be2034-situps">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="workout-brand-crimson" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.89 0.11 0 0 0 -0.023 1.023 0 0 0 0.017 -0.017 1 0 0 0 0 0 0 1 0"/></filter></defs></svg>
@@ -63,6 +63,7 @@
         <section id="pushupFinisher" class="finisher">
           <div class="exercise-head">
             <div><h3>Daily push-ups</h3></div>
+            <button id="pushupHelp" class="exercise-help" type="button" aria-label="About push-ups" aria-haspopup="dialog" aria-controls="exerciseInfoDialog"><span>?</span></button>
           </div>
           <button id="pushupPhoto" type="button" class="exercise-picture" aria-label="Enlarge start and finish photos for push-ups" hidden></button>
           <div class="finisher-fields">
@@ -70,8 +71,19 @@
           </div>
           <p id="pushupLast" class="last" hidden></p>
         </section>
+        <section id="situpFinisher" class="finisher">
+          <div class="exercise-head">
+            <div><h3>Daily sit-ups</h3></div>
+            <button id="situpHelp" class="exercise-help" type="button" aria-label="About sit-ups" aria-haspopup="dialog" aria-controls="exerciseInfoDialog"><span>?</span></button>
+          </div>
+          <button id="situpPhoto" type="button" class="exercise-picture" aria-label="Enlarge start and finish photos for sit-ups" hidden></button>
+          <div class="finisher-fields">
+            <button id="situpReps" class="pushup-entry" type="button" value="" aria-label="Enter sit-ups completed" aria-haspopup="dialog"></button>
+          </div>
+          <p id="situpLast" class="last" hidden></p>
+        </section>
         <section id="plankFinisher" class="finisher">
-          <div class="exercise-head"><div><h3>Daily plank</h3></div><button id="plankClear" class="plain" type="button" aria-label="Clear plank timer" hidden>Clear</button></div>
+          <div class="exercise-head"><div><h3>Daily plank</h3></div><div class="exercise-tools"><button id="plankClear" class="plain" type="button" aria-label="Clear plank timer" hidden>Clear</button><button id="plankHelp" class="exercise-help" type="button" aria-label="About daily plank" aria-haspopup="dialog" aria-controls="exerciseInfoDialog"><span>?</span></button></div></div>
           <button id="plankPhoto" type="button" class="exercise-picture" aria-label="Enlarge plank demonstration" hidden></button>
           <div id="plankControls" class="plank-controls">
             <output id="plankTime" role="timer" aria-label="Plank duration" aria-live="off">0:00</output>
@@ -133,12 +145,18 @@
       <button id="saveWeight" class="primary" type="submit">Save</button>
     </form>
   </dialog>
+  <dialog id="exerciseInfoDialog" class="exercise-info-dialog" aria-labelledby="exerciseInfoTitle" aria-describedby="exerciseInfoDescription exerciseInfoMuscles">
+    <div class="photo-dialog-head"><h2 id="exerciseInfoTitle"></h2><button id="exerciseInfoClose" class="plain" type="button" aria-label="Close exercise information">Close</button></div>
+    <p id="exerciseInfoDescription"></p>
+    <h3>Muscles worked</h3>
+    <p id="exerciseInfoMuscles"></p>
+  </dialog>
   <dialog id="photoDialog" class="photo-dialog" aria-labelledby="photoTitle">
     <div class="photo-dialog-head"><h2 id="photoTitle"></h2><button type="button" id="photoClose" class="plain" aria-label="Close demonstration">Close</button></div>
     <div id="photoStart" class="photo-frame" role="img"></div>
     <div id="photoFinish" class="photo-frame" role="img"></div>
   </dialog>
 </main>
-<script type="module" src="./workout.js?v=plank-clear"></script>
+<script type="module" src="./workout.js?v=daily-situps"></script>
 </body>
 </html>

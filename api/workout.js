@@ -35,7 +35,7 @@ async function enroll(db,auth,email,password,result){
   if(consumed.error)throw consumed.error;
   return result;
 }
-const workoutFields='day,entries,notes,pushup_reps,pushup_variation,plank_seconds,updated_at';
+const workoutFields='day,entries,notes,pushup_reps,pushup_variation,plank_seconds,situp_reps,updated_at';
 const weightFields='day,weight_lb,updated_at';
 const cookieName='__Secure-gb_workout_refresh';
 const cookieAttributes='Path=/api/workout; HttpOnly; Secure; SameSite=Strict';
@@ -124,14 +124,14 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
       if(!(b.revision===null||typeof b.revision==='string'&&b.revision.length<=80&&Number.isFinite(Date.parse(b.revision))))return reply(400,{error:'Missing or invalid revision.'});
       let patch,table,fields;
       if(b.action==='saveWorkout'){
-        let savedEntries=null,previousPlank=null;
+        let savedEntries=null,previousPlank=null,previousSitups=null;
         if(b.revision!==null){
-          const previous=await db.from('gb_workout_sessions').select('entries,plank_seconds,updated_at').eq('owner_id',owner).eq('day',b.day).maybeSingle();
+          const previous=await db.from('gb_workout_sessions').select('entries,plank_seconds,situp_reps,updated_at').eq('owner_id',owner).eq('day',b.day).maybeSingle();
           if(previous.error)throw previous.error;
           if(!previous.data||previous.data.updated_at!==b.revision)return reply(409,{error:'This workout changed. Reload and try again.'});
-          savedEntries=previous.data.entries;previousPlank=previous.data.plank_seconds??null;
+          savedEntries=previous.data.entries;previousPlank=previous.data.plank_seconds??null;previousSitups=previous.data.situp_reps??null;
         }
-        try{patch=normalizeWorkout(b.day,b.entries,b.notes,b.pushup_reps??null,b.pushup_variation??'',savedEntries,Object.hasOwn(b,'plank_seconds')?b.plank_seconds:previousPlank);}catch(e){return reply(400,{error:e.message});}
+        try{patch=normalizeWorkout(b.day,b.entries,b.notes,b.pushup_reps??null,b.pushup_variation??'',savedEntries,Object.hasOwn(b,'plank_seconds')?b.plank_seconds:previousPlank,Object.hasOwn(b,'situp_reps')?b.situp_reps:previousSitups);}catch(e){return reply(400,{error:e.message});}
         table='gb_workout_sessions';fields=workoutFields;
       }else if(b.action==='clearPlank'){
         // Update only the stored plank, never unsaved exercise or push-up fields.
