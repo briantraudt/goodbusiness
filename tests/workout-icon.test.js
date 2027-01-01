@@ -55,7 +55,7 @@ test('Workout separates its transparent header brand and fixed native-style bott
   assert.match(header,/<div class="nav-brand"><img src="\/workout\/workout-login-mark\.png\?v=mini-dumbbell-v2" alt="Good Business"/);
   assert.match(css,/\.nav-brand img\{[^}]*background:transparent/);
   assert.match(css,/\.app-header\{display:grid;grid-template-columns:44px minmax\(0,1fr\) 44px/);
-  assert.match(css,/\.nav-brand\{grid-column:1;justify-self:start/);
+  assert.match(css,/\.nav-brand\{grid-column:2;justify-self:center/);
   assert.match(header,/<div class="nav-brand">[\s\S]*id="accountToggle"/);
   assert.doesNotMatch(header,/id="datebar"/);
   assert.match(html,/<\/header>\s*<div id="datebar" class="datebar">[\s\S]*id="prev"[\s\S]*id="date" type="date"[\s\S]*id="next"/);
@@ -65,7 +65,8 @@ test('Workout separates its transparent header brand and fixed native-style bott
   assert.match(css,/#workoutForm #exerciseList\{gap:16px\}/);
   assert.match(css,/#workoutForm \.exercise\.illustrated\{gap:12px\}/);
   assert.match(html,/id="prev"[^>]*>\s*<svg[\s\S]*id="next"[^>]*>\s*<svg/);
-  assert.match(css,/#workspace > \.datebar \.date-stepper\{[^}]*border:0;background:transparent/);
+  assert.match(css,/#workspace > \.datebar \.date-stepper\{grid-template-columns:36px minmax\(0,max-content\) 36px;width:max-content;[^}]*border:0;background:transparent/);
+  assert.match(css,/\.date-stepper #prev,[^{}]*\.date-stepper #next\{[^}]*color:var\(--accent\)/);
   assert.match(css,/\.account-control\{grid-column:3;justify-self:end/);
   assert.doesNotMatch(header,/data-tab=|id="quickWeight"/);
   assert.equal([...footer.matchAll(/class="footer-button"/g)].length,3);
