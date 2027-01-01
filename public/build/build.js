@@ -6,7 +6,6 @@ const steps = [...form.querySelectorAll(".step")];
 const idea = form.elements.idea;
 const ideaNext = steps[0].querySelector("[data-next]");
 const timingNext = steps[1].querySelector("[data-next]");
-const stepCount = document.querySelector("#step-count");
 const error = document.querySelector("#error");
 const submit = document.querySelector("#submit");
 const confirmation = document.querySelector("#confirmation");
@@ -61,7 +60,6 @@ function syncNextButtons() {
 function showStep(index) {
   current = index;
   syncNextButtons();
-  stepCount.textContent = `Step ${index + 1} of ${steps.length}`;
   steps.forEach((step, i) => { step.hidden = i !== index; });
   steps[index].querySelector("h2").focus({ preventScroll: true });
   dialog.scrollTop = 0;

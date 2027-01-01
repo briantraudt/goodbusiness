@@ -99,3 +99,14 @@ test("two-tone public links swap the label and accent colors on hover, press and
     assert.match(read(page), /<header>[\s\S]*?<a[^>]*aria-label="Good Business home">Good Business<b>\.<\/b><\/a>/);
   }
 });
+
+test("custom-app intake has three questions and no visible step counter", () => {
+  const html=read("public/index.html");
+  const js=read("public/build/build.js");
+  const css=read("public/build/build.css");
+  assert.equal((html.match(/class="step" data-step="/g)||[]).length,3);
+  assert.doesNotMatch(html,/step-count|Step [1-3] of 3/);
+  assert.doesNotMatch(js,/stepCount|step-count/);
+  assert.doesNotMatch(css,/\.step-count/);
+  assert.match(js,/steps\[index\]\.querySelector\("h2"\)\.focus/);
+});
