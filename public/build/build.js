@@ -22,6 +22,7 @@ function openDialog() {
     lastPayload = "";
     requestId = crypto.randomUUID();
     error.hidden = true;
+    steps.forEach(clearValidation);
     flow.hidden = false;
     confirmation.hidden = true;
   }
@@ -57,16 +58,45 @@ function showStep(index) {
   dialog.scrollTop = 0;
 }
 
+function clearValidation(step) {
+  const message = step.querySelector(".field-error");
+  if (message) { message.hidden = true; message.textContent = ""; }
+  for (const field of step.querySelectorAll("[aria-invalid]")) {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  }
+}
+
 function validate(index) {
-  for (const field of steps[index].querySelectorAll("input, select, textarea")) {
+  const step = steps[index];
+  clearValidation(step);
+  for (const field of step.querySelectorAll("input, select, textarea")) {
     field.setCustomValidity("");
+    let message = "";
     if (field.name === "idea" && field.value.trim().length < 10) {
-      field.setCustomValidity("Please describe your idea in at least 10 characters.");
+      message = "Tell us a little about your idea (at least 10 characters).";
+    } else if (field.name === "audience" && !form.querySelector('[name="audience"]:checked')) {
+      message = "Pick who you're building for.";
+    } else if (field.name === "name" && !field.value.trim()) {
+      message = "Please enter your name.";
+    } else if (field.name === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim())) {
+      message = "Please enter a valid email address.";
+    } else if (!field.checkValidity()) {
+      message = field.validationMessage;
     }
-    if (field.name === "name" && !field.value.trim()) field.setCustomValidity("Please enter your name.");
-    if (!field.checkValidity()) {
+    if (message) {
       if (current !== index) showStep(index);
-      field.reportValidity();
+      const feedback = step.querySelector(".field-error");
+      if (feedback) {
+        feedback.textContent = message;
+        feedback.hidden = false;
+        field.setAttribute("aria-invalid", "true");
+        field.setAttribute("aria-describedby", feedback.id);
+        field.focus();
+      } else {
+        field.setCustomValidity(message);
+        field.reportValidity();
+      }
       return false;
     }
   }
@@ -74,7 +104,12 @@ function validate(index) {
 }
 
 for (const field of form.elements) {
-  field.addEventListener("input", () => field.setCustomValidity?.(""));
+  field.addEventListener("input", () => {
+    field.setCustomValidity?.("");
+    const step = field.closest(".step");
+    if (step) clearValidation(step);
+    if (!error.hidden) { error.hidden = true; error.textContent = ""; }
+  });
 }
 
 form.addEventListener("click", (event) => {
@@ -100,7 +135,10 @@ form.addEventListener("submit", async (event) => {
   data.requestId = requestId;
   busy = true;
   const buttons = [...dialog.querySelectorAll("button")];
+  const contactFields = [...steps[current].querySelectorAll("input")];
+  contactFields.forEach(field => { field.readOnly = true; });
   buttons.forEach(button => { button.disabled = true; });
+  form.setAttribute("aria-busy", "true");
   submit.textContent = "Sending…";
   error.hidden = true;
   error.textContent = "";
@@ -119,12 +157,15 @@ form.addEventListener("submit", async (event) => {
     completed = true;
     confirmation.querySelector("h2").focus({ preventScroll: true });
     dialog.scrollTop = 0;
-    window.gtag?.("event", "generate_lead", { form_name: "custom_build" });
+    try { window.gtag?.("event", "generate_lead", { form_name: "custom_build" }); } catch { /* Analytics must never interrupt confirmation. */ }
   } catch (err) {
     error.textContent = err.name === "TimeoutError" ? "The request timed out. Try again; your details are still here." : err.message || "We couldn't send your idea. Please try again.";
     error.hidden = false;
+    error.scrollIntoView({ block: "nearest" });
   } finally {
     busy = false;
+    form.removeAttribute("aria-busy");
+    contactFields.forEach(field => { field.readOnly = false; });
     buttons.forEach(button => { button.disabled = false; });
     submit.textContent = "Send my idea";
   }

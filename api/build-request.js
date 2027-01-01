@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Please complete the idea, project details, and contact information." });
   }
   if (!process.env.RESEND_API_KEY) {
-    return res.status(503).json({ error: "Email is temporarily unavailable. Please try again or contact info@goodbusinesshq.com." });
+    return res.status(503).json({ error: "Email is temporarily unavailable. Please try again or contact brian@goodbusinesshq.com." });
   }
   try {
     const response = await fetch(RESEND_ENDPOINT, {
@@ -56,11 +56,11 @@ export default async function handler(req, res) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.id) {
       console.error("Custom build request: Email rejected.", { status: response.status });
-      return res.status(502).json({ error: "We couldn't send your idea. Please try again or email info@goodbusinesshq.com." });
+      return res.status(502).json({ error: "We couldn't send your idea. Please try again or email brian@goodbusinesshq.com." });
     }
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error("Custom build request: Email delivery failed.", { name: err.name });
-    return res.status(502).json({ error: "We couldn't send your idea. Please try again or email info@goodbusinesshq.com." });
+    return res.status(502).json({ error: "We couldn't send your idea. Please try again or email brian@goodbusinesshq.com." });
   }
 }
