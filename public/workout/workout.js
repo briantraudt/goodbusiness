@@ -59,7 +59,7 @@ async function loadYear(y){
   syncExerciseOptions();
 }
 function signOut(){
-  token='';sessions=[];weights=[];dirty=false;weightDraft=null;if($('weightDialog').open)$('weightDialog').close();
+  token='';sessions=[];weights=[];dirty=false;weightDraft=null;setAccountMenu(false);if($('weightDialog').open)$('weightDialog').close();
   $('exerciseList').replaceChildren();$('exerciseHistory').replaceChildren();$('exerciseSummary').replaceChildren();$('weightHistory').replaceChildren();
   $('exerciseChart').replaceChildren();$('weightChart').replaceChildren();$('weightInput').value='';$('pushupReps').value='';$('pushupLast').hidden=true;resetPlank(null);$('plankLast').hidden=true;
   $('workspace').hidden=true;$('logout').hidden=true;$('authLoading').hidden=true;$('login').hidden=false;$('loginForm').reset();clearError();
@@ -67,7 +67,7 @@ function signOut(){
 async function showWorkspace(data){
   token=data.token;selected=today();lastToday=selected;await loadYear(selected.slice(0,4));
   $('loginForm').reset();$('authLoading').hidden=true;$('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;
-  tab='workout';render();
+  setAccountMenu(false);tab='workout';render();
 }
 async function restoreSession(){
   try{await showWorkspace(await raw({action:'refresh'}));}
@@ -78,10 +78,21 @@ $('loginForm').onsubmit=async e=>{
   try{await showWorkspace(await raw({action:'login',...Object.fromEntries(new FormData(e.target))}));}
   catch(err){signOut();showError(err.message);}finally{button.disabled=false;}
 };
+function setAccountMenu(open,restoreFocus=false){
+  const visible=Boolean(open&&!busy&&token&&!plankTimer.running);
+  $('accountMenu').hidden=!visible;
+  $('accountToggle').setAttribute('aria-expanded',String(visible));
+  if(visible)$('logout').focus();
+  else if(restoreFocus)$('accountToggle').focus();
+}
+$('accountToggle').onclick=()=>setAccountMenu($('accountMenu').hidden);
+document.addEventListener('click',e=>{if(!$('accountMenu').hidden&&!$('accountControl').contains(e.target))setAccountMenu(false);});
+document.addEventListener('focusin',e=>{if(!$('accountMenu').hidden&&!$('accountControl').contains(e.target))setAccountMenu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('accountMenu').hidden){e.preventDefault();setAccountMenu(false,true);}});
 function discardOK(){if(plankTimer.running){showError('Stop or clear your plank timer first.');return false;}return !dirty||window.confirm('Discard unsaved changes?');}
 $('logout').onclick=async()=>{
   if(busy||!discardOK())return;
-  setBusy(true);
+  setAccountMenu(false);setBusy(true);
   try{await raw({action:'logout'});signOut();}
   catch(err){showError('Sign out could not be completed. Try again.');}
   finally{setBusy(false);}
@@ -93,7 +104,7 @@ document.addEventListener('visibilitychange',()=>{
   if(token&&!busy&&!dirty&&!plankTimer.running&&!$('weightDialog').open&&selected===lastToday&&now!==lastToday)changeDate(now);
   lastToday=now;
 });
-function selectTab(t){if(busy||t===tab||!discardOK())return;tab=t;dirty=false;clearError();render();}
+function selectTab(t){setAccountMenu(false);if(busy||t===tab||!discardOK())return;tab=t;dirty=false;clearError();render();}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function changeDate(day){
   if(!validDay(day)||busy||day===selected){syncDateControls();return;}
@@ -217,6 +228,8 @@ function syncPlankControls(){
   $('plankClear').hidden=!showClear;$('plankClear').disabled=busy;
   $('plankControls').classList.toggle('has-clear',showClear);
   $('quickWeight').disabled=busy||plankTimer.running;
+  $('accountToggle').disabled=busy||plankTimer.running;
+  if(plankTimer.running||busy)setAccountMenu(false);
   syncSaveWorkout();
 }
 function clearPlankTick(){if(plankTicker!==null){clearInterval(plankTicker);plankTicker=null;}}
@@ -343,7 +356,7 @@ async function openWeight(day){
   $('weightInput').focus();
   $('weightInput').select();
 }
-$('quickWeight').onclick=()=>void openWeight(today());
+$('quickWeight').onclick=()=>{setAccountMenu(false);void openWeight(today());};
 $('weightClose').onclick=()=>{if(!busy)$('weightDialog').close();};
 $('weightDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 $('weightDialog').addEventListener('close',()=>{if($('weightDialog').open)return;weightDraft=null;$('weightForm').reset();weightError();});
