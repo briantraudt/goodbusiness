@@ -3,6 +3,7 @@ const opener = document.querySelector(".build-link");
 const form = document.querySelector("#intake");
 const flow = document.querySelector("#flow");
 const steps = [...form.querySelectorAll(".step")];
+const stepCount = document.querySelector("#step-count");
 const error = document.querySelector("#error");
 const submit = document.querySelector("#submit");
 const confirmation = document.querySelector("#confirmation");
@@ -50,6 +51,7 @@ if (location.hash === "#build") openDialog();
 
 function showStep(index) {
   current = index;
+  stepCount.textContent = `Step ${index + 1} of ${steps.length}`;
   steps.forEach((step, i) => { step.hidden = i !== index; });
   steps[index].querySelector("h2").focus({ preventScroll: true });
   dialog.scrollTop = 0;
@@ -124,7 +126,8 @@ form.addEventListener("submit", async (event) => {
   } finally {
     busy = false;
     buttons.forEach(button => { button.disabled = false; });
-    submit.textContent = "Send request";
+    submit.textContent = "Send my idea";
   }
 });
+
 
