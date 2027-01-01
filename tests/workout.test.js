@@ -55,7 +55,7 @@ test('API signs in only the existing owner, validates saves and scopes writes',a
 });
 
 test('the first seven calendar days have a matching illustration for every exercise and no later days do', async () => {
-  const {showIllustrations,illustrationIds,illustrationPosition}=await import('../public/workout/week-one.js');
+  const {showIllustrations,illustrationIds,demonstration}=await import('../public/workout/week-one.js');
   const {planForDay}=await import('../public/workout/plan.js');
   const covered=new Set();
   for(let i=1;i<=7;i++){
@@ -63,10 +63,11 @@ test('the first seven calendar days have a matching illustration for every exerc
     assert.equal(showIllustrations(d),true);
     for(const id of planForDay(d).ids){
       covered.add(id);
-      assert.match(illustrationPosition(id),/^(0|25|50|75|100)% (0|25|50|75|100)%$/);
+      const photo=demonstration(id);
+      assert.ok(photo.asset.endsWith('.webp')&&photo.height>200&&photo.height<400&&photo.y>=0&&photo.y<=100);
     }
   }
   assert.deepEqual([...covered].sort(),[...illustrationIds].sort());
-  assert.equal(new Set(illustrationIds.map(illustrationPosition)).size,25);
+  assert.equal(new Set(illustrationIds.map(id=>{const p=demonstration(id);return p.asset+':'+p.y;})).size,25);
   for(const d of ['2026-12-31','2027-01-08','2027-12-31','2028-01-01'])assert.equal(showIllustrations(d),false);
 });

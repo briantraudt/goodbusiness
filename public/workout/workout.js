@@ -1,5 +1,5 @@
 import {exercises,week,todayCentral,validDay,planForDay,addDays,emptyEntry,normalizeWorkout,normalizeBodyWeight,repsTotal,loggedEntry,completeEntry,exerciseHistory,summarizeExercise,summarizeYear} from './plan.js';
-import {showIllustrations,illustrationPosition} from './week-one.js';
+import {showIllustrations,applyPhoto} from './week-one.js';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const dateFormat=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});
@@ -99,10 +99,11 @@ function renderWorkout(){
     const quick=el('button','All 10','quick');quick.type='button';head.append(name,quick);card.append(head);
     if(illustrated){
       card.classList.add('illustrated');
-      const picture=el('div',undefined,'exercise-picture');
-      picture.setAttribute('role','img');
-      picture.setAttribute('aria-label','Illustration of '+ex.name+'. '+ex.cue);
-      picture.style.backgroundPosition=illustrationPosition(entry.id);
+      const picture=el('button',undefined,'exercise-picture');
+      picture.type='button';
+      picture.setAttribute('aria-label','Enlarge start and finish photos for '+ex.name+'. '+ex.cue);
+      applyPhoto(picture,entry.id);
+      picture.onclick=()=>openDemonstration(entry.id);
       card.append(picture);
     }
     const fields=el('div',undefined,'exercise-fields'+(['band','mobility'].includes(ex.type)?' no-weight':''));
@@ -128,6 +129,16 @@ function renderWorkout(){
   }
   updateCompletion();
 }
+function openDemonstration(id){
+  const name=exercises[id].name;
+  $('photoTitle').textContent=name;
+  for(const [node,half,pose] of [[$('photoStart'),0,'Starting position'],[$('photoFinish'),1,'Finishing position']]){
+    applyPhoto(node,id,half);node.setAttribute('aria-label',name+': '+pose);
+  }
+  $('photoDialog').showModal();
+}
+$('photoClose').onclick=()=>$('photoDialog').close();
+$('photoDialog').addEventListener('click',e=>{if(e.target===$('photoDialog'))$('photoDialog').close();});
 function currentFields(){
   return [...document.querySelectorAll('.exercise')].map(card=>{
     const wt=card.querySelector('[data-field=weight]');
@@ -161,7 +172,7 @@ function renderProgress(){
   renderExercise();$('exerciseSummary').replaceChildren();
   for(const id of exercisesOrder){
     const s=summarizeExercise(sessions,id),tr=el('tr'),label=el('td'),btn=el('button',exercises[id].name,'plain');btn.type='button';btn.onclick=()=>{$('exerciseSelect').value=id;renderExercise();$('view-progress').scrollIntoView({behavior:'smooth'});};label.append(btn);tr.append(label);
-    for(const value of [numeric(s.count),numeric(s.first),numeric(s.latest),delta(s.change),s.latestVariation||'—'])tr.append(el('td',value));
+    for(const [label,value] of [['Sessions',numeric(s.count)],['First lb',numeric(s.first)],['Latest lb',numeric(s.latest)],['Change lb',delta(s.change)],['Resistance / variation',s.latestVariation||'—']]){const td=el('td',value);td.dataset.label=label;tr.append(td);}
     $('exerciseSummary').append(tr);
   }
 }
