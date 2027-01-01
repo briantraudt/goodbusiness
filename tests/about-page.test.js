@@ -19,6 +19,8 @@ test("the homepage keeps the core experience and links to About", () => {
   const portfolio = html.match(/<nav aria-label="Portfolio">([\s\S]*?)<\/nav>/)[1];
   assert.equal((portfolio.match(/<a /g) || []).length, 11);
   assert.equal((portfolio.match(/<img /g) || []).length, 11);
+  assert.match(portfolio, /href="https:\/\/www\.healthinspectionleads\.com\/" aria-label="Health Inspection Leads"/);
+  assert.match(portfolio, /href="https:\/\/www\.nda\.company\/" aria-label="NDA\.company"/);
 });
 
 test("About is a dedicated, discoverable page with a way back home", () => {
@@ -31,7 +33,8 @@ test("About is a dedicated, discoverable page with a way back home", () => {
   assert.match(html, /\.contact-link\{grid-area:contact;justify-self:end;/);
   assert.match(html, /<template id="portrait-slot">[\s\S]*?<img [^>]*alt="Brian Traudt"[\s\S]*?<\/template>/);
   assert.match(html, /href="\/" aria-label="Good Business home"/);
-  assert.match(html, /href="\/about\/" aria-current="page"/);
+  assert.doesNotMatch(html.match(/<header>[\s\S]*?<\/header>/)[0], /href="\/about\/"|mailto:/);
+  assert.doesNotMatch(html, /<footer>\s*Austin, (?:TX|Texas)/);
   assert.match(html, /rel="canonical" href="https:\/\/www\.goodbusinesshq\.com\/about\/"/);
   assert.match(read("vite.config.js"), /about: resolve\(publicRoot, "about\/index\.html"\)/);
   assert.ok(read("public/static/sitemap.xml").includes("https://www.goodbusinesshq.com/about/"));
