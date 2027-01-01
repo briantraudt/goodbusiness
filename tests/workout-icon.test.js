@@ -62,7 +62,7 @@ test('Workout separates its transparent header brand and fixed native-style bott
   assert.equal([...html.matchAll(/id="datebar"/g)].length,1);
   assert.match(css,/#workspace > \.datebar\{[^}]*max-width:280px[^}]*margin:0 auto 16px/);
   assert.match(css,/#workspace > \.datebar \.date-stepper \.date-text\{font-size:20px;font-weight:750/);
-  assert.match(css,/#workoutForm #exerciseList\{gap:16px\}/);
+  assert.match(css,/#workoutForm #exerciseList\{gap:0\}/);
   assert.match(css,/#workoutForm \.exercise\.illustrated\{gap:12px\}/);
   assert.match(html,/id="prev"[^>]*>\s*<svg[\s\S]*id="next"[^>]*>\s*<svg/);
   assert.match(css,/#workspace > \.datebar \.date-stepper\{grid-template-columns:36px minmax\(0,max-content\) 36px;width:max-content;[^}]*border:0;background:transparent/);
@@ -76,4 +76,16 @@ test('Workout separates its transparent header brand and fixed native-style bott
   assert.match(css,/\.app-footer\{[^}]*backdrop-filter:blur\(16px\)/);
   assert.match(css,/\.app-footer \.footer-button\{[^}]*min-height:64px[^}]*border:0/);
   assert.match(css,/\.app-footer \.footer-button\[aria-selected=true\]\{color:var\(--ink\);font-weight:700\}/);
+});
+
+test('Workout presents flat recaps and progress groups with separated, full-width exercise controls',()=>{
+  const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
+  const js=readFileSync(new URL('../public/workout/workout.js',import.meta.url),'utf8');
+  assert.match(css,/\.recap-list\{[^}]*border:0;background:transparent/);
+  assert.match(css,/\.recap-row\+\.recap-row\{border-top:1px solid var\(--line\)/);
+  assert.match(css,/\.exercise,\.finisher\{[^}]*border:0;border-bottom:1px solid var\(--line\)/);
+  assert.match(css,/\.stats>div\+div\{border-left:1px solid var\(--line\)/);
+  assert.match(css,/\.chart:empty\{display:none\}/);
+  assert.match(css,/\.weight-dialog \.number-key\{[^}]*min-height:48px/);
+  assert.match(js,/const w=360,h=190/);
 });

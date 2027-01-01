@@ -459,7 +459,7 @@ function renderExercise(){
   const weighed=h.filter(x=>x.weight!==null);
   chart($('exerciseChart'),weighed.length?weighed.map(x=>({day:x.day,value:x.weight})):h.map(x=>({day:x.day,value:x.total})),weighed.length?'Working weight (lb)':id==='pushups'?'Push-ups per finisher':id==='situps'?'Sit-ups per finisher':id==='dailyplank'?'Plank duration (seconds)':usesSeconds(id)?'Total hold time (seconds)':'Total reps per exercise');
   const body=$('exerciseHistory');body.replaceChildren();
-  if(!h.length)body.append(el('p','Log your first workout to see your history.','muted'));
+  if(!h.length)body.append(el('p','No entries yet.','muted'));
   for(const r of [...h].reverse()){
     const rec=el('div',undefined,'record');
     const b=el('button',dateLabel(r.day,true),'plain');b.type='button';b.onclick=async()=>{if(await changeDate(r.day)){tab='workout';render();window.scrollTo?.(0,0);}};
@@ -472,7 +472,7 @@ function renderWeight(){
   $('weightChange').textContent=first===null?'—':delta(Math.round((last-first)*10)/10);
   chart($('weightChart'),weights.map(w=>({day:w.day,value:w.weight_lb})),'Body weight (lb)');
   const list=$('weightHistory');list.replaceChildren();
-  if(!weights.length)list.append(el('p','No check-ins yet. Your first saved weight will appear here.','muted'));
+  if(!weights.length)list.append(el('p','No check-ins yet.','muted'));
   for(const w of [...weights].reverse()){
     const item=el('div',undefined,'record'),b=el('button',dateLabel(w.day,true),'plain');b.type='button';b.setAttribute('aria-label','Edit weight for '+dateLabel(w.day));b.onclick=()=>openWeight(w.day);item.append(b,el('span',numeric(w.weight_lb)+' lb'));list.append(item);
   }
@@ -570,8 +570,8 @@ $('weightForm').onsubmit=async e=>{
 function svgNode(tag,attrs={},text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n;}
 function chart(container,points,label){
   container.replaceChildren();
-  if(!points.length){container.append(el('p','Your progress chart will appear after your first entry.','empty'));return;}
-  const w=600,h=210,left=52,right=24,top=25,bottom=35,min=Math.min(...points.map(p=>p.value)),max=Math.max(...points.map(p=>p.value)),pad=Math.max(1,(max-min)*.12);
+  if(!points.length)return;
+  const w=360,h=190,left=42,right=20,top=26,bottom=31,min=Math.min(...points.map(p=>p.value)),max=Math.max(...points.map(p=>p.value)),pad=Math.max(1,(max-min)*.12);
   const low=Math.max(0,min-pad),high=max+pad,first=Date.parse(points[0].day),last=Date.parse(points.at(-1).day),span=Math.max(1,last-first);
   const x=p=>points.length===1?(w+left-right)/2:left+(Date.parse(p.day)-first)/span*(w-left-right);
   const y=v=>top+(high-v)/(high-low)*(h-top-bottom);
@@ -580,7 +580,7 @@ function chart(container,points,label){
   for(let i=0;i<4;i++){
     const v=low+(high-low)*i/3,yy=y(v);
     svg.append(svgNode('line',{x1:left,x2:w-right,y1:yy,y2:yy,stroke:'var(--line)','stroke-width':1}));
-    svg.append(svgNode('text',{x:left-8,y:yy+4,fill:'var(--muted)','font-size':10,'text-anchor':'end'},numeric(v)));
+    svg.append(svgNode('text',{x:left-8,y:yy+4,fill:'var(--muted)','font-size':11,'text-anchor':'end'},numeric(v)));
   }
   if(points.length>1)svg.append(svgNode('polyline',{points:points.map(p=>x(p)+','+y(p.value)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'}));
   for(const p of points){const node=svgNode('circle',{cx:x(p),cy:y(p.value),r:points.length>40?2:3.5,fill:'var(--accent)'});node.append(svgNode('title',{},dateLabel(p.day,true)+': '+numeric(p.value)));svg.append(node);}
