@@ -149,6 +149,7 @@ function renderWorkout(){
     }
     $('exerciseList').append(card);
   }
+  $('pushupTitle').textContent=plan.focus==='Upper body'?'Push-ups':'Optional push-ups';
   $('pushupReps').value=saved?.pushup_reps??'';
   const photo=$('pushupPhoto');photo.hidden=!showIllustrations(selected);
   if(!photo.hidden)applyPhoto(photo,'pushups');

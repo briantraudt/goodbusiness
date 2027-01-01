@@ -6,8 +6,17 @@ import {scryptSync} from 'node:crypto';
 import {exercises,usesSeconds,week,planForDay,validDay,todayCentral,normalizeWorkout,normalizeBodyWeight,emptyEntry,summarizeExercise,summarizeYear,addDays} from '../public/workout/plan.js';
 import {createWorkoutHandler} from '../api/workout.js';
 test('calendar and five exercise rotation',()=>{
-  assert.equal(planForDay('2027-01-01').focus,'Shoulders & chest');
+  assert.equal(planForDay('2027-01-01').focus,'Light recovery');
   assert.equal(planForDay('2027-01-03').focus,'Light recovery');
+  assert.deepEqual(week.map(x=>x.focus),['Light recovery','Upper body','Legs & glutes','Abs & core','Upper body','Light recovery','Legs & glutes']);
+  // Both primary strength splits have a three-day/four-day rest cycle.
+  for(const focus of ['Upper body','Legs & glutes']){
+    const days=week.flatMap((p,i)=>p.focus===focus?[i]:[]);
+    assert.equal(days.length,2);
+    assert.ok(days[1]-days[0]>=3&&7-days[1]+days[0]>=3);
+  }
+  assert.ok(week.filter(d=>d.focus==='Light recovery').flatMap(d=>d.ids).every(id=>exercises[id].type!=='weight'));
+
   assert.equal(week.every(x=>x.ids.length===5&&new Set(x.ids).size===5&&!x.ids.includes('pushups')),true);
   assert.ok(week.flatMap(x=>x.ids).every(id=>exercises[id].type!=='band'&&!['dbrow','squat','legext','recoveryleg'].includes(id)));
   assert.equal(validDay('2027-02-29'),false);
@@ -15,7 +24,7 @@ test('calendar and five exercise rotation',()=>{
   assert.equal(todayCentral(new Date('2027-01-02T02:00:00Z')),'2027-01-01');
 });
 test('workout validation preserves blanks and zeros, rejects malformed entries',()=>{
-  const day='2027-01-01',entries=planForDay(day).ids.map(emptyEntry);
+  const day='2027-01-04',entries=planForDay(day).ids.map(emptyEntry);
   entries[0].weight=0;entries[0].reps=[10,0,null];entries[4].variation='Medium';
   const result=normalizeWorkout(day,entries,' test ');
   assert.deepEqual(result.entries[0].reps,[10,0,null]);assert.equal(result.entries[0].weight,0);
@@ -25,10 +34,10 @@ test('workout validation preserves blanks and zeros, rejects malformed entries',
   assert.throws(()=>normalizeBodyWeight(NaN));
 });
 test('progress compares real recorded weights, not blanks',()=>{
-  const a=planForDay('2027-01-01').ids.map(emptyEntry),b=planForDay('2027-01-08').ids.map(emptyEntry);
+  const a=planForDay('2027-01-04').ids.map(emptyEntry),b=planForDay('2027-01-11').ids.map(emptyEntry);
   a[0]={...a[0],weight:10,reps:[10,10,9]};b[0]={...b[0],weight:15,reps:[10,10,10]};
-  const sessions=[{day:'2027-01-01',entries:a},{day:'2027-01-08',entries:b}];
-  const s=summarizeExercise(sessions,'lateral');assert.deepEqual([s.count,s.first,s.latest,s.change,s.peak,s.firstReps,s.latestReps],[2,10,15,5,15,29,30]);
+  const sessions=[{day:'2027-01-04',entries:a},{day:'2027-01-11',entries:b}];
+  const s=summarizeExercise(sessions,'chestpress');assert.deepEqual([s.count,s.first,s.latest,s.change,s.peak,s.firstReps,s.latestReps],[2,10,15,5,15,29,30]);
   assert.deepEqual(summarizeYear(sessions),{days:2,completed:0,reps:59});
   assert.equal(summarizeExercise(sessions,'pushups').first,null);
 });
@@ -58,8 +67,8 @@ test('API signs in only the existing owner, validates saves and scopes writes',a
   assert.equal(res.body.refresh_token,undefined);assert.match(res.headers['Set-Cookie'],/HttpOnly; Secure; SameSite=Strict; Max-Age=2592000/);
   const headers={authorization:'Bearer mock-a'};
   res=response();await handler({method:'POST',headers,body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:0}},res);assert.equal(res.code,400);
-  const entries=planForDay('2027-01-01').ids.map(emptyEntry);entries[0].weight=10;entries[0].reps=[10,10,10];
-  res=response();await handler({method:'POST',headers,body:{action:'saveWorkout',day:'2027-01-01',revision:null,entries,notes:'Test',pushup_reps:12,pushup_variation:'Incline'}},res);
+  const entries=planForDay('2027-01-04').ids.map(emptyEntry);entries[0].weight=10;entries[0].reps=[10,10,10];
+  res=response();await handler({method:'POST',headers,body:{action:'saveWorkout',day:'2027-01-04',revision:null,entries,notes:'Test',pushup_reps:12,pushup_variation:'Incline'}},res);
   assert.equal(res.code,200);assert.equal(table,'gb_workout_sessions');assert.equal(inserted.owner_id,owner);assert.equal(inserted.entries[0].weight,10);assert.equal(inserted.pushup_reps,12);assert.equal(inserted.pushup_variation,'Incline');
   res=response();await handler({method:'POST',headers,body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:210.1,owner_id:'other'}},res);
   assert.equal(res.code,200);assert.equal(table,'gb_weight_checkins');assert.equal(inserted.owner_id,owner);assert.equal(inserted.weight_lb,210.1);
@@ -153,7 +162,7 @@ test('invitation creates only its approved user and scopes two members to their 
 });
 
 test('plank holds use seconds; legacy saved workouts are preserved',()=>{
-  const day='2027-01-07',entries=planForDay(day).ids.map(emptyEntry);
+  const day='2027-01-06',entries=planForDay(day).ids.map(emptyEntry);
   assert.ok(usesSeconds('plank'));
   for(const entry of entries)entry.reps=[10,10,10];
   const result=normalizeWorkout(day,entries,'',5,'Knees');

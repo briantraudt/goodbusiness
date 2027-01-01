@@ -1,6 +1,7 @@
 // Photos are two-step demonstrations, grouped in compact contact sheets.
 // Crop each row precisely to its photographed panel boundaries, without editing the photos.
 const groups = [
+  {asset:new URL('./photos/recovery-mat.webp',import.meta.url).href, ids:['hamcurl','openbook','kneechest','trunkroll'], rows:[0,384,768,1152,1536]},
   {asset:new URL('./photos/mat-dumbbells.webp',import.meta.url).href, ids:['floortriceps','hingerow','reversefly','squatfree'], rows:[0,384,768,1152,1536]},
   {asset:new URL('./photos/mat-floor.webp',import.meta.url).href, ids:['dbrdl','clamshell','catcow','plank'], rows:[0,414,800,1184,1536]},
   {asset:new URL('./photos/push-pull.webp',import.meta.url).href, ids:['pushups','chestpress','fly','pushdown','rotation'], rows:[0,307,614,921,1228,1536]},

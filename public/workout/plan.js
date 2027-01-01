@@ -33,17 +33,23 @@ export const exercises = {
   clamshell:{name:'Side-lying clamshells',type:'body',cue:'Keep feet together; 5 per side.',alternating:true},
   catcow:{name:'Cat-cow',type:'mobility',cue:'Slow, gentle movement; breathe continuously.'},
   plank:{name:'Knee forearm plank',type:'mobility',unit:'seconds',cue:'Three comfortable 10-second holds. Breathe steadily; skip if uncomfortable.'},
+  hamcurl:{name:'Prone hamstring curls',type:'body',cue:'Lie face down; bend one knee gently. Alternate sides; 5 per side.',alternating:true},
+  openbook:{name:'Open book rotations',type:'mobility',cue:'Lie on your side; rotate your upper body gently, knees together. 5 per side.',alternating:true},
+  kneechest:{name:'Knee-to-chest',type:'mobility',cue:'Bring one knee gently toward your torso, then lower it. Alternate; 5 per side.',alternating:true},
+  trunkroll:{name:'Lower trunk rotations',type:'mobility',cue:'Lie on your back; gently rock bent knees side to side. 5 per side.',alternating:true},
 };
 // All scheduled exercises require only body weight, a mat, or dumbbells.
 // Old exercise definitions remain available exclusively for historical records.
+// Upper body: Monday/Thursday. Lower body: Tuesday/Saturday.
+// The core day is Wednesday; Friday/Sunday are light, unweighted recovery.
 export const week = [
-  {focus:'Light recovery',ids:['bird','catcow','shoulder','heel','clamshell']},
-  {focus:'Chest & triceps',ids:['chestpress','fly','floortriceps','lateral','deadbug']},
-  {focus:'Back & biceps',ids:['hingerow','reversefly','curl','hammer','bird']},
-  {focus:'Legs & glutes',ids:['squatfree','bridge','dbrdl','sideleg','clamshell']},
+  {focus:'Light recovery',ids:['bird','catcow','shoulder','heel','trunkroll']},
+  {focus:'Upper body',ids:['chestpress','hingerow','lateral','curl','floortriceps']},
+  {focus:'Legs & glutes',ids:['squatfree','bridge','hamcurl','sideleg','clamshell']},
   {focus:'Abs & core',ids:['crunch','deadbug','reverse','plank','heel']},
-  {focus:'Shoulders & chest',ids:['lateral','chestpress','front','reversefly','floortriceps']},
-  {focus:'Legs & arms',ids:['squatfree','bridge','sideleg','hammer','curl']},
+  {focus:'Upper body',ids:['chestpress','hingerow','reversefly','hammer','floortriceps']},
+  {focus:'Light recovery',ids:['catcow','shoulder','heel','openbook','kneechest']},
+  {focus:'Legs & glutes',ids:['squatfree','dbrdl','bridge','sideleg','clamshell']},
 ];
 export const usesSeconds=id=>exercises[id]?.unit==='seconds';
 export function validDay(day) {
