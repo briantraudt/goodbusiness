@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const dateFormat=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});
 const shortDate=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+const headerDate=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'});
 const dateLabel=(day,short=false)=>(short?shortDate:dateFormat).format(new Date(day+'T12:00:00Z'));
 const numeric=(v,empty='—')=>typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:1}):empty;
 const delta=v=>typeof v==='number'?(v>0?'+':'')+numeric(v):'—';
@@ -18,7 +19,15 @@ function notice(message='',error=false){
   clearTimeout(noticeTimer);$('notice').textContent=message;$('notice').hidden=!message;$('notice').classList.toggle('error',error);
   if(message)noticeTimer=setTimeout(()=>$('notice').hidden=true,error?8000:3200);
 }
-function setBusy(value){busy=value;for(const id of ['prev','next','today','date','saveWorkout','saveWeight','deleteWeight','logout'])$(id).disabled=value;document.querySelectorAll('.tabs button').forEach(x=>x.disabled=value);}
+function syncDateControls(){
+  $('date').value=selected;
+  $('dateText').textContent=headerDate.format(new Date(selected+'T12:00:00Z'));
+  $('prev').disabled=busy||selected==='2027-01-01';
+  $('next').disabled=busy||selected==='2100-12-31';
+  $('today').disabled=busy;
+  $('date').disabled=busy;
+}
+function setBusy(value){busy=value;for(const id of ['saveWorkout','saveWeight','deleteWeight','logout'])$(id).disabled=value;document.querySelectorAll('.tabs button').forEach(x=>x.disabled=value);syncDateControls();}
 async function raw(body,requestedYear=year){
   const res=await fetch('/api/workout'+(body?'':'?year='+encodeURIComponent(requestedYear)),{
     method:body?'POST':'GET',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})
@@ -60,18 +69,18 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
 function selectTab(t){if(busy||t===tab||!discardOK())return;tab=t;dirty=false;render();}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function changeDate(day){
-  if(!validDay(day)||busy||day===selected){$('date').value=selected;return;}
-  if(!discardOK()){$('date').value=selected;return;}
+  if(!validDay(day)||busy||day===selected){syncDateControls();return;}
+  if(!discardOK()){syncDateControls();return;}
   setBusy(true);
   try{if(day.slice(0,4)!==year)await loadYear(day.slice(0,4));selected=day;dirty=false;render();}
-  catch(err){$('date').value=selected;notice(err.message,true);}finally{setBusy(false);}
+  catch(err){syncDateControls();notice(err.message,true);}finally{setBusy(false);}
 }
 $('date').onchange=e=>changeDate(e.target.value);
 $('prev').onclick=()=>changeDate(addDays(selected,-1));
 $('next').onclick=()=>changeDate(addDays(selected,1));
 $('today').onclick=()=>changeDate(today());
 function render(){
-  $('date').value=selected;$('prev').disabled=selected==='2027-01-01';$('next').disabled=selected==='2100-12-31';
+  syncDateControls();
   for(const t of ['workout','progress','weight']){
     $('view-'+t).hidden=t!==tab;
     $('tab-'+t).setAttribute('aria-selected',String(t===tab));

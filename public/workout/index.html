@@ -26,10 +26,16 @@
       <button id="logout" class="plain signout" type="button" hidden>Sign out</button>
     </nav>
     <div class="datebar">
-      <button id="prev" class="icon-button" aria-label="Previous day">‹</button>
-      <label class="date-label"><span class="sr-only">Workout date</span><input id="date" type="date" min="2027-01-01" max="2100-12-31"></label>
-      <button id="next" class="icon-button" aria-label="Next day">›</button>
-      <button id="today" class="plain today">Today</button>
+      <div class="date-stepper">
+        <button id="prev" class="icon-button" type="button" aria-label="Previous day">‹</button>
+        <label class="date-label">
+          <span class="sr-only">Choose workout date</span>
+          <span id="dateText" class="date-text" aria-hidden="true"></span>
+          <input id="date" type="date" min="2027-01-01" max="2100-12-31">
+        </label>
+        <button id="next" class="icon-button" type="button" aria-label="Next day">›</button>
+      </div>
+      <button id="today" class="plain today" type="button">Today</button>
     </div>
     <section id="view-workout" role="tabpanel" aria-labelledby="tab-workout">
       <form id="workoutForm">
