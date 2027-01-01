@@ -190,8 +190,9 @@ input[type=date]{min-width:0}
 .weight-dialog .weight-error{font-size:13px;color:#a23c31;margin:0}
 @media(min-width:621px){.save-row .primary{width:auto;min-width:180px}}
 
-.plank-controls.has-clear{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
-#plankClear{min-height:56px;padding:0 10px;white-space:nowrap}
+/* Keep Clear in the card header without shifting the timer controls. */
+#plankFinisher .exercise-head{position:relative;padding-right:60px}
+#plankClear{position:absolute;right:-8px;top:50%;transform:translateY(-50%);min-height:44px;padding:0 10px;font-size:13px;white-space:nowrap}
 .save-row{justify-content:flex-end;flex-wrap:wrap}
 .inline-error{color:#933d35;font-size:13px;line-height:1.4;font-weight:550;margin:4px 0;overflow-wrap:anywhere}
 .save-row .inline-error{flex:0 0 100%;text-align:left}
