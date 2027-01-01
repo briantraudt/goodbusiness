@@ -163,3 +163,35 @@ test('plank holds use seconds; legacy saved workouts are preserved',()=>{
   assert.throws(()=>normalizeWorkout('2027-01-01',legacy));
   assert.deepEqual(normalizeWorkout('2027-01-01',legacy,'',null,'',legacy).entries,legacy);
 });
+
+test('set buttons toggle individually and preserve original saved counts',async()=>{
+  const {createSetControl,readSetControl}=await import('../public/workout/set-controls.js');
+  const doc={createElement(tag){assert.equal(tag,'button');const attrs={};return {dataset:{},setAttribute(k,v){attrs[k]=v;},getAttribute(k){return attrs[k];}};}};
+  let changes=0,busy=false;
+  const controls=[null,7,13].map((value,i)=>createSetControl(doc,i,value,false,()=>changes++,()=>!busy));
+  assert.deepEqual(controls.map(b=>b.textContent),['Set 1','Set 2','Set 3']);
+  assert.deepEqual(controls.map(readSetControl),[null,7,13]);
+  assert.deepEqual(controls.map(b=>b.getAttribute('aria-pressed')),['false','false','true']);
+  controls[0].onclick();
+  assert.deepEqual(controls.map(readSetControl),[10,7,13]);
+  assert.equal(controls[0].getAttribute('aria-pressed'),'true');
+  controls[0].onclick();
+  assert.deepEqual(controls.map(readSetControl),[null,7,13]);
+  controls[1].onclick();
+  assert.deepEqual(controls.map(readSetControl),[null,10,13]);
+  busy=true;controls[2].onclick();
+  assert.equal(readSetControl(controls[2]),13);
+  busy=false;controls[2].onclick();assert.equal(readSetControl(controls[2]),null);
+  assert.equal(changes,4);
+  const plank=createSetControl(doc,0,null,true,()=>{});
+  assert.match(plank.getAttribute('aria-label'),/10 seconds/);
+  plank.onclick();assert.equal(readSetControl(plank),10);
+});
+
+test('weight selector starts at 15 lb, uses 5 lb increments, and preserves a saved nonstandard value',async()=>{
+  const {defaultWeight,weightChoices}=await import('../public/workout/set-controls.js');
+  assert.equal(defaultWeight,15);
+  assert.deepEqual(weightChoices(null).slice(0,5),[5,10,15,20,25]);
+  assert.ok(weightChoices(null).every(w=>w%5===0));
+  assert.ok(weightChoices(12.5).includes(12.5));
+});
