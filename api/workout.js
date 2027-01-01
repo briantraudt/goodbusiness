@@ -1,8 +1,40 @@
 import {createClient} from '@supabase/supabase-js';
+import {scryptSync,timingSafeEqual} from 'node:crypto';
 import {normalizeWorkout,normalizeBodyWeight,validDay} from '../public/workout/plan.js';
 
-// Use the same owner and Supabase account as the existing private journal.
-const owner='b8edeee8-06f8-4a93-be63-03f4fb5a7f56';
+// Workout membership is separate from Good Business's other tools.
+async function isMember(db,id){
+  if(typeof id!=='string'||!id)return false;
+  const q=await db.from('gb_workout_members').select('user_id').eq('user_id',id).maybeSingle();
+  if(q.error)throw q.error;
+  return q.data?.user_id===id;
+}
+async function matchingInvite(db,email,password){
+  if(!email||email.length>254||!password||password.length>256)return false;
+  const q=await db.from('gb_workout_invites').select('salt,password_hash,expires_at').eq('email',email).maybeSingle();
+  if(q.error)throw q.error;
+  const invite=q.data;
+  if(!invite||Date.parse(invite.expires_at)<=Date.now()||! /^[a-f0-9]{32}$/.test(invite.salt)||! /^[a-f0-9]{64}$/.test(invite.password_hash))return false;
+  return timingSafeEqual(scryptSync(password,invite.salt,32),Buffer.from(invite.password_hash,'hex'));
+}
+async function enroll(db,auth,email,password,result){
+  if(!await matchingInvite(db,email,password))return result;
+  // The only path to account creation is an unexpired, exact private invitation.
+  // The password is never stored by the application; Supabase Auth owns it.
+  if(result.error||!result.data?.user?.id){
+    const created=await db.auth.admin.createUser({email,password,email_confirm:true});
+    // If another request already created the account, login must still prove ownership.
+    if(created.error&&!['email_exists','user_already_exists'].includes(created.error.code))return created;
+    result=await auth.auth.signInWithPassword({email,password});
+  }
+  if(result.error||!result.data?.session||result.data?.user?.email?.toLowerCase()!==email)return result;
+  const id=result.data.user.id;
+  const granted=await db.from('gb_workout_members').upsert({user_id:id},{onConflict:'user_id',ignoreDuplicates:true});
+  if(granted.error)throw granted.error;
+  const consumed=await db.from('gb_workout_invites').delete().eq('email',email);
+  if(consumed.error)throw consumed.error;
+  return result;
+}
 const workoutFields='day,entries,notes,pushup_reps,pushup_variation,updated_at';
 const weightFields='day,weight_lb,updated_at';
 const cookieName='__Secure-gb_workout_refresh';
@@ -42,11 +74,18 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
       if(req.method==='POST'&&['login','refresh'].includes(b.action)){
         const stored=cookieValue(req);
         if(b.action==='refresh'&&!stored){forget(res);return reply(401,{error:'Sign in required.'});}
-        const result=b.action==='login'
-          ? await db.auth.signInWithPassword({email:typeof b.email==='string'?b.email.trim().slice(0,254):'',password:typeof b.password==='string'?b.password:''})
-          : await db.auth.refreshSession({refresh_token:stored});
+        // Auth operations use a separate client; DB queries retain the server role.
+        const authClient=makeClient(env.SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+        const email=typeof b.email==='string'?b.email.trim().toLowerCase():'';
+        const password=typeof b.password==='string'?b.password:'';
+        let result=b.action==='login'
+          ? await authClient.auth.signInWithPassword({email,password})
+          : await authClient.auth.refreshSession({refresh_token:stored});
         if(result.error&&(result.error.status===429||result.error.status>=500))return reply(503,{error:'Sign-in service is temporarily unavailable. Please retry.'});
-        if(result.error||result.data?.user?.id!==owner||!result.data?.session){
+        if(b.action==='login'&&(result.error||!await isMember(db,result.data?.user?.id))){
+          result=await enroll(db,authClient,email,password,result);
+        }
+        if(result.error||!result.data?.session||!await isMember(db,result.data?.user?.id)){
           if(b.action==='refresh')forget(res);
           return reply(401,{error:'Invalid credentials or expired session.'});
         }
@@ -57,8 +96,9 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
         // The cookie is scoped to this workout and logout revokes only this browser's session.
         const stored=cookieValue(req);
         if(stored){
-          const result=await db.auth.refreshSession({refresh_token:stored});
-          if(!result.error&&result.data?.user?.id===owner&&result.data?.session?.access_token)
+          const authClient=makeClient(env.SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+          const result=await authClient.auth.refreshSession({refresh_token:stored});
+          if(!result.error&&result.data?.session?.access_token)
             await db.auth.admin.signOut(result.data.session.access_token,'local');
         }
         forget(res);
@@ -67,7 +107,8 @@ export function createWorkoutHandler({makeClient=createClient,env=process.env}={
       const token=String(req.headers.authorization||'').replace(/^Bearer /,'');
       if(!token)return reply(401,{error:'Sign in required.'});
       const auth=await db.auth.getUser(token);
-      if(auth.error||auth.data?.user?.id!==owner)return reply(401,{error:'Sign in required.'});
+      const owner=auth.data?.user?.id;
+      if(auth.error||!await isMember(db,owner))return reply(401,{error:'Sign in required.'});
       if(req.method==='GET'){
         const year=String(req.query?.year??'2027');
         if(!/^\d{4}$/.test(year)||Number(year)<2027||Number(year)>2100)return reply(400,{error:'Invalid year.'});

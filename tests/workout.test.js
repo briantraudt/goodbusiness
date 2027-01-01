@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {scryptSync} from 'node:crypto';
 import {week,planForDay,validDay,todayCentral,normalizeWorkout,normalizeBodyWeight,emptyEntry,summarizeExercise,summarizeYear,addDays} from '../public/workout/plan.js';
 import {createWorkoutHandler} from '../api/workout.js';
 test('calendar and five exercise rotation',()=>{
@@ -31,8 +32,14 @@ test('progress compares real recorded weights, not blanks',()=>{
 const owner='b8edeee8-06f8-4a93-be63-03f4fb5a7f56';
 const response=()=>({code:0,body:null,headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(b){this.body=b;return this;}});
 const env={SUPABASE_URL:'https://example.invalid',SUPABASE_SERVICE_ROLE_KEY:'mock'};
+function membershipQuery(members){
+  let id;
+  const q={select(){return q;},eq(key,value){assert.equal(key,'user_id');id=value;return q;},maybeSingle:async()=>({data:members.has(id)?{user_id:id}:null}),upsert:async({user_id})=>{members.add(user_id);return {error:null};}};
+  return q;
+}
+
 test('API blocks unauthenticated and other users before touching workout tables',async()=>{
-  const db={auth:{getUser:async()=>({data:{user:{id:'other'}}})},from(){throw Error('must not touch database');}};
+  const db={auth:{getUser:async()=>({data:{user:{id:'other'}}})},from(t){if(t==='gb_workout_members')return membershipQuery(new Set([owner]));throw Error('must not touch workout data');}};
   const handler=createWorkoutHandler({env,makeClient:()=>db});
   for(const headers of [{},{authorization:'Bearer not-owner'}]){
     const res=response();await handler({method:'GET',headers,query:{year:'2027'}},res);assert.equal(res.code,401);assert.equal(res.headers['Cache-Control'],'private, no-store');
@@ -42,7 +49,7 @@ test('API signs in only the existing owner, validates saves and scopes writes',a
   let inserted,table;
   const q={insert(row){inserted=row;return q;},select(){return q;},single:async()=>({data:{day:inserted.day,entries:inserted.entries,updated_at:inserted.updated_at}})};
   const db={auth:{signInWithPassword:async()=>({data:{user:{id:owner},session:{access_token:'mock-a',refresh_token:'mock-r'}}}),getUser:async()=>({data:{user:{id:owner}}})},
-    from(t){table=t;return q;}};
+    from(t){if(t==='gb_workout_members')return membershipQuery(new Set([owner]));table=t;return q;}};
   const handler=createWorkoutHandler({env,makeClient:()=>db});
   let res=response();await handler({method:'POST',headers:{},body:{action:'login',email:'owner@example.invalid',password:'mock'}},res);assert.equal(res.code,200);assert.equal(res.body.token,'mock-a');
   assert.equal(res.body.refresh_token,undefined);assert.match(res.headers['Set-Cookie'],/HttpOnly; Secure; SameSite=Strict; Max-Age=2592000/);
@@ -80,7 +87,7 @@ test('remembered session restores using a private rotating cookie and logout cle
   const db={auth:{
     refreshSession:async({refresh_token})=>{refreshed=refresh_token;return {data:{user:{id:owner},session:{access_token:'new-a',refresh_token:'new-r'}}};},
     admin:{signOut:async(jwt,scope)=>{revoked=[jwt,scope];return {error:null};}}
-  }};
+  },from(t){assert.equal(t,'gb_workout_members');return membershipQuery(new Set([owner]));}};
   const handler=createWorkoutHandler({env,makeClient:()=>db});
   let res=response();
   await handler({method:'POST',headers:{},body:{action:'refresh'}},res);
@@ -105,4 +112,38 @@ test('finisher is independent, validates count and reports push-up progress',()=
   assert.deepEqual(summarizeYear([a,b]),{days:2,completed:0,reps:21});
   assert.equal(normalizeWorkout(day,entries,'',0,'Incline').pushup_reps,0);
   assert.equal(normalizeWorkout(day,entries,'',null,'Incline').pushup_variation,'');
+});
+
+test('invitation creates only its approved user and scopes two members to their own rows',async()=>{
+  const invited='new-user@example.invalid',pwd='test-passphrase',second='00000000-0000-4000-8000-000000000001';
+  const members=new Set([owner]);
+  let invitation={salt:'00000000000000000000000000000000',expires_at:new Date(Date.now()+60000).toISOString()};
+  invitation.password_hash=scryptSync(pwd,invitation.salt,32).toString('hex');
+  let created=0,consumed=false,activeAccount=false,readScopes=[],saved;
+  const db={auth:{
+    signInWithPassword:async({email,password})=>activeAccount&&email===invited&&password===pwd?{data:{user:{id:second,email:invited},session:{access_token:'second-token',refresh_token:'second-refresh'}}}:{error:{status:400}},
+    admin:{createUser:async({email,password,email_confirm})=>{assert.equal(email,invited);assert.equal(password,pwd);assert.equal(email_confirm,true);created++;activeAccount=true;return {data:{user:{id:second,email}}};}},
+    getUser:async token=>({data:{user:{id:token==='second-token'?second:owner}}})
+  },from(t){
+    if(t==='gb_workout_members')return membershipQuery(members);
+    if(t==='gb_workout_invites'){
+      let email,del=false;
+      const q={select(){return q;},delete(){del=true;return q;},eq(key,value){assert.equal(key,'email');email=value;if(del){consumed=true;invitation=null;return Promise.resolve({error:null});}return q;},maybeSingle:async()=>({data:email===invited?invitation:null})};
+      return q;
+    }
+    const q={select(){return q;},eq(key,value){if(key==='owner_id')readScopes.push(value);return q;},gte(){return q;},lt(){return q;},order(){return q;},limit:async()=>({data:[]}),insert(row){saved=row;return q;},single:async()=>({data:saved})};return q;
+  }};
+  const handler=createWorkoutHandler({env,makeClient:()=>db});
+  for(const request of [{email:invited,password:'wrong'},{email:'intruder@example.invalid',password:pwd}]){
+    const res=response();await handler({method:'POST',headers:{},body:{action:'login',...request}},res);assert.equal(res.code,401);
+  }
+  assert.equal(created,0);
+  let res=response();await handler({method:'POST',headers:{},body:{action:'login',email:invited,password:pwd}},res);
+  assert.equal(res.code,200);assert.equal(created,1);assert.equal(consumed,true);assert.ok(members.has(second));
+  for(const [token,id] of [['second-token',second],['owner-token',owner]]){
+    res=response();await handler({method:'GET',headers:{authorization:'Bearer '+token},query:{year:'2027'}},res);
+    assert.equal(res.code,200);assert.deepEqual(readScopes.splice(0),[id,id]);
+    res=response();await handler({method:'POST',headers:{authorization:'Bearer '+token},body:{action:'saveWeight',day:'2027-01-01',revision:null,weight_lb:123,owner_id:id===owner?second:owner}},res);
+    assert.equal(res.code,200);assert.equal(saved.owner_id,id);
+  }
 });
