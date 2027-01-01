@@ -206,3 +206,20 @@ input[type=date]{min-width:0}
 .inline-error{color:#933d35;font-size:13px;line-height:1.4;font-weight:550;margin:4px 0;overflow-wrap:anywhere}
 .save-row .inline-error{flex:0 0 100%;text-align:left}
 .save-row:has(>#saveWorkout[hidden]):has(>#workoutError[hidden]){display:none}
+
+/* Good Business' black, warm white and orange, only on signed-out Workout. */
+body:has(#login:not([hidden])){background:#10100f;color:#f8f6f3}
+body:has(#login:not([hidden])) .shell{display:grid;align-items:center;min-height:100vh;min-height:100svh;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+#login{width:min(100%,360px);max-width:none;padding:0;margin:0 auto}
+#login .login-brand{display:grid;justify-items:center;gap:0;text-align:center}
+#login .login-brand img{display:block;width:144px;height:144px;margin-bottom:-8px;object-fit:contain}
+#login .login-brand h1{font-size:clamp(40px,10vw,54px);font-weight:760;letter-spacing:-.065em;line-height:1;margin:0;color:#f8f6f3}
+#login .login-brand h1 span{color:#ef502d}
+#login form{gap:16px;margin-top:36px}
+#login label{color:#e8e4df;font-size:13px;font-weight:600}
+#login input{width:100%;min-height:48px;border:1px solid #484743;border-radius:9px;background:#1d1d1b;color:#f8f6f3;font-size:16px;color-scheme:dark}
+#login input:focus-visible,#login button:focus-visible{outline:2px solid #ef502d;outline-offset:2px}
+#login .primary{min-height:50px;margin-top:4px;background:#ef502d;color:#10100f;font-size:16px;font-weight:700}
+#login .primary:hover{background:#ff704e}
+#login #loginError{margin:0;color:#ffad9e;font-size:13px}
+@media(max-height:540px){#login .login-brand img{width:100px;height:100px}#login form{margin-top:24px}}
