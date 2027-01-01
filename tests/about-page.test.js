@@ -13,7 +13,8 @@ test("the homepage keeps the core experience and links to About", () => {
   const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
   assert.doesNotMatch(header, /href="\/about\/"|mailto:/);
   const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
-  assert.match(footer, /href="\/about\/">About<\/a>.*href="mailto:info@goodbusinesshq\.com">Contact<\/a>.*Austin, Texas/);
+  assert.match(footer, /href="\/about\/">About<\/a>.*href="mailto:info@goodbusinesshq\.com">Contact<\/a>/);
+  assert.doesNotMatch(footer, /Austin, (?:Texas|TX)/);
   const portfolio = html.match(/<nav aria-label="Portfolio">([\s\S]*?)<\/nav>/)[1];
   assert.equal((portfolio.match(/<a /g) || []).length, 11);
   assert.equal((portfolio.match(/<img /g) || []).length, 11);
