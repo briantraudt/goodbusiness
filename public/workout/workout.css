@@ -66,20 +66,32 @@ html:has(#workspace:not([hidden])){scroll-padding-bottom:calc(84px + env(safe-ar
 .app-footer .footer-button:active{opacity:.65}
 .app-footer .footer-button:focus-visible{outline-offset:-4px;border-radius:8px}
 
-/* The saved day is a readable record, not a collection of bordered cards. */
+/* Saved day: one at-a-glance overview above a clearly grouped exercise record. */
 .workout-recap{width:100%;margin:0 auto;min-width:0}
-.recap-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.recap-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
 .recap-heading h2{font-size:25px;font-weight:700;line-height:1.16;letter-spacing:-.75px;margin:0;min-width:0}
 .recap-heading h2:focus{outline:none}
-.recap-heading .plain{padding:8px 0 8px 12px;flex:none}
+.recap-heading .plain{padding:8px 0 8px 12px;flex:none;font-size:15px;font-weight:600}
+.recap-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:15px 0 19px;border-bottom:1px solid var(--line);gap:0}
+.recap-metric{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0;padding:0 10px}
+.recap-metric:first-child{padding-left:0}
+.recap-metric:last-child{padding-right:0}
+.recap-metric+.recap-metric{border-left:1px solid var(--line)}
+.recap-metric dt{font-size:11px;font-weight:500;line-height:1.3;color:var(--muted);white-space:nowrap}
+.recap-metric dd{order:-1;margin:0;min-width:0;font-variant-numeric:tabular-nums;line-height:1.06}
+.recap-metric-value{font-size:clamp(19px,5.8vw,27px);font-weight:650;letter-spacing:-.8px;white-space:nowrap}
+.recap-exercises{margin-top:23px}
+.recap-exercises h3{font-size:17px;font-weight:650;letter-spacing:-.25px;line-height:1.3;margin:0 0 8px}
 .recap-list{margin:0;padding:0;border:0;background:transparent}
-.recap-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;min-height:62px;padding:11px 0}
+.recap-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name sets" "detail sets";align-items:center;column-gap:14px;row-gap:3px;min-height:57px;padding:11px 0}
 .recap-row+.recap-row{border-top:1px solid var(--line)}
-.recap-row dt{font-size:16px;font-weight:550;min-width:0;overflow-wrap:anywhere;line-height:1.32}
-.recap-row dd{display:grid;gap:3px;text-align:right;margin:0;min-width:0;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.3;font-weight:650}
-.recap-row dd .recap-detail{font-size:12px;font-weight:450;color:var(--muted)}
-.recap-finishers{margin-top:13px;border-top:1px solid var(--line);padding-top:5px}
-.recap-finishers .recap-row{min-height:48px;padding:11px 0}
+.recap-row:not(:has(.recap-detail)){grid-template-areas:"name sets"}
+.recap-row dt{grid-area:name;font-size:16px;font-weight:600;letter-spacing:-.18px;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.recap-row dd{margin:0;min-width:0;font-variant-numeric:tabular-nums;line-height:1.25}
+.recap-row .recap-detail{grid-area:detail;font-size:13px;font-weight:500;color:var(--muted)}
+.recap-set-count{grid-area:sets;justify-self:end;white-space:nowrap;display:flex;align-items:baseline;gap:3px}
+.recap-set-value{font-size:16px;font-weight:650;letter-spacing:-.25px}
+.recap-set-unit{font-size:11px;font-weight:500;color:var(--muted)}
 .recap-back{display:block;margin:0 0 8px auto;min-height:44px}
 
 /* Exercise entry: edge-aligned photography, consistent taps, subtle separators. */
@@ -231,9 +243,12 @@ body:has(#login:not([hidden])) .shell{display:grid;align-items:center;min-height
  .exercise-fields,.set-controls{gap:4px}
  .set-toggle{padding:6px 2px;font-size:13px}
  .field.weight select{padding-left:5px;font-size:15px}
- .recap-row{gap:9px}
- .recap-row dt,.recap-row dd{font-size:14px}
- .recap-row dd .recap-detail{font-size:11px}
+ .recap-metric{padding:0 7px}
+ .recap-metric-value{font-size:clamp(17px,5.8vw,21px)}
+ .recap-metric dt{font-size:10.5px}
+ .recap-row{column-gap:9px}
+ .recap-row dt{font-size:15px}
+ .recap-row .recap-detail{font-size:12px}
  .weight-dialog{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

@@ -81,6 +81,8 @@ test('Workout separates its transparent header brand and fixed native-style bott
 test('Workout presents flat recaps and progress groups with separated, full-width exercise controls',()=>{
   const css=readFileSync(new URL('../public/workout/workout.css',import.meta.url),'utf8');
   const js=readFileSync(new URL('../public/workout/workout.js',import.meta.url),'utf8');
+  assert.match(css,/\.recap-overview\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(css,/grid-template-areas:"name sets" "detail sets"/);
   assert.match(css,/\.recap-list\{[^}]*border:0;background:transparent/);
   assert.match(css,/\.recap-row\+\.recap-row\{border-top:1px solid var\(--line\)/);
   assert.match(css,/\.exercise,\.finisher\{[^}]*border:0;border-bottom:1px solid var\(--line\)/);

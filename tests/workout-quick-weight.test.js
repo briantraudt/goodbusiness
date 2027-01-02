@@ -291,12 +291,15 @@ test('quick weight preserves the workout draft and only the final Save workout s
     ids.workoutSavedClose.onclick();
     assert.equal(ids.workoutSavedDialog.open,false);
     assert.equal(ids.workoutRecap.hidden,false);assert.equal(ids.workoutForm.hidden,true);
-    assert.equal(ids.recapExercises.children.length,5);assert.equal(ids.recapFinishers.children.length,3);
-    assert.equal(ids.recapExercises.children[0].children[1].children[0].textContent,'2/3 sets');
-    assert.match(ids.recapExercises.children[0].children[1].children[1].textContent,/20 reps/);
-    assert.equal(ids.recapFinishers.children[0].children[1].children[0].textContent,'23 reps');
-    assert.equal(ids.recapFinishers.children[1].children[1].children[0].textContent,'18 reps');
-    assert.equal(ids.recapFinishers.children[2].children[1].children[0].textContent,'0:30');
+    assert.equal(ids.recapExercises.children.length,5);assert.equal(ids.recapOverview.children.length,4);
+    assert.equal(ids.recapOverview.children[0].children[1].children[0].textContent,'2/15');
+    assert.deepEqual(ids.recapOverview.children.map(x=>x.children[0].textContent),['Sets','Push-ups','Sit-ups','Plank']);
+    assert.equal(ids.recapExercises.children[0].children[2].children[0].textContent,'2/3');
+    assert.equal(ids.recapExercises.children[1].children[1].children[0].textContent,'0/3');
+    assert.match(ids.recapExercises.children[0].children[1].textContent,/20 reps/);
+    assert.equal(ids.recapOverview.children[1].children[1].children[0].textContent,'23');
+    assert.equal(ids.recapOverview.children[2].children[1].children[0].textContent,'18');
+    assert.equal(ids.recapOverview.children[3].children[1].children[0].textContent,'0:30');
     ids.recapEdit.onclick();
     assert.equal(ids.workoutRecap.hidden,true);assert.equal(ids.workoutForm.hidden,false);
     assert.equal(ids.pushupReps.value,'23');assert.equal(ids.situpReps.value,'18');
@@ -374,7 +377,7 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(ids.workoutForm.hidden,false);assert.equal(ids.pushupReps.value,'24');
     const recapConfirm=ids.recapBack.onclick();ids.discardConfirm.onclick();await recapConfirm;
     assert.equal(ids.workoutRecap.hidden,false);
-    assert.equal(ids.recapFinishers.children[0].children[1].children[0].textContent,'23 reps');
+    assert.equal(ids.recapOverview.children[1].children[1].children[0].textContent,'23');
     ids.recapEdit.onclick();ids.pushupReps.onclick();type('24');await ids.weightForm.onsubmit(submit);
     saveFail=true;
     ids.workoutForm.onsubmit(submit);await tick();
@@ -388,13 +391,13 @@ test('quick weight preserves the workout draft and only the final Save workout s
     assert.equal(sessions[0].pushup_reps,24);
     ids.workoutSavedClose.onclick();
     assert.equal(ids.workoutRecap.hidden,false);assert.equal(ids.workoutForm.hidden,true);
-    assert.equal(ids.recapFinishers.children[0].children[1].children[0].textContent,'24 reps');
+    assert.equal(ids.recapOverview.children[1].children[1].children[0].textContent,'24');
     // A new app instance reopens a saved day as a recap, without another success dialog.
     await import('../public/workout/workout.js?test-refresh-saved-recap');await tick();
     assert.equal(ids.date.value,day);assert.equal(ids.workoutForm.hidden,false);assert.equal(ids.workoutRecap.hidden,true);
     ids[other<day?'prev':'next'].onclick();await tick();
     assert.equal(ids.date.value,other);assert.equal(ids.workoutRecap.hidden,false);assert.equal(ids.workoutForm.hidden,true);
-    assert.equal(ids.recapFinishers.children[0].children[1].children[0].textContent,'24 reps');
+    assert.equal(ids.recapOverview.children[1].children[1].children[0].textContent,'24');
     assert.equal(ids.workoutSavedDialog.open,false);
     // Another year's workout can still be viewed, but never leaks into current-year Progress.
     const currentYear=day.slice(0,4),differentYear=String(Number(currentYear)<2100?Number(currentYear)+1:Number(currentYear)-1),differentDay=differentYear+'-01-01';
